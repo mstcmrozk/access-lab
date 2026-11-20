@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# 🔍 access-lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+WCAG Accessibility Scanner — Grup Projesi
 
-Currently, two official plugins are available:
+## 👥 Ekip
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Rol | Kullanıcı | Sorumluluk |
+|-----|-----------|------------|
+| K1 | isranurdorma | UI/UX ve React |
+| K2 | aazra369 | Tarama ve WCAG |
+| K3 | Atakan1910 | AI ve açıklamalar |
+| K4 | mstcmrozk | Entegrasyon, test ve yayın |
 
-## React Compiler
+## 🚀 Kurulum
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+git clone https://github.com/mstcmrozk/access-lab.git
+cd access-lab
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 📜 Komutlar
+
+| Komut | Açıklama |
+|-------|----------|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` | Üretim build'i |
+| `npm test` | Testleri çalıştır |
+| `npm run lint` | Kod kalite kontrolü |
+
+## 🌿 Branch Kuralları
+
+- `main` üzerinde **doğrudan geliştirme yapılmaz**
+- Her iş için `main`'den yeni branch aç: `git checkout -b feature/isim`
+- PR açmadan önce `npm run build` ve `npm test` geçmeli
+- En az **1 ekip üyesi** PR'ı onaylamalı
+
+## 📁 Klasör Yapısı
+
+```
+src/
+├── App.tsx         ← Ana bileşen
+├── main.tsx        ← Giriş noktası
+└── ...
+```
