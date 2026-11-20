@@ -6,9 +6,9 @@ WCAG Accessibility Scanner — Grup Projesi
 
 | Rol | Kullanıcı | Sorumluluk |
 |-----|-----------|------------|
-| K1 | isranurdorma | UI/UX ve React |
-| K2 | aazra369 | Tarama ve WCAG |
-| K3 | Atakan1910 | AI ve açıklamalar |
+| K1 | aazra369 | UI/UX ve React |
+| K2 | Atakan1910 | Tarama ve WCAG |
+| K3 | isranurdorma | AI ve açıklamalar |
 | K4 | mstcmrozk | Entegrasyon, test ve yayın |
 
 ## 🚀 Kurulum
