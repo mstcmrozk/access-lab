@@ -12,3 +12,4 @@ Bu dosya AI destekli geliþtirmede kullanýlan araçlarý kaydeder.
 | 20.11.2026 | Gemini | Asama 0 - K2 kurulum dogrulama notu ve PR provasi | docs/k2-setup-check.md ve PR #3 sablonu | npm run build, npm test ve GitHub PR onayi ile dogrulandi |
 | 26.11.2026 | Gemini | Hafta 1 - WCAG 2.2 ve axe-core otomatik/manuel fark belgesi | docs/wcag-auto-vs-manual.md | K3 wcag-rule-explanations.md kural kimlikleri ve kapsam sinirlari ile kontrol edildi |
 | 26.11.2026 | Gemini | Hafta 1 - Hatali ve duzeltilmis kontrollu demo HTML sayfalari | public/demos/demo-inaccessible.html ve public/demos/demo-accessible.html | image-alt, label ve color-contrast ornekleri ile same-origin kapsam kontrolu yapildi |
+| 26.11.2026 | Gemini | Hafta 1 - Ortak ScanResult TypeScript veri sozlesmesi | src/types/scan.ts (ScanResult, Violation, AffectedNode, ScanSummary) | K3 explanation-schema.md ruleId eslesmesi ve WCAG yuzdesi yasagi ile dogrulandi |
