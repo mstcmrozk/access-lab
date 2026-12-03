@@ -108,7 +108,7 @@ describe("App tarama entegrasyonu", () => {
     expect(within(dialog).getByText("Images must have alternate text")).toBeInTheDocument()
     expect(within(dialog).getByText("Statik açıklama")).toBeInTheDocument()
     expect(
-      screen.getByText('<img src="x" onerror="window.__xss=true">')
+      within(dialog).getByText('<img src="x" onerror="window.__xss=true">')
     ).toBeInTheDocument()
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
   })
