@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
@@ -95,10 +95,10 @@ describe("App tarama entegrasyonu", () => {
     resolveScan(MOCK_VIOLATION_RESULT)
 
     await waitFor(() => {
-      expect(screen.getByText("image-alt")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })).toBeInTheDocument()
     })
 
-    expect(screen.getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
+    expect(within(screen.getByRole("table")).getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
     expect(within(screen.getByRole("table")).getByText("Kritik")).toBeInTheDocument()
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()
 
@@ -157,6 +157,61 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByRole("combobox")).toHaveValue("all")
     expect(screen.queryByRole("button", { name: /bulgusunun detaylarını aç/ })).toBeNull()
     expect(screen.getByText(/Otomatik bulgu olmaması, WCAG uyumluluğu garantisi değildir/)).toBeInTheDocument()
+  })
+
+  it("rapordaki hedefi yeniden tarar, yüklenme ve hatada önceki raporu korur", async () => {
+    let resolveScan!: (result: ScanResult) => void
+    const updatedResult = {
+      ...MOCK_CLEAN_RESULT,
+      targetUrl: MOCK_VIOLATION_RESULT.targetUrl,
+      targetTitle: MOCK_VIOLATION_RESULT.targetTitle,
+    }
+    const executor = vi.fn()
+      .mockResolvedValueOnce(MOCK_VIOLATION_RESULT)
+      .mockImplementationOnce(() => new Promise<ScanResult>(resolve => { resolveScan = resolve }))
+      .mockRejectedValueOnce(new Error("Demo sayfası yüklenemedi."))
+
+    render(<App scanExecutor={executor} />)
+    expect(screen.getByRole("link", { name: "Raporlar" })).toHaveAttribute("href", "#reports")
+    fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
+    await screen.findByRole("button", { name: "Tekrar Tara" })
+    const report = screen.getByRole("region", { name: "Tarama Raporu" })
+    const input = screen.getByRole("textbox", { name: "Analiz edilecek demo sayfası adresi" })
+    fireEvent.change(input, { target: { value: MOCK_CLEAN_RESULT.targetUrl } })
+    fireEvent.click(within(report).getByRole("button", { name: "Tekrar Tara" }))
+
+    expect(executor).toHaveBeenNthCalledWith(2, MOCK_VIOLATION_RESULT.targetUrl)
+    expect(input).toHaveValue(MOCK_VIOLATION_RESULT.targetUrl)
+    expect(within(report).getByRole("button", { name: "Tarama sürüyor" })).toBeDisabled()
+    expect(within(report).getByText(MOCK_VIOLATION_RESULT.targetTitle)).toBeInTheDocument()
+    expect(report.querySelector("time")).toHaveAttribute("datetime", MOCK_VIOLATION_RESULT.scannedAt)
+    expect(within(report).getByRole("status")).toHaveTextContent("son başarılı taramanın sonuçlarını")
+
+    await act(async () => resolveScan(updatedResult))
+    expect(within(report).getByRole("button", { name: "Tekrar Tara" })).toBeEnabled()
+    expect(report.querySelector("time")).toHaveAttribute("datetime", updatedResult.scannedAt)
+    expect(report.querySelectorAll("details")).toHaveLength(0)
+    expect(within(report).queryByRole("status")).toBeNull()
+
+    fireEvent.click(within(report).getByRole("button", { name: "Tekrar Tara" }))
+    await screen.findByRole("alert")
+    expect(within(report).getByRole("status")).toHaveTextContent("önceki başarılı rapor korunuyor")
+    expect(report.querySelector("time")).toHaveAttribute("datetime", updatedResult.scannedAt)
+    expect(within(report).getByRole("button", { name: "Tekrar Tara" })).toBeEnabled()
+  })
+
+  it("hata tekrarını formda sonradan yazılan adres yerine başarısız hedefe gönderir", async () => {
+    const executor = vi.fn()
+      .mockRejectedValueOnce(new Error("Demo yüklenemedi."))
+      .mockResolvedValueOnce(MOCK_VIOLATION_RESULT)
+    render(<App scanExecutor={executor} />)
+    fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
+    await screen.findByRole("alert")
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: MOCK_CLEAN_RESULT.targetUrl } })
+    fireEvent.click(screen.getByRole("button", { name: "Tekrar Dene" }))
+    await screen.findByRole("button", { name: "Tekrar Tara" })
+    expect(executor).toHaveBeenNthCalledWith(2, MOCK_VIOLATION_RESULT.targetUrl)
+    expect(screen.getByRole("textbox")).toHaveValue(MOCK_VIOLATION_RESULT.targetUrl)
   })
 
 })

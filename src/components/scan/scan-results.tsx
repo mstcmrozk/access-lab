@@ -13,17 +13,10 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FindingsPanel } from "@/components/findings/findings-panel"
+import { formatScanTime } from "@/lib/scan-display"
 import { staticExplanations } from "@/data/static-explanations"
 import type { ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
-
-function formatScanTime(isoString: string): string {
-  const date = new Date(isoString)
-  if (Number.isNaN(date.getTime())) {
-    return isoString
-  }
-  return date.toLocaleString("tr-TR")
-}
 
 function LoadingSkeleton() {
   return (
