@@ -1,4 +1,3 @@
-
 import {
   SidebarProvider,
   SidebarInset,
@@ -16,46 +15,13 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-
-const issues = [
-  {
-    id: "image-alt",
-    title: "Görselde alternatif metin eksik",
-    severity: "Ciddi",
-    elements: 3,
-  },
-  {
-    id: "label",
-    title: "Form alanında erişilebilir etiket yok",
-    severity: "Kritik",
-    elements: 1,
-  },
-  {
-    id: "color-contrast",
-    title: "Yetersiz renk kontrastı",
-    severity: "Orta",
-    elements: 5,
-  },
-]
+import { FindingsPanel } from "@/components/findings/findings-panel"
+import { demoScan } from "@/data/demo-scan"
+import { staticExplanations } from "@/data/static-explanations"
 
 function App() {
-  const totalElements = issues.reduce(
-    (total, issue) => total + issue.elements,
-    0
-  )
-
-  const highSeverityCount = issues.filter(
-    (issue) =>
-      issue.severity === "Kritik" ||
-      issue.severity === "Ciddi"
+  const highSeverityCount = demoScan.violations.filter(
+    (violation) => violation.impact === "critical" || violation.impact === "serious",
   ).length
 
   return (
@@ -110,8 +76,8 @@ function App() {
                   </div>
 
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Tarama motoru henüz bağlanmadı.
-                    Aşağıda örnek sonuçlar gösteriliyor.
+                    İlk sürüm kontrollü demo sayfalarını kapsar. Tarama motoru henüz bağlanmadı;
+                    aşağıdaki veriler arayüz geliştirmesi için hazırlanmış örneklerdir.
                   </p>
                 </CardContent>
               </Card>
@@ -135,7 +101,7 @@ function App() {
 
                   <CardContent>
                     <p className="text-3xl font-bold">
-                      {issues.length}
+                      {demoScan.summary.violationRuleCount}
                     </p>
                   </CardContent>
                 </Card>
@@ -149,7 +115,7 @@ function App() {
 
                   <CardContent>
                     <p className="text-3xl font-bold">
-                      {totalElements}
+                      {demoScan.summary.affectedNodeCount}
                     </p>
                   </CardContent>
                 </Card>
@@ -170,53 +136,15 @@ function App() {
               </div>
             </section>
 
-            <section id="findings">
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    Erişilebilirlik Bulguları
-                  </CardTitle>
-                </CardHeader>
+            <section id="findings" className="scroll-mt-20">
+              <FindingsPanel scan={demoScan} explanations={staticExplanations} />
+            </section>
 
-                <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Kural</TableHead>
-                        <TableHead>Sorun</TableHead>
-                        <TableHead>Önem</TableHead>
-                        <TableHead>
-                          Etkilenen öğe
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-
-                    <TableBody>
-                      {issues.map((issue) => (
-                        <TableRow key={issue.id}>
-                          <TableCell>
-                            {issue.id}
-                          </TableCell>
-
-                          <TableCell>
-                            {issue.title}
-                          </TableCell>
-
-                          <TableCell>
-                            <Badge variant="outline">
-                              {issue.severity}
-                            </Badge>
-                          </TableCell>
-
-                          <TableCell>
-                            {issue.elements}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
+            <section aria-labelledby="manual-checks-title" className="space-y-3">
+              <h2 id="manual-checks-title" className="text-xl font-semibold">Manuel kontrol gerekenler</h2>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                {demoScan.manualChecksRequired.map((check) => <li key={check}>{check}</li>)}
+              </ul>
             </section>
 
             <section id="about">

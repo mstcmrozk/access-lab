@@ -13,3 +13,5 @@ Bu dosya AI destekli geli�tirmede kullan�lan ara�lar� kaydeder.
 | 26.11.2026 | Gemini | Hafta 1 - WCAG 2.2 ve axe-core otomatik/manuel fark belgesi | docs/wcag-auto-vs-manual.md | K3 wcag-rule-explanations.md kural kimlikleri ve kapsam sinirlari ile kontrol edildi |
 | 26.11.2026 | Gemini | Hafta 1 - Hatali ve duzeltilmis kontrollu demo HTML sayfalari | public/demos/demo-inaccessible.html ve public/demos/demo-accessible.html | image-alt, label ve color-contrast ornekleri ile same-origin kapsam kontrolu yapildi |
 | 26.11.2026 | Gemini | Hafta 1 - Ortak ScanResult TypeScript veri sozlesmesi | src/types/scan.ts (ScanResult, Violation, AffectedNode, ScanSummary) | K3 explanation-schema.md ruleId eslesmesi ve WCAG yuzdesi yasagi ile dogrulandi |
+
+| 03.12.2026 | ChatGPT / Codex | K1 - bulgu filtreleme ve detay paneli | ScanResult tipli örnek veri, önem filtreleri, erişilebilir detay paneli, statik çözüm önerileri ve davranış testleri | npm run build başarılı; npm test 12/12; npm run lint hata yok (mevcut 4 uyarı); tarayıcı ve ekran okuyucu kontrolleri bekliyor |
