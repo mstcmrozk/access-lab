@@ -104,6 +104,10 @@ describe("App tarama entegrasyonu", () => {
 
     // Detay acildiginda ham HTML metin olarak gosterilir, calistirilmaz
     fireEvent.click(screen.getByRole("button", { name: /İncele/i }))
+    expect(screen.getByText("Kural Tabanlı (Offline)")).toBeInTheDocument()
+    expect(
+      screen.getByText(/WCAG 2\.2 — 1\.1\.1 Non-text Content/i)
+    ).toBeInTheDocument()
     expect(
       screen.getByText('<img src="x" onerror="window.__xss=true">')
     ).toBeInTheDocument()

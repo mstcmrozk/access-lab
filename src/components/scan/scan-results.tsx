@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { getFallbackExplanation } from "@/services/explanation"
 import type { ImpactLevel, ScanResult, Violation } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
@@ -83,6 +84,8 @@ function LoadingSkeleton() {
 }
 
 function ViolationDetails({ violation }: { violation: Violation }) {
+  const explanation = getFallbackExplanation(violation)
+
   return (
     <div className="space-y-3 rounded-md border bg-muted/30 p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -98,6 +101,23 @@ function ViolationDetails({ violation }: { violation: Violation }) {
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
         )}
+      </div>
+
+      <div className="space-y-2 rounded border bg-background p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-medium text-foreground">{explanation.summary}</p>
+          <Badge variant="secondary">
+            {explanation.source === "ai" ? "AI Önerisi" : "Kural Tabanlı (Offline)"}
+          </Badge>
+        </div>
+        <p className="text-xs text-muted-foreground">{explanation.detail}</p>
+        <p className="text-xs font-medium text-muted-foreground">
+          Referans: <span className="text-foreground">{explanation.wcagRef}</span>
+        </p>
+        {/* Guvenlik: Ornek cozum kodu daima duz metin olarak gosterilir, calistirilmaz. */}
+        <pre className="overflow-x-auto rounded bg-muted p-2 text-xs text-foreground">
+          <code>{explanation.fixExample}</code>
+        </pre>
       </div>
 
       {violation.wcagTags.length > 0 && (
