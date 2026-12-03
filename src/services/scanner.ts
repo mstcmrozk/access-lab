@@ -22,6 +22,14 @@ const VALID_IMPACTS = new Set<ImpactLevel>([
   "unknown",
 ])
 
+const IMPACT_PRIORITY: Record<ImpactLevel, number> = {
+  critical: 0,
+  serious: 1,
+  moderate: 2,
+  minor: 3,
+  unknown: 4,
+}
+
 /**
  * axe-core etki degerini ortak ImpactLevel tipine normalize eder.
  */
@@ -33,6 +41,70 @@ export function normalizeImpact(impact?: axe.ImpactValue): ImpactLevel {
 }
 
 /**
+ * Yalnizca guvenli http/https yardim baglantilarini korur.
+ * javascript:, data: veya gecersiz URL degerlerinde bos string dondurur.
+ */
+export function sanitizeHelpUrl(rawUrl?: string): string {
+  const trimmed = rawUrl?.trim()
+  if (!trimmed) {
+    return ""
+  }
+
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString()
+    }
+    return ""
+  } catch {
+    return ""
+  }
+}
+
+/**
+ * Ihlalleri onem derecesine (critical -> unknown) ve esitlikte kural kimligine gore siralar.
+ */
+export function sortViolationsByImpact(violations: readonly Violation[]): Violation[] {
+  return [...violations].sort((left, right) => {
+    const priorityDiff =
+      IMPACT_PRIORITY[left.impact] - IMPACT_PRIORITY[right.impact]
+    if (priorityDiff !== 0) {
+      return priorityDiff
+    }
+    return left.ruleId.localeCompare(right.ruleId)
+  })
+}
+
+/**
+ * Basarisiz taramalar icin ortak ScanResult sozlesmesine uygun hata sonucu uretir.
+ */
+export function createErrorScanResult(
+  targetUrl: string,
+  errorMessage: string,
+  targetTitle?: string
+): ScanResult {
+  const normalizedTarget = targetUrl.trim()
+  const normalizedTitle = targetTitle?.trim() || normalizedTarget || "Tarama Hatası"
+  const normalizedError =
+    errorMessage.trim() || "Tarama sırasında beklenmeyen bir hata oluştu."
+
+  return {
+    targetUrl: normalizedTarget,
+    targetTitle: normalizedTitle,
+    scannedAt: new Date().toISOString(),
+    violations: [],
+    summary: {
+      violationRuleCount: 0,
+      affectedNodeCount: 0,
+      incompleteCount: 0,
+      passedRuleCount: 0,
+    },
+    manualChecksRequired: [...DEFAULT_MANUAL_CHECKS],
+    error: normalizedError,
+  }
+}
+
+/**
  * axe-core ham sonucunu ekip sozlesmesindeki ScanResult tipine donusturur.
  * Bilincli olarak "WCAG uyumluluk yuzdesi" hesaplamaz.
  */
@@ -41,22 +113,34 @@ export function mapAxeResultsToScanResult(
   targetTitle: string,
   axeResults: Pick<axe.AxeResults, "violations" | "incomplete" | "passes">
 ): ScanResult {
-  const violations: Violation[] = axeResults.violations.map((item) => ({
-    ruleId: item.id,
-    impact: normalizeImpact(item.impact),
-    description: item.description,
-    help: item.help,
-    helpUrl: item.helpUrl,
-    wcagTags: item.tags.filter(
-      (tag) => tag.startsWith("wcag") || tag === "best-practice"
-    ),
-    nodes: item.nodes.map((node) => ({
-      target: node.target.map((part) => String(part)),
-      html: node.html,
-      failureSummary: node.failureSummary ?? "",
-    })),
-    nodeCount: item.nodes.length,
-  }))
+  const normalizedViolations: Violation[] = axeResults.violations.map((item) => {
+    const wcagTags = Array.from(
+      new Set(
+        (item.tags ?? [])
+          .map((tag) => tag.trim())
+          .filter((tag) => tag.startsWith("wcag") || tag === "best-practice")
+      )
+    )
+
+    const nodes = (item.nodes ?? []).map((node) => ({
+      target: (node.target ?? []).map((part) => String(part).trim()).filter(Boolean),
+      html: node.html ?? "",
+      failureSummary: (node.failureSummary ?? "").trim(),
+    }))
+
+    return {
+      ruleId: item.id.trim(),
+      impact: normalizeImpact(item.impact),
+      description: item.description.trim(),
+      help: item.help.trim(),
+      helpUrl: sanitizeHelpUrl(item.helpUrl),
+      wcagTags,
+      nodes,
+      nodeCount: nodes.length,
+    }
+  })
+
+  const violations = sortViolationsByImpact(normalizedViolations)
 
   const affectedNodeCount = violations.reduce(
     (total, violation) => total + violation.nodeCount,
@@ -65,7 +149,7 @@ export function mapAxeResultsToScanResult(
 
   return {
     targetUrl,
-    targetTitle: targetTitle || targetUrl,
+    targetTitle: targetTitle.trim() || targetUrl,
     scannedAt: new Date().toISOString(),
     violations,
     summary: {
