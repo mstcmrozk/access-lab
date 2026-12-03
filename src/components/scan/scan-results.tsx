@@ -4,7 +4,6 @@ import {
   RefreshCw,
 } from "lucide-react"
 
-import { FindingsPanel } from "@/components/findings/findings-panel"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -13,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { FindingsPanel } from "@/components/findings/findings-panel"
 import { staticExplanations } from "@/data/static-explanations"
 import type { ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
@@ -122,8 +122,8 @@ function SuccessView({ result }: { result: ScanResult }) {
         </div>
       </section>
 
-      <section id="findings">
-        <FindingsPanel scan={result} explanations={staticExplanations} />
+      <section id="findings" className="scroll-mt-20">
+        <FindingsPanel key={result.scannedAt + result.targetUrl} scan={result} explanations={staticExplanations} />
       </section>
 
       <section aria-labelledby="manual-checks-title">

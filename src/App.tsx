@@ -52,7 +52,7 @@ function App({ scanExecutor }: AppProps) {
             <SidebarTrigger />
             <span className="font-semibold">AccessLab</span>
             <Badge variant="secondary" className="ml-auto">
-              Demo Tarama Entegrasyonu
+              Demo sürüm
             </Badge>
           </header>
 

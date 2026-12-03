@@ -7,7 +7,7 @@ Bu dosya, AI tarafından üretilen hatalı çıktıları ve ekip tarafından yap
 
 | # | Tarih | AI Önerisi (hatalı) | Neden Yanlış | Bizim Düzeltmemiz | Test Sonucu | Commit ID |
 |---|-------|---------------------|--------------|-------------------|-------------|-----------|
-|   |       |                     |              |                   |             |           |
+| 1 | 03.12.2026 | AI yardımıyla jsdom tabanlı testler eklenirken CI Node.js 20 ortamının korunması | Yerelde Node.js 24 ile geçen testler GitHub Node.js 20 ortamında jsdom/undici worker başlatılırken hata verdi; test bağımlılıklarının Node gereksinimleri kontrol edilmemişti | CI Node.js 24 ve npm ci kullanacak şekilde düzeltildi; README gereksinimi güncellendi | Hata: Actions 47058499449; düzeltme sonrası yerelde 20 test geçti, gerçek demo ve mobil kontroller doğrulandı | ecaea71 |
 
 ## Nasıl Doldurulur?
 

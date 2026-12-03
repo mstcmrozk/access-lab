@@ -98,15 +98,14 @@ describe("App tarama entegrasyonu", () => {
       expect(screen.getByText("image-alt")).toBeInTheDocument()
     })
 
-    expect(screen.getByText("Görsellerin alternatif metni olmalıdır.")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })).toBeInTheDocument()
+    expect(screen.getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
+    expect(within(screen.getByRole("table")).getByText("Kritik")).toBeInTheDocument()
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()
 
-    // Detay paneli acildiginda statik aciklama gosterilir ve ham HTML calistirilmaz
-    fireEvent.click(
-      screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })
-    )
+    // Detay acildiginda ham HTML metin olarak gosterilir, calistirilmaz
+    fireEvent.click(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" }))
     const dialog = await screen.findByRole("dialog")
+    expect(within(dialog).getByText("Images must have alternate text")).toBeInTheDocument()
     expect(within(dialog).getByText("Statik açıklama")).toBeInTheDocument()
     expect(
       within(dialog).getByText('<img src="x" onerror="window.__xss=true">')
@@ -140,4 +139,24 @@ describe("App tarama entegrasyonu", () => {
       ).toBeInTheDocument()
     })
   })
+  it("demo seçimini gerçek sonuç ekranındaki filtrelere bağlar, yeni taramada filtreyi sıfırlar", async () => {
+    const executor = vi.fn()
+      .mockResolvedValueOnce(MOCK_VIOLATION_RESULT)
+      .mockResolvedValueOnce(MOCK_CLEAN_RESULT)
+
+    render(<App scanExecutor={executor} />)
+    fireEvent.click(screen.getByRole("button", { name: "Sorunlu Demo Sayfası" }))
+    await screen.findByRole("button", { name: "image-alt bulgusunun detaylarını aç" })
+    expect(executor).toHaveBeenNthCalledWith(1, MOCK_VIOLATION_RESULT.targetUrl)
+    fireEvent.change(screen.getByRole("combobox", { name: "Önem derecesi" }), { target: { value: "serious" } })
+    expect(screen.getByText("Seçilen önem derecesinde bulgu bulunamadı.")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Düzeltilmiş Demo Sayfası" }))
+    await screen.findByText(/Bu sonuçta otomatik bulgu bulunmuyor/)
+    expect(executor).toHaveBeenNthCalledWith(2, MOCK_CLEAN_RESULT.targetUrl)
+    expect(screen.getByRole("combobox")).toHaveValue("all")
+    expect(screen.queryByRole("button", { name: /bulgusunun detaylarını aç/ })).toBeNull()
+    expect(screen.getByText(/Otomatik bulgu olmaması, WCAG uyumluluğu garantisi değildir/)).toBeInTheDocument()
+  })
+
 })
