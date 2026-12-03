@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { impactLabels } from "@/lib/scan-display"
 import type { Explanation } from "@/types/explanation"
 import type { ImpactLevel, ScanResult } from "@/types/scan"
 import { Badge } from "@/components/ui/badge"
@@ -11,13 +12,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
 
-const impactLabels: Record<ImpactLevel, string> = {
-  critical: "Kritik",
-  serious: "Ciddi",
-  moderate: "Orta",
-  minor: "Düşük",
-  unknown: "Bilinmeyen",
-}
 
 type Props = {
   scan: ScanResult
