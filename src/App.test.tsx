@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
@@ -98,14 +98,18 @@ describe("App tarama entegrasyonu", () => {
       expect(screen.getByText("image-alt")).toBeInTheDocument()
     })
 
-    expect(screen.getByText("Images must have alternate text")).toBeInTheDocument()
-    expect(screen.getByText("Kritik")).toBeInTheDocument()
+    expect(screen.getByText("Görsellerin alternatif metni olmalıdır.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })).toBeInTheDocument()
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()
 
-    // Detay acildiginda ham HTML metin olarak gosterilir, calistirilmaz
-    fireEvent.click(screen.getByRole("button", { name: /İncele/i }))
+    // Detay paneli acildiginda statik aciklama gosterilir ve ham HTML calistirilmaz
+    fireEvent.click(
+      screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })
+    )
+    const dialog = await screen.findByRole("dialog")
+    expect(within(dialog).getByText("Statik açıklama")).toBeInTheDocument()
     expect(
-      screen.getByText('<img src="x" onerror="window.__xss=true">')
+      within(dialog).getByText('<img src="x" onerror="window.__xss=true">')
     ).toBeInTheDocument()
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
   })
@@ -132,7 +136,7 @@ describe("App tarama entegrasyonu", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Otomatik taramada WCAG ihlali tespit edilmedi/i)
+        screen.getByText(/Bu sonuçta otomatik bulgu bulunmuyor/i)
       ).toBeInTheDocument()
     })
   })

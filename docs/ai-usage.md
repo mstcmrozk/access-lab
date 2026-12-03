@@ -1,9 +1,9 @@
 # AI Kullanim Kaydi
 
-Bu dosya AI destekli geliþtirmede kullanýlan araçlarý kaydeder.
+Bu dosya AI destekli geliï¿½tirmede kullanï¿½lan araï¿½larï¿½ kaydeder.
 
 ## Format
-| Tarih | Araç | Görev | Çýktý | Doðrulama |
+| Tarih | Araï¿½ | Gï¿½rev | ï¿½ï¿½ktï¿½ | Doï¿½rulama |
 |-------|------|-------|-------|-----------|
 
 | 20.11.2026 | Antigravity (Claude) | Hafta 1 - wcag-rule-explanations.md olusturma | image-alt, label, color-contrast icin statik aciklama ve fixExample verileri | WCAG 2.1 resmi dokumanasyonu ile capraz kontrol edildi; axe-core kural listesiyle esiyor |
@@ -13,4 +13,5 @@ Bu dosya AI destekli geliþtirmede kullanýlan araçlarý kaydeder.
 | 26.11.2026 | Gemini | Hafta 1 - WCAG 2.2 ve axe-core otomatik/manuel fark belgesi | docs/wcag-auto-vs-manual.md | K3 wcag-rule-explanations.md kural kimlikleri ve kapsam sinirlari ile kontrol edildi |
 | 26.11.2026 | Gemini | Hafta 1 - Hatali ve duzeltilmis kontrollu demo HTML sayfalari | public/demos/demo-inaccessible.html ve public/demos/demo-accessible.html | image-alt, label ve color-contrast ornekleri ile same-origin kapsam kontrolu yapildi |
 | 26.11.2026 | Gemini | Hafta 1 - Ortak ScanResult TypeScript veri sozlesmesi | src/types/scan.ts (ScanResult, Violation, AffectedNode, ScanSummary) | K3 explanation-schema.md ruleId eslesmesi ve WCAG yuzdesi yasagi ile dogrulandi |
+| 03.12.2026 | ChatGPT / Codex | K1 - bulgu filtreleme ve detay paneli | ScanResult tipli Ã¶rnek veri, Ã¶nem filtreleri, eriÅŸilebilir detay paneli, statik Ã§Ã¶zÃ¼m Ã¶nerileri ve davranÄ±ÅŸ testleri | npm run build baÅŸarÄ±lÄ±; npm test 12/12; npm run lint hata yok (mevcut 4 uyarÄ±); tarayÄ±cÄ± ve ekran okuyucu kontrolleri bekliyor |
 | 03.12.2026 | Antigravity (Gemini 4 Hydrogen) | Hafta 2 - K1 dashboard ve K2 axe-core tarama servisi entegrasyonu | src/services/demo-targets.ts, src/services/scanner.ts, src/types/scan-state.ts, src/hooks/use-scan.ts, src/components/scan/scan-results.tsx, src/App.tsx ve birim/entegrasyon testleri | npm run lint, npm run build, npm test (9/9) ve canli tarayici E2E dogrulamasi (sorunlu demo: 2 kural/3 oge, duzeltilmis demo: 0 ihlal, 3. parti URL engellendi) |
