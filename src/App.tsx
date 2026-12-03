@@ -1,11 +1,9 @@
-import {
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { AppSidebar } from "@/components/layout/app-sidebar"
+import { useState, type FormEvent } from "react"
+import { Loader2, ScanSearch } from "lucide-react"
 
+import { AppSidebar } from "@/components/layout/app-sidebar"
+import { ScanResults } from "@/components/scan/scan-results"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,15 +12,35 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { FindingsPanel } from "@/components/findings/findings-panel"
-import { demoScan } from "@/data/demo-scan"
-import { staticExplanations } from "@/data/static-explanations"
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { useScan, type ScanExecutor } from "@/hooks/use-scan"
+import {
+  DEFAULT_DEMO_URL,
+  DEMO_TARGETS,
+} from "@/services/demo-targets"
 
-function App() {
-  const highSeverityCount = demoScan.violations.filter(
-    (violation) => violation.impact === "critical" || violation.impact === "serious",
-  ).length
+export interface AppProps {
+  scanExecutor?: ScanExecutor
+}
+
+function App({ scanExecutor }: AppProps) {
+  const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
+  const { state, isLoading, runScan } = useScan(scanExecutor)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void runScan(targetUrl)
+  }
+
+  const handleSelectDemo = (url: string) => {
+    setTargetUrl(url)
+    void runScan(url)
+  }
 
   return (
     <TooltipProvider>
@@ -32,11 +50,9 @@ function App() {
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background px-6">
             <SidebarTrigger />
-            <span className="font-semibold">
-              AccessLab
-            </span>
+            <span className="font-semibold">AccessLab</span>
             <Badge variant="secondary" className="ml-auto">
-              Demo sürüm
+              Demo Tarama Entegrasyonu
             </Badge>
           </header>
 
@@ -50,9 +66,9 @@ function App() {
               </h1>
 
               <p className="text-muted-foreground">
-                Web sitelerindeki erişilebilirlik
-                sorunlarını tespit edin ve çözüm
-                önerilerini inceleyin.
+                Kontrollü demo sayfalarındaki erişilebilirlik sorunlarını
+                axe-core ile tarayın, bulguları ve manuel kontrol alanlarını
+                inceleyin.
               </p>
             </section>
 
@@ -62,107 +78,84 @@ function App() {
                   <CardTitle>Yeni Analiz</CardTitle>
                 </CardHeader>
 
-                <CardContent>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <Input
-                      aria-label="Analiz edilecek web sitesi adresi"
-                      placeholder="https://example.com"
-                      disabled
-                    />
-
-                    <Button disabled>
-                      Analiz Et
-                    </Button>
+                <CardContent className="space-y-4">
+                  <div
+                    className="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Hızlı demo sayfası seçimi"
+                  >
+                    {DEMO_TARGETS.map((demo) => {
+                      const isSelected = targetUrl === demo.url
+                      return (
+                        <Button
+                          key={demo.id}
+                          type="button"
+                          variant={isSelected ? "default" : "outline"}
+                          size="sm"
+                          disabled={isLoading}
+                          onClick={() => handleSelectDemo(demo.url)}
+                        >
+                          {demo.label}
+                        </Button>
+                      )
+                    })}
                   </div>
 
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    İlk sürüm kontrollü demo sayfalarını kapsar. Tarama motoru henüz bağlanmadı;
-                    aşağıdaki veriler arayüz geliştirmesi için hazırlanmış örneklerdir.
+                  <form
+                    onSubmit={handleSubmit}
+                    className="flex flex-col gap-3 sm:flex-row"
+                  >
+                    <Input
+                      aria-label="Analiz edilecek demo sayfası adresi"
+                      placeholder="/demos/demo-inaccessible.html"
+                      value={targetUrl}
+                      onChange={(event) => setTargetUrl(event.target.value)}
+                      disabled={isLoading}
+                    />
+
+                    <Button type="submit" disabled={isLoading}>
+                      {isLoading ? (
+                        <>
+                          <Loader2
+                            className="mr-2 size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                          Taranıyor...
+                        </>
+                      ) : (
+                        <>
+                          <ScanSearch
+                            className="mr-2 size-4"
+                            aria-hidden="true"
+                          />
+                          Analiz Et
+                        </>
+                      )}
+                    </Button>
+                  </form>
+
+                  <p className="text-sm text-muted-foreground">
+                    Güvenlik kapsamı gereği bu sürümde yalnızca aynı kökendeki
+                    kontrollü demo sayfaları (<code>/demos/demo-inaccessible.html</code>{" "}
+                    ve <code>/demos/demo-accessible.html</code>) taranabilir.
                   </p>
                 </CardContent>
               </Card>
             </section>
 
-            <section aria-labelledby="summary-title">
-              <h2
-                id="summary-title"
-                className="mb-4 text-xl font-semibold"
-              >
-                Analiz Özeti
-              </h2>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>
-                      Toplam Bulgu Türü
-                    </CardTitle>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-3xl font-bold">
-                      {demoScan.summary.violationRuleCount}
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>
-                      Etkilenen Öğeler
-                    </CardTitle>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-3xl font-bold">
-                      {demoScan.summary.affectedNodeCount}
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>
-                      Kritik / Ciddi
-                    </CardTitle>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-3xl font-bold">
-                      {highSeverityCount}
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </section>
-
-            <section id="findings" className="scroll-mt-20">
-              <FindingsPanel scan={demoScan} explanations={staticExplanations} />
-            </section>
-
-            <section aria-labelledby="manual-checks-title" className="space-y-3">
-              <h2 id="manual-checks-title" className="text-xl font-semibold">Manuel kontrol gerekenler</h2>
-              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-                {demoScan.manualChecksRequired.map((check) => <li key={check}>{check}</li>)}
-              </ul>
-            </section>
+            <ScanResults state={state} onRetry={() => void runScan(targetUrl)} />
 
             <section id="about">
               <Card>
                 <CardHeader>
-                  <CardTitle>
-                    AccessLab Hakkında
-                  </CardTitle>
+                  <CardTitle>AccessLab Hakkında</CardTitle>
                 </CardHeader>
 
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    AccessLab, geliştiricilerin web
-                    sayfalarındaki erişilebilirlik
-                    sorunlarını incelemesine ve
-                    çözüm yöntemlerini öğrenmesine
-                    yardımcı olmak amacıyla
-                    geliştirilen bir öğrenci projesidir.
+                    AccessLab, geliştiricilerin web sayfalarındaki erişilebilirlik
+                    sorunlarını incelemesine ve çözüm yöntemlerini öğrenmesine
+                    yardımcı olmak amacıyla geliştirilen bir öğrenci projesidir.
                   </p>
                 </CardContent>
               </Card>
