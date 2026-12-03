@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { Loader2, ScanSearch } from "lucide-react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
+import { ScanReport } from "@/components/reports/scan-report"
 import { ScanResults } from "@/components/scan/scan-results"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -30,7 +31,7 @@ export interface AppProps {
 
 function App({ scanExecutor }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
-  const { state, isLoading, runScan } = useScan(scanExecutor)
+  const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -40,6 +41,19 @@ function App({ scanExecutor }: AppProps) {
   const handleSelectDemo = (url: string) => {
     setTargetUrl(url)
     void runScan(url)
+  }
+
+  const handleRescan = () => {
+    if (!lastSuccessfulResult || isLoading) return
+    setTargetUrl(lastSuccessfulResult.targetUrl)
+    void runScan(lastSuccessfulResult.targetUrl)
+  }
+
+  const handleRetry = () => {
+    if (isLoading) return
+    const retryTarget = state.status === "error" ? state.targetUrl : targetUrl
+    setTargetUrl(retryTarget)
+    void runScan(retryTarget)
   }
 
   return (
@@ -52,7 +66,7 @@ function App({ scanExecutor }: AppProps) {
             <SidebarTrigger />
             <span className="font-semibold">AccessLab</span>
             <Badge variant="secondary" className="ml-auto">
-              Demo Tarama Entegrasyonu
+              Demo sürüm
             </Badge>
           </header>
 
@@ -143,7 +157,12 @@ function App({ scanExecutor }: AppProps) {
               </Card>
             </section>
 
-            <ScanResults state={state} onRetry={() => void runScan(targetUrl)} />
+            <ScanResults
+              state={state}
+              onRetry={handleRetry}
+            />
+
+            <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
 
             <section id="about">
               <Card>

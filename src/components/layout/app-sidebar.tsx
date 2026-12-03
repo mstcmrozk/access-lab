@@ -18,6 +18,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 
 const menuItems = [
@@ -44,6 +45,11 @@ const menuItems = [
 ]
 
 export function AppSidebar() {
+  const { isMobile, setOpenMobile } = useSidebar()
+  const handleNavigate = () => {
+    if (isMobile) setOpenMobile(false)
+  }
+
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="border-b p-5">
@@ -66,7 +72,7 @@ export function AppSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    render={<a href={item.href} />}
+                    render={<a href={item.href} onClick={handleNavigate} />}
                     tooltip={item.title}
                   >
                     <item.icon aria-hidden="true" />
@@ -86,9 +92,9 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton disabled>
+                <SidebarMenuButton render={<a href="#reports" onClick={handleNavigate} />} tooltip="Raporlar">
                   <FileBarChart2 aria-hidden="true" />
-                  <span>Raporlar (Yakında)</span>
+                  <span>Raporlar</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
