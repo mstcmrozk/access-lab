@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { FindingsPanel } from "@/components/findings/findings-panel"
 import { formatScanTime } from "@/lib/scan-display"
-import { staticExplanations } from "@/data/static-explanations"
+import { buildExplanationMap } from "@/services/explanation"
 import type { ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
@@ -116,7 +116,11 @@ function SuccessView({ result }: { result: ScanResult }) {
       </section>
 
       <section id="findings" className="scroll-mt-20">
-        <FindingsPanel key={result.scannedAt + result.targetUrl} scan={result} explanations={staticExplanations} />
+        <FindingsPanel
+          key={result.scannedAt + result.targetUrl}
+          scan={result}
+          explanations={buildExplanationMap(result.violations)}
+        />
       </section>
 
       <section aria-labelledby="manual-checks-title">
