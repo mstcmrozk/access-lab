@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useScan, type ScanExecutor } from "@/hooks/use-scan"
+import type { ExplanationAdapter } from "@/services/ai-adapter"
 import {
   DEFAULT_DEMO_URL,
   DEMO_TARGETS,
@@ -27,9 +28,10 @@ import {
 
 export interface AppProps {
   scanExecutor?: ScanExecutor
+  explanationAdapter?: ExplanationAdapter
 }
 
-function App({ scanExecutor }: AppProps) {
+function App({ scanExecutor, explanationAdapter }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
 
@@ -160,6 +162,7 @@ function App({ scanExecutor }: AppProps) {
             <ScanResults
               state={state}
               onRetry={handleRetry}
+              explanationAdapter={explanationAdapter}
             />
 
             <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />

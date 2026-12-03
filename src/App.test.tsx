@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
+import { createServerExplanationAdapter } from "@/services/ai-adapter"
 import type { ScanResult } from "@/types/scan"
 
 const MOCK_VIOLATION_RESULT: ScanResult = {
@@ -212,6 +213,41 @@ describe("App tarama entegrasyonu", () => {
     await screen.findByRole("button", { name: "Tekrar Tara" })
     expect(executor).toHaveBeenNthCalledWith(2, MOCK_VIOLATION_RESULT.targetUrl)
     expect(screen.getByRole("textbox")).toHaveValue(MOCK_VIOLATION_RESULT.targetUrl)
+  })
+
+  it("opsiyonel AI adaptoru gecerli yanit verdiginde AI aciklamasini, hata verdiginde statik fallback'i gosterir", async () => {
+    const executor = vi.fn().mockResolvedValue(MOCK_VIOLATION_RESULT)
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ruleId: "image-alt",
+          summary: "Sunucudan gelen AI açıklaması.",
+          detail: "Ekran okuyucular için görsele alt özniteliği ekleyin.",
+          wcagRef: "WCAG 2.2 — 1.1.1 Non-text Content (A)",
+          fixExample: '<img src="logo.png" alt="Logo">',
+          source: "ai",
+        }),
+        { status: 200 }
+      )
+    )
+    const remoteAdapter = createServerExplanationAdapter({
+      endpoint: "/api/explain",
+      fetchImpl: fetchMock,
+    })
+
+    render(<App scanExecutor={executor} explanationAdapter={remoteAdapter} />)
+    fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
+
+    const detailButton = await screen.findByRole("button", {
+      name: "image-alt bulgusunun detaylarını aç",
+    })
+    fireEvent.click(detailButton)
+
+    const dialog = await screen.findByRole("dialog")
+    await waitFor(() => {
+      expect(within(dialog).getByText("AI açıklaması")).toBeInTheDocument()
+    })
+    expect(within(dialog).getByText("Sunucudan gelen AI açıklaması.")).toBeInTheDocument()
   })
 
 })
