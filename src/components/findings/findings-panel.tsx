@@ -59,6 +59,8 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
           </p>
         </div>
 
+        <p className="text-xs text-muted-foreground sm:hidden">Tablonun diğer alanları için yatay kaydırın.</p>
+
         <Sheet>
           <Table>
             <caption className="sr-only">Önem derecesine göre filtrelenmiş erişilebilirlik bulguları</caption>
@@ -101,7 +103,7 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
             </TableBody>
           </Table>
 
-          <SheetContent showCloseButton={false} className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetContent showCloseButton={false} className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
             <SheetHeader className="border-b">
               <SheetClose render={<Button variant="outline" className="mb-3 min-h-10 self-end" />}>
                 Kapat

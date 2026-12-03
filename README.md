@@ -13,6 +13,8 @@ WCAG Accessibility Scanner — Grup Projesi
 
 ## 🚀 Kurulum
 
+Node.js 24 kullanın. CI da Node.js 24 ile çalışır; test bağımlılıkları Node.js 20 ile uyumlu değildir.
+
 ```bash
 git clone https://github.com/mstcmrozk/access-lab.git
 cd access-lab
