@@ -12,6 +12,7 @@ export type ScanExecutor = (targetUrl: string) => Promise<ScanResult>
  */
 export function useScan(executor: ScanExecutor = scanDemoPage) {
   const [state, setState] = useState<ScanState>({ status: "idle" })
+  const [lastSuccessfulResult, setLastSuccessfulResult] = useState<ScanResult | null>(null)
   const requestIdRef = useRef(0)
 
   const runScan = useCallback(
@@ -34,6 +35,7 @@ export function useScan(executor: ScanExecutor = scanDemoPage) {
           return
         }
 
+        setLastSuccessfulResult(result)
         setState({ status: "success", result })
       } catch (err) {
         if (requestId !== requestIdRef.current) {
@@ -54,10 +56,12 @@ export function useScan(executor: ScanExecutor = scanDemoPage) {
   const reset = useCallback(() => {
     requestIdRef.current += 1
     setState({ status: "idle" })
+    setLastSuccessfulResult(null)
   }, [])
 
   return {
     state,
+    lastSuccessfulResult,
     isLoading: state.status === "loading",
     runScan,
     reset,
