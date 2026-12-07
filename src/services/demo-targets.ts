@@ -46,13 +46,25 @@ export type TargetValidationResult =
 
 const ALLOWED_DEMO_PATHS = new Set(DEMO_TARGETS.map((target) => target.url))
 
+function stripBasePath(pathname: string, basePath?: string): string {
+  if (!basePath || basePath === "/") {
+    return pathname
+  }
+  const cleanBase = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath
+  if (cleanBase && pathname.startsWith(`${cleanBase}/`)) {
+    return pathname.slice(cleanBase.length)
+  }
+  return pathname
+}
+
 /**
  * Yalnizca ayni kokendeki izin verilen demo HTML yollarini kabul eder.
  * Ucuncu parti URL'ler ve guvenli olmayan protokoller reddedilir.
  */
 export function validateScanTarget(
   rawUrl: string,
-  currentOrigin?: string
+  currentOrigin?: string,
+  basePath: string = import.meta.env.BASE_URL ?? "/"
 ): TargetValidationResult {
   const trimmed = rawUrl.trim()
 
@@ -94,7 +106,9 @@ export function validateScanTarget(
     pathname = trimmed.split(/[?#]/)[0]
   }
 
-  if (!ALLOWED_DEMO_PATHS.has(pathname)) {
+  const normalizedPath = stripBasePath(pathname, basePath)
+
+  if (!ALLOWED_DEMO_PATHS.has(normalizedPath)) {
     return {
       valid: false,
       error:
@@ -102,5 +116,5 @@ export function validateScanTarget(
     }
   }
 
-  return { valid: true, normalizedUrl: pathname }
+  return { valid: true, normalizedUrl: normalizedPath }
 }

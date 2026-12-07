@@ -1,6 +1,7 @@
-import { FileBarChart2, RefreshCw } from "lucide-react"
+import { Download, FileBarChart2, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { downloadScanResultJson } from "@/lib/export-json"
 import { impactLabels, formatScanTime } from "@/lib/scan-display"
 import type { ImpactLevel, ScanResult } from "@/types/scan"
 import type { ScanStatus } from "@/types/scan-state"
@@ -9,10 +10,19 @@ type Props = {
   result: ScanResult | null
   status: ScanStatus
   onRescan: () => void
+  onExportJson?: (result: ScanResult) => void
 }
 
-export function ScanReport({ result, status, onRescan }: Props) {
+export function ScanReport({ result, status, onRescan, onExportJson }: Props) {
   const isLoading = status === "loading"
+  const handleExport = () => {
+    if (!result) return
+    if (onExportJson) {
+      onExportJson(result)
+      return
+    }
+    downloadScanResultJson(result)
+  }
   const metrics = result ? [
     ["Bulgu türü", result.summary.violationRuleCount],
     ["Etkilenen öğe", result.summary.affectedNodeCount],
@@ -30,10 +40,21 @@ export function ScanReport({ result, status, onRescan }: Props) {
               Tarama Raporu
             </h2>
             {result && (
-              <Button type="button" variant="outline" disabled={isLoading} onClick={onRescan} className="min-h-10">
-                <RefreshCw className={isLoading ? "animate-spin" : undefined} aria-hidden="true" />
-                {isLoading ? "Tarama sürüyor" : "Tekrar Tara"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleExport}
+                  className="min-h-10"
+                >
+                  <Download aria-hidden="true" />
+                  JSON İndir
+                </Button>
+                <Button type="button" variant="outline" disabled={isLoading} onClick={onRescan} className="min-h-10">
+                  <RefreshCw className={isLoading ? "animate-spin" : undefined} aria-hidden="true" />
+                  {isLoading ? "Tarama sürüyor" : "Tekrar Tara"}
+                </Button>
+              </div>
             )}
           </div>
         </CardHeader>
