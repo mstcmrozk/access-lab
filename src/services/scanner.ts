@@ -105,6 +105,30 @@ export function createErrorScanResult(
 }
 
 /**
+ * Otomatik taramanin kesin sonuc uretemedigi incomplete kurallari,
+ * sabit WCAG 2.2 manuel kontrol listesine tekillestirerek ekler.
+ */
+export function buildManualChecksRequired(
+  incompleteRules: readonly Pick<axe.Result, "id" | "help">[]
+): string[] {
+  const manualChecks = new Set<string>(DEFAULT_MANUAL_CHECKS)
+
+  for (const rule of incompleteRules) {
+    const ruleId = rule.id.trim()
+    if (!ruleId) {
+      continue
+    }
+    const helpText = rule.help.trim()
+    const entry = helpText
+      ? `Otomatik doğrulanamayan kural — manuel kontrol gerekli: ${ruleId} (${helpText})`
+      : `Otomatik doğrulanamayan kural — manuel kontrol gerekli: ${ruleId}`
+    manualChecks.add(entry)
+  }
+
+  return Array.from(manualChecks)
+}
+
+/**
  * axe-core ham sonucunu ekip sozlesmesindeki ScanResult tipine donusturur.
  * Bilincli olarak "WCAG uyumluluk yuzdesi" hesaplamaz.
  */
@@ -158,7 +182,7 @@ export function mapAxeResultsToScanResult(
       incompleteCount: axeResults.incomplete.length,
       passedRuleCount: axeResults.passes.length,
     },
-    manualChecksRequired: [...DEFAULT_MANUAL_CHECKS],
+    manualChecksRequired: buildManualChecksRequired(axeResults.incomplete),
   }
 }
 
