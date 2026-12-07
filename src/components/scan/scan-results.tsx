@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import {
   AlertCircle,
   ClipboardCheck,
@@ -14,7 +15,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { FindingsPanel } from "@/components/findings/findings-panel"
 import { formatScanTime } from "@/lib/scan-display"
-import { staticExplanations } from "@/data/static-explanations"
+import {
+  getDefaultExplanationAdapter,
+  resolveAllExplanations,
+  type ExplanationAdapter,
+} from "@/services/ai-adapter"
+import { buildExplanationMap } from "@/services/explanation"
+import type { Explanation } from "@/types/explanation"
 import type { ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
@@ -52,7 +59,42 @@ function LoadingSkeleton() {
   )
 }
 
-function SuccessView({ result }: { result: ScanResult }) {
+function SuccessView({
+  result,
+  explanationAdapter,
+}: {
+  result: ScanResult
+  explanationAdapter?: ExplanationAdapter
+}) {
+  const adapter = explanationAdapter ?? getDefaultExplanationAdapter()
+  const scanKey = `${result.scannedAt}:${result.targetUrl}`
+  const [remoteState, setRemoteState] = useState<{
+    scanKey: string
+    explanations: Partial<Record<string, Explanation>>
+  } | null>(null)
+
+  useEffect(() => {
+    if (adapter.mode !== "remote" || result.violations.length === 0) {
+      return
+    }
+
+    let cancelled = false
+    void resolveAllExplanations(result.violations, adapter).then((resolved) => {
+      if (!cancelled) {
+        setRemoteState({ scanKey, explanations: resolved })
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [adapter, result.violations, scanKey])
+
+  const explanations =
+    remoteState?.scanKey === scanKey
+      ? remoteState.explanations
+      : buildExplanationMap(result.violations)
+
   return (
     <div className="space-y-8" aria-live="polite">
       <section aria-labelledby="summary-title">
@@ -116,7 +158,11 @@ function SuccessView({ result }: { result: ScanResult }) {
       </section>
 
       <section id="findings" className="scroll-mt-20">
-        <FindingsPanel key={result.scannedAt + result.targetUrl} scan={result} explanations={staticExplanations} />
+        <FindingsPanel
+          key={result.scannedAt + result.targetUrl}
+          scan={result}
+          explanations={explanations}
+        />
       </section>
 
       <section aria-labelledby="manual-checks-title">
@@ -143,9 +189,11 @@ function SuccessView({ result }: { result: ScanResult }) {
 export function ScanResults({
   state,
   onRetry,
+  explanationAdapter,
 }: {
   state: ScanState
   onRetry: () => void
+  explanationAdapter?: ExplanationAdapter
 }) {
   if (state.status === "idle") {
     return (
@@ -195,5 +243,10 @@ export function ScanResults({
     )
   }
 
-  return <SuccessView result={state.result} />
+  return (
+    <SuccessView
+      result={state.result}
+      explanationAdapter={explanationAdapter}
+    />
+  )
 }
