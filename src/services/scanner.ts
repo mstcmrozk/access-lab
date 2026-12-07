@@ -186,10 +186,12 @@ export function mapAxeResultsToScanResult(
   }
 }
 
-function buildDemoUrl(normalizedPath: string): string {
-  const base = import.meta.env.BASE_URL ?? "/"
-  const cleanBase = base.endsWith("/") ? base.slice(0, -1) : base
-  return `${cleanBase}${normalizedPath}`
+export function buildDemoUrl(
+  normalizedPath: string,
+  basePath: string = import.meta.env.BASE_URL ?? "/"
+): string {
+  const base = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath
+  return `${base}${normalizedPath}`
 }
 
 async function ensureReachableDemoHtml(url: string): Promise<void> {

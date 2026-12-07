@@ -52,7 +52,8 @@ const ALLOWED_DEMO_PATHS = new Set(DEMO_TARGETS.map((target) => target.url))
  */
 export function validateScanTarget(
   rawUrl: string,
-  currentOrigin?: string
+  currentOrigin?: string,
+  basePath: string = import.meta.env.BASE_URL ?? "/"
 ): TargetValidationResult {
   const trimmed = rawUrl.trim()
 
@@ -92,6 +93,14 @@ export function validateScanTarget(
     }
   } else {
     pathname = trimmed.split(/[?#]/)[0]
+  }
+
+  // Accept the published Pages URL while keeping the canonical demo path in ScanResult.
+  // Example: /access-lab/demos/demo-accessible.html -> /demos/demo-accessible.html
+  const base = basePath.startsWith("/") ? basePath : `/${basePath}`
+  const prefix = base.endsWith("/") ? base.slice(0, -1) : base
+  if (prefix && pathname.startsWith(`${prefix}/`)) {
+    pathname = pathname.slice(prefix.length)
   }
 
   if (!ALLOWED_DEMO_PATHS.has(pathname)) {
