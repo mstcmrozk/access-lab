@@ -61,9 +61,15 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   return (
     <TooltipProvider>
       <SidebarProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only fixed left-4 top-4 z-50 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Ana içeriğe geç
+        </a>
         <AppSidebar />
 
-        <SidebarInset className="accesslab-shell">
+        <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
             <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
