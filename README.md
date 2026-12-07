@@ -95,6 +95,7 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 - [Genel test planı (8 senaryo)](docs/test-plan.md)
 - [Yayın ve teslim kontrolü](docs/release-checklist.md)
 - [GitHub Pages yayın kılavuzu](docs/pages-deployment.md)
+- [Güvenlik incelemesi (Hafta 5)](docs/security-review.md)
 
 **Ödev koşulu notu:** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. AI **kullanılmadan** yazılması gereken en az bir test, onu yazan ekip üyesi tarafından bağımsız olarak hazırlanmalı ve kanıtıyla belgelenmelidir. AI tarafından yazılan test bu koşula dahil edilmemelidir.
 
@@ -106,4 +107,7 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 
 ## Yayın durumu
 
-Depoda [GitHub Pages deploy iş akışı](.github/workflows/deploy-pages.yml) mevcuttur ve repo `Public` durumdadır. GitHub **Settings → Pages → Source: GitHub Actions** ayarı etkinleştirilip canlı URL doğrulandıktan sonra canlı bağlantı buraya eklenecektir. Plan ve kontroller için [yayın kontrol listesine](docs/release-checklist.md) bakın.
+- **Canlı Demo URL:** https://mstcmrozk.github.io/access-lab/ (7 Aralık 2026 tarihinde GitHub Pages üzerinden yayınlandı ve canlı tarayıcıda doğrulandı)
+- **Otomatik Dağıtım:** [deploy-pages.yml](.github/workflows/deploy-pages.yml) `main` dalındaki her değişiklikte lint, test, build ve GitHub Pages yayınını çalıştırır.
+
+Plan ve kontroller için [yayın kontrol listesine](docs/release-checklist.md) ve [güvenlik incelemesine](docs/security-review.md) bakın.
