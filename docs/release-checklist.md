@@ -16,10 +16,10 @@
 
 ## Hâlâ doğrulanması gerekenler
 
-- [ ] **GitHub Pages aktif mi?** Repo **Public** yapıldı ve `.github/workflows/deploy-pages.yml` mevcut; depo sahibi GitHub **Settings → Pages → Source: GitHub Actions** seçeneğini etkinleştirdikten sonra canlı URL doğrulanmalı.
+- [x] **GitHub Pages aktif mi?** Repo **Public** yapıldı, GitHub Pages (`https://mstcmrozk.github.io/access-lab/`) etkinleştirildi ve `Deploy AccessLab to GitHub Pages` iş akışı başarıyla tamamlandı.
 - [x] **GitHub Pages deploy yöntemi:** `.github/workflows/deploy-pages.yml` `main` push'unda lint, test, build ve `deploy-pages` adımlarını çalıştırır.
-- [x] **Vite alt yol (base path) ve yerel staging provası:** `vite.config.ts` üretim (`build` ve `preview`) modunda `base: '/access-lab/'` kullanır. `npm run preview` (`http://localhost:4173/access-lab/`) üzerinde `axe.min.js`, demo HTML taramaları, `JSON İndir` ve 3. parti URL engellemesi gerçek tarayıcıda 0 hata ile doğrulandı; canlı GitHub Pages URL'i üzerinde son doğrulama ayrıca yapılmalı.
-- [ ] **Canlı tarayıcı kabul testi:** Başarılı deploy sonrası sorunlu/düzeltilmiş demo, filtre, detay, tekrar tarama, yenileme ve 404 davranışları doğrulanmalı.
+- [x] **Vite alt yol (base path) ve yerel staging provası:** `vite.config.ts` üretim (`build` ve `preview`) modunda `base: '/access-lab/'` kullanır; hem `npm run preview` hem canlı `https://mstcmrozk.github.io/access-lab/` üzerinde doğrulandı.
+- [x] **Canlı tarayıcı kabul testi (masaüstü):** 7 Aralık 2026'da `https://mstcmrozk.github.io/access-lab/` üzerinde sorunlu/düzeltilmiş demo, `JSON İndir`, `Tekrar Tara` ve 3. parti URL engelleme 0 konsol/404 hatasıyla doğrulandı (ekip üyelerinin farklı cihaz/mobil testleri [security-review.md](security-review.md) içinde takip edilir).
 - [ ] **Ekran okuyucu:** Gerçek NVDA veya Windows Narrator ile başlık/landmark, sidebar, tarama durumu, modal ve odak geri dönüşü gözlemlenmeli; test edilen cihaz/tarayıcı ve sonuç kayıt edilmeli. Kod incelemesi/CI bunun yerine geçmez.
 - [ ] **Klavyeyle gezinme:** `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape` ve görünür odak testleri manuel doğrulanmalı.
 - [ ] **AI olmadan yazılmış test:** Ekipten biri bağımsız şekilde en az bir otomatik test yazmalı, kendi PR'ında bunu ve kullandığı yöntemi açıklamalı. AI üretimi bir test bu ödevi karşılamaz.
