@@ -19,7 +19,7 @@ React, TypeScript, Vite ve **axe-core** kullanılarak geliştirilen, kontrollü 
 - **Bulgu analizi:** Önem derecesine göre filtre, etkilenmiş HTML öğeleri, kural açıklaması, WCAG etiketleri ve erişilebilir detay paneli.
 - **Çözüm açıklamaları:** Varsayılan olarak ücretsiz ve çevrimdışı/statik açıklama katmanı. Bilinmeyen kurallarda temkinli açıklama.
 - **Güvenli AI adaptörü:** Opsiyonel sunucu proxy entegrasyonuna uygun arayüz ve timeout/fallback davranışı; **bu repo tek başına canlı bir LLM servisi sunmaz**.
-- **Tarama raporu:** Son başarılı taramanın bulguları, önem dağılımı ve manuel kontrol alanları; aynı hedefi yeniden tarama.
+- **Tarama raporu ve JSON dışa aktarma:** Son başarılı taramanın bulguları, önem dağılımı ve manuel kontrol alanları; aynı hedefi yeniden tarama ve **JSON İndir** ile sonucu dışa aktarma.
 - **Erişilebilir arayüz:** Klavye erişimine yönelik bileşenler, durum mesajları ve responsive sidebar. Gerçek ekran okuyucu kullanıcı testi ayrıca doğrulanmalıdır.
 
 ## Kurulum ve çalıştırma
@@ -77,7 +77,7 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 ## Kapsam sınırları
 
 - Rapor **yalnızca açık oturumdaki son başarılı taramayı** gösterir; sayfa yenilenince kalıcı geçmiş korunmaz.
-- PDF/JSON dışa aktarma bu sürümde yoktur.
+- PDF dışa aktarma bu sürümde yoktur; son başarılı tarama sonucu **JSON İndir** ile indirilebilir.
 - Varsayılan açıklamalar statiktir; canlı ücretli AI API veya sunucu proxy'si hazır/deploy edilmiş kabul edilmez.
 - Taramada manuel değerlendirme gerektiren WCAG alanları ayrı listelenir.
 - HTML örnekleri güvenlik için kod/metin olarak gösterilir, çalıştırılmaz.
@@ -92,7 +92,9 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 - [AI prompt ve şema](docs/ai-prompt-and-schema.md)
 - [Güvenlik ve maliyet kararı](docs/ai-cost-and-security-decision.md)
 - [Otomatik ve manuel WCAG testleri](docs/wcag-auto-vs-manual.md)
+- [Genel test planı (8 senaryo)](docs/test-plan.md)
 - [Yayın ve teslim kontrolü](docs/release-checklist.md)
+- [GitHub Pages yayın kılavuzu](docs/pages-deployment.md)
 
 **Ödev koşulu notu:** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. AI **kullanılmadan** yazılması gereken en az bir test, onu yazan ekip üyesi tarafından bağımsız olarak hazırlanmalı ve kanıtıyla belgelenmelidir. AI tarafından yazılan test bu koşula dahil edilmemelidir.
 
@@ -104,4 +106,4 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 
 ## Yayın durumu
 
-Projede **CI iş akışı mevcuttur**, ancak depoda henüz bir GitHub Pages deploy iş akışı bulunmuyor. Yayının aktif olduğu doğrulanmadan canlı uygulama bağlantısı paylaşılmamalıdır. Plan ve kontroller için [yayın kontrol listesine](docs/release-checklist.md) bakın.
+Depoda [GitHub Pages deploy iş akışı](.github/workflows/deploy-pages.yml) mevcuttur ve repo `Public` durumdadır. GitHub **Settings → Pages → Source: GitHub Actions** ayarı etkinleştirilip canlı URL doğrulandıktan sonra canlı bağlantı buraya eklenecektir. Plan ve kontroller için [yayın kontrol listesine](docs/release-checklist.md) bakın.

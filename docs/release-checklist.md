@@ -16,9 +16,9 @@
 
 ## Hâlâ doğrulanması gerekenler
 
-- [ ] **GitHub Pages aktif mi?** Repo `private`. Depo sahibi GitHub Settings → Pages bölümünden plan/yayın uygunluğunu ve dağıtım kaynağını doğrulamalı. Buradan Pages ayarlarına doğrudan erişim sağlanamadı; `main`'de deploy workflow'u da yok. **Aktif yayın doğrulanmadı.**
-- [ ] **GitHub Pages deploy yöntemi:** K4, Actions ile `dist` çıktısının yayınlanmasını planlamalı; CI workflow'u tek başına deploy etmez. Özel repo/plan koşulları doğrulanmadan Pages'in çalışacağı varsayılmamalı.
-- [ ] **Vite alt yol (base path):** Proje `https://<user>.github.io/access-lab/` altında yayınlanacaksa `vite.config.ts` `base` ayarı ve tarayıcıdaki demo hedefleri alt yola göre test edilmeli. `src/services/scanner.ts` `import.meta.env.BASE_URL` kullanıyor; `src/services/demo-targets.ts` hedefleri kök-yol (`/demos/...`) olarak tutuyor. Yayında form ve URL doğrulaması ayrıca test edilmeli.
+- [ ] **GitHub Pages aktif mi?** Repo **Public** yapıldı ve `.github/workflows/deploy-pages.yml` mevcut; depo sahibi GitHub **Settings → Pages → Source: GitHub Actions** seçeneğini etkinleştirdikten sonra canlı URL doğrulanmalı.
+- [x] **GitHub Pages deploy yöntemi:** `.github/workflows/deploy-pages.yml` `main` push'unda lint, test, build ve `deploy-pages` adımlarını çalıştırır.
+- [x] **Vite alt yol (base path) ve yerel staging provası:** `vite.config.ts` üretim (`build` ve `preview`) modunda `base: '/access-lab/'` kullanır. `npm run preview` (`http://localhost:4173/access-lab/`) üzerinde `axe.min.js`, demo HTML taramaları, `JSON İndir` ve 3. parti URL engellemesi gerçek tarayıcıda 0 hata ile doğrulandı; canlı GitHub Pages URL'i üzerinde son doğrulama ayrıca yapılmalı.
 - [ ] **Canlı tarayıcı kabul testi:** Başarılı deploy sonrası sorunlu/düzeltilmiş demo, filtre, detay, tekrar tarama, yenileme ve 404 davranışları doğrulanmalı.
 - [ ] **Ekran okuyucu:** Gerçek NVDA veya Windows Narrator ile başlık/landmark, sidebar, tarama durumu, modal ve odak geri dönüşü gözlemlenmeli; test edilen cihaz/tarayıcı ve sonuç kayıt edilmeli. Kod incelemesi/CI bunun yerine geçmez.
 - [ ] **Klavyeyle gezinme:** `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape` ve görünür odak testleri manuel doğrulanmalı.
@@ -33,7 +33,7 @@
 2. K4 dağıtım branch'i / Actions yapısını kurmalı; `main`e doğrudan geliştirme yazmamalı.
 3. URL kökleri (`BASE_URL`, demo HTML erişimi) gerçek yayın adresinde kontrol edilmeli.
 4. Deploy sonrasında kamuya açık yayın linki ve doğrulama tarihi README'ye eklenmeli.
-5. PDF/JSON dışa aktarma, kalıcı rapor geçmişi ve canlı LLM API'si **mevcut MVP kapsamında yoktur**; demo sırasında varmış gibi anlatılmamalı.
+5. PDF dışa aktarma, kalıcı rapor geçmişi ve canlı LLM API'si **mevcut MVP kapsamında yoktur**; demo sırasında varmış gibi anlatılmamalı. Son başarılı taramanın JSON çıktısı rapor alanındaki **JSON İndir** ile alınabilir.
 
 ## Referanslar
 
