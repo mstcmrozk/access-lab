@@ -84,6 +84,8 @@ describe("App tarama entegrasyonu", () => {
 
     render(<App scanExecutor={executor} />)
 
+    expect(screen.getAllByRole("main")).toHaveLength(1)
+
     expect(
       screen.getByText(/Başlamak için yukarıdan bir demo sayfası seçip/i)
     ).toBeInTheDocument()
