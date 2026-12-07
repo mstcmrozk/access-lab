@@ -94,9 +94,9 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     <span className="block text-primary">tek bir analizle başlar.</span>
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Web Erişilebilirlik Analizi: Kontrollü demo sayfalarındaki erişilebilirlik
-                    sorunlarını axe-core ile tarayın, bulguları ve manuel kontrol alanlarını
-                    inceleyin.
+                    Web Erişilebilirlik Analizi: Demo sayfalarını hemen inceleyin; harici
+                    web sitesi taraması güvenli tarama API'si bağlandığında kullanılabilir.
+                    Bulguları, düzeltme önerilerini ve manuel kontrol alanlarını keşfedin.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
@@ -142,7 +142,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     <Input
                       aria-label="Analiz edilecek demo sayfası adresi"
                       className="accesslab-input"
-                      placeholder="/demos/demo-inaccessible.html"
+                      placeholder="https://www.anadolu.edu.tr"
                       value={targetUrl}
                       onChange={(event) => setTargetUrl(event.target.value)}
                       disabled={isLoading}
@@ -170,9 +170,9 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </form>
 
                   <p className="text-sm text-muted-foreground">
-                    Güvenlik kapsamı gereği bu sürümde yalnızca aynı kökendeki
-                    kontrollü demo sayfaları (<code>/demos/demo-inaccessible.html</code>{" "}
-                    ve <code>/demos/demo-accessible.html</code>) taranabilir.
+                    Demo sayfalarını doğrudan tarayabilirsiniz. Diğer siteleri analiz etmek için
+                    ayrıca çalışan güvenli tarama sunucusuna bağlantı gerekir; sunucu bağlı değilse
+                    analiz başlamaz. Giriş için örnek: <code>https://www.anadolu.edu.tr</code>.
                   </p>
                 </CardContent>
               </Card>
