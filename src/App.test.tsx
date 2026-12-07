@@ -92,6 +92,8 @@ describe("App tarama entegrasyonu", () => {
 
     expect(screen.getByRole("button", { name: /Taranıyor.../i })).toBeDisabled()
     expect(screen.getByLabelText("Analiz özeti yükleniyor")).toBeInTheDocument()
+    expect(document.getElementById("findings")).toBeInTheDocument()
+    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("Tarama devam ediyor. Bulgular yükleniyor.")
 
     resolveScan(MOCK_VIOLATION_RESULT)
 
