@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { Loader2, ScanSearch } from "lucide-react"
+import { ArrowUpRight, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { ScanReport } from "@/components/reports/scan-report"
@@ -63,10 +63,10 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
       <SidebarProvider>
         <AppSidebar />
 
-        <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background px-6">
+        <SidebarInset className="accesslab-shell">
+          <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
-            <span className="font-semibold">AccessLab</span>
+            <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
             <Badge variant="secondary" className="ml-auto">
               Demo sürüm
             </Badge>
@@ -74,24 +74,36 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className="mx-auto w-full max-w-6xl flex-1 space-y-8 p-6"
+            className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-8 sm:py-10"
           >
-            <section className="space-y-3">
-              <h1 className="text-3xl font-bold tracking-tight">
-                Web Erişilebilirlik Analizi
-              </h1>
-
-              <p className="text-muted-foreground">
-                Kontrollü demo sayfalarındaki erişilebilirlik sorunlarını
-                axe-core ile tarayın, bulguları ve manuel kontrol alanlarını
-                inceleyin.
-              </p>
+            <section className="accesslab-hero">
+              <div className="relative z-10 max-w-2xl space-y-5">
+                <span className="accesslab-kicker">
+                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  Accessibility intelligence
+                </span>
+                <div className="space-y-3">
+                  <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                    Daha erişilebilir bir web,
+                    <span className="block text-primary">tek bir analizle başlar.</span>
+                  </h1>
+                  <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    Web Erişilebilirlik Analizi: Kontrollü demo sayfalarındaki erişilebilirlik
+                    sorunlarını axe-core ile tarayın, bulguları ve manuel kontrol alanlarını
+                    inceleyin.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
+                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-emerald-300" aria-hidden="true" /> WCAG odaklı inceleme</span>
+                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-cyan-300" aria-hidden="true" /> Açıklanabilir bulgular</span>
+                </div>
+              </div>
             </section>
 
-            <section id="new-scan">
-              <Card>
+            <section id="new-scan" className="scroll-mt-20">
+              <Card className="accesslab-panel">
                 <CardHeader>
-                  <CardTitle>Yeni Analiz</CardTitle>
+                  <CardTitle className="text-lg font-semibold">Yeni Analiz</CardTitle>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
@@ -123,6 +135,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   >
                     <Input
                       aria-label="Analiz edilecek demo sayfası adresi"
+                      className="accesslab-input"
                       placeholder="/demos/demo-inaccessible.html"
                       value={targetUrl}
                       onChange={(event) => setTargetUrl(event.target.value)}
@@ -167,8 +180,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
             <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
 
-            <section id="about">
-              <Card>
+            <section id="about" className="scroll-mt-20">
+              <Card className="accesslab-panel">
                 <CardHeader>
                   <CardTitle>AccessLab Hakkında</CardTitle>
                 </CardHeader>
