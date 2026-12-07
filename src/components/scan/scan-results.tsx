@@ -27,7 +27,7 @@ import type { ScanState } from "@/types/scan-state"
 
 function LoadingSkeleton() {
   return (
-    <section id="findings" className="scroll-mt-20 space-y-8" aria-busy="true" aria-live="polite">
+    <section id="findings" className="scroll-mt-20 space-y-8">
       <p className="sr-only" role="status">Tarama devam ediyor. Bulgular yükleniyor.</p>
       <section aria-label="Analiz özeti yükleniyor">
         <div className="grid gap-4 md:grid-cols-4">
