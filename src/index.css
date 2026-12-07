@@ -6,51 +6,42 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* AccessLab - Light Theme */
+/* AccessLab visual system — midnight indigo, electric violet, soft cyan.
+   The main theme is dark by default: no localStorage or hydration flash. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-
-  --destructive: oklch(0.577 0.245 27.325);
-
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-
-  --radius: 0.625rem;
-
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: dark;
+  --background: oklch(0.135 0.025 270);
+  --foreground: oklch(0.955 0.014 260);
+  --card: oklch(0.195 0.029 269);
+  --card-foreground: oklch(0.96 0.012 260);
+  --popover: oklch(0.21 0.03 269);
+  --popover-foreground: oklch(0.96 0.012 260);
+  --primary: oklch(0.72 0.17 287);
+  --primary-foreground: oklch(0.13 0.04 282);
+  --secondary: oklch(0.265 0.035 268);
+  --secondary-foreground: oklch(0.93 0.018 264);
+  --muted: oklch(0.255 0.024 267);
+  --muted-foreground: oklch(0.77 0.022 265);
+  --accent: oklch(0.305 0.065 282);
+  --accent-foreground: oklch(0.965 0.012 264);
+  --destructive: oklch(0.72 0.17 22);
+  --border: oklch(0.35 0.03 270 / 55%);
+  --input: oklch(0.34 0.033 270 / 65%);
+  --ring: oklch(0.76 0.15 288);
+  --chart-1: oklch(0.73 0.17 287);
+  --chart-2: oklch(0.78 0.12 202);
+  --chart-3: oklch(0.78 0.15 155);
+  --chart-4: oklch(0.81 0.14 79);
+  --chart-5: oklch(0.73 0.16 20);
+  --radius: 0.875rem;
+  --sidebar: oklch(0.157 0.029 269);
+  --sidebar-foreground: oklch(0.95 0.013 260);
+  --sidebar-primary: oklch(0.72 0.17 287);
+  --sidebar-primary-foreground: oklch(0.13 0.04 282);
+  --sidebar-accent: oklch(0.27 0.052 279);
+  --sidebar-accent-foreground: oklch(0.96 0.012 260);
+  --sidebar-border: oklch(0.35 0.03 270 / 50%);
+  --sidebar-ring: oklch(0.76 0.15 288);
 }
 
 /* Tailwind + shadcn/ui Theme Mapping */
@@ -108,49 +99,76 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* AccessLab - Dark Theme */
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+/* Keep the built-in dark selector synchronized with our default theme.
+   Avoid switching to the legacy grayscale palette in shadcn components. */
+.dark { color-scheme: dark; }
 
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
+@layer components {
+  .accesslab-shell {
+    background:
+      radial-gradient(ellipse 55% 32% at 80% 2%, oklch(0.45 0.16 287 / 12%), transparent),
+      radial-gradient(ellipse 42% 35% at 20% 35%, oklch(0.42 0.12 215 / 7%), transparent),
+      var(--background);
+  }
 
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  .accesslab-topbar {
+    background: oklch(0.16 0.026 270 / 85%);
+    border-color: var(--border);
+    backdrop-filter: blur(16px);
+  }
 
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  .accesslab-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid oklch(0.62 0.13 282 / 28%);
+    border-radius: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    background:
+      radial-gradient(circle at 88% 12%, oklch(0.54 0.2 290 / 27%), transparent 38%),
+      radial-gradient(circle at 57% 100%, oklch(0.41 0.12 213 / 18%), transparent 44%),
+      linear-gradient(127deg, oklch(0.235 0.051 272), oklch(0.165 0.03 265));
+    box-shadow: 0 28px 76px oklch(0.08 0.03 269 / 24%);
+  }
 
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
+  .accesslab-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    right: -4rem;
+    top: -6rem;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 50%;
+    border: 1px solid oklch(0.75 0.14 285 / 16%);
+    box-shadow: 0 0 0 3.5rem oklch(0.65 0.14 285 / 5%), 0 0 0 7rem oklch(0.65 0.14 285 / 3%);
+  }
 
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  .accesslab-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    border: 1px solid oklch(0.72 0.16 285 / 33%);
+    border-radius: 999px;
+    background: oklch(0.34 0.075 282 / 55%);
+    padding: .45rem .8rem;
+    color: oklch(0.9 0.06 286);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
 
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  .accesslab-panel {
+    border: 1px solid var(--border);
+    background: linear-gradient(150deg, oklch(0.21 0.032 270), oklch(0.186 0.027 267));
+    box-shadow: 0 12px 34px oklch(0.06 0.025 265 / 14%);
+  }
 
-  --destructive: oklch(0.704 0.191 22.216);
-
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  .accesslab-input {
+    background: oklch(0.15 0.025 268);
+  }
 }
 
 /* Global Styles */
