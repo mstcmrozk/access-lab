@@ -8,6 +8,7 @@ import {
 } from "@/fixtures/scan-fixtures"
 import { validateScanTarget } from "@/services/demo-targets"
 import {
+  buildDemoUrl,
   createErrorScanResult,
   mapAxeResultsToScanResult,
   normalizeImpact,
@@ -38,6 +39,37 @@ describe("validateScanTarget", () => {
       valid: true,
       normalizedUrl: "/demos/demo-inaccessible.html",
     })
+  })
+
+  it("GitHub Pages alt yolundaki demo adreslerini kabul edip kanoniklestirir", () => {
+    expect(validateScanTarget(
+      "/access-lab/demos/demo-inaccessible.html",
+      undefined,
+      "/access-lab/"
+    )).toEqual({ valid: true, normalizedUrl: "/demos/demo-inaccessible.html" })
+
+    expect(validateScanTarget(
+      "https://azraa369.github.io/access-lab/demos/demo-accessible.html",
+      "https://azraa369.github.io",
+      "/access-lab/"
+    )).toEqual({ valid: true, normalizedUrl: "/demos/demo-accessible.html" })
+
+    expect(validateScanTarget(
+      "/access-lab-other/demos/demo-accessible.html",
+      undefined,
+      "/access-lab/"
+    ).valid).toBe(false)
+
+    expect(validateScanTarget(
+      "https://evil.example/access-lab/demos/demo-accessible.html",
+      "https://azraa369.github.io",
+      "/access-lab/"
+    ).valid).toBe(false)
+  })
+
+  it("demo yollarini hem gelistirme hem Pages taban yoluna gore cozer", () => {
+    expect(buildDemoUrl("/demos/demo-accessible.html", "/")).toBe("/demos/demo-accessible.html")
+    expect(buildDemoUrl("/demos/demo-accessible.html", "/access-lab/")).toBe("/access-lab/demos/demo-accessible.html")
   })
 
   it("ucuncu parti URL'leri ve guvenli olmayan protokollere izin vermez", () => {

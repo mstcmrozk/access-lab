@@ -84,6 +84,8 @@ describe("App tarama entegrasyonu", () => {
 
     render(<App scanExecutor={executor} />)
 
+    expect(screen.getAllByRole("main")).toHaveLength(1)
+
     expect(
       screen.getByText(/Başlamak için yukarıdan bir demo sayfası seçip/i)
     ).toBeInTheDocument()
@@ -92,6 +94,8 @@ describe("App tarama entegrasyonu", () => {
 
     expect(screen.getByRole("button", { name: /Taranıyor.../i })).toBeDisabled()
     expect(screen.getByLabelText("Analiz özeti yükleniyor")).toBeInTheDocument()
+    expect(document.getElementById("findings")).toBeInTheDocument()
+    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("Tarama devam ediyor. Bulgular yükleniyor.")
 
     resolveScan(MOCK_VIOLATION_RESULT)
 

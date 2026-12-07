@@ -72,7 +72,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
             </Badge>
           </header>
 
-          <main
+          <div
             id="overview"
             className="mx-auto w-full max-w-6xl flex-1 space-y-8 p-6"
           >
@@ -182,7 +182,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                 </CardContent>
               </Card>
             </section>
-          </main>
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

@@ -1,34 +1,47 @@
-# Hafta 4 — Yayın ve Staging Kontrol Listesi
+# AccessLab — Yayın ve Teslim Kontrol Listesi
 
-**Sorumlu:** K4 (`mstcmrozk`)  
-**Hedef Ortam:** GitHub Pages (`https://mstcmrozk.github.io/access-lab/`)
+**Hazırlanma:** 7 Aralık 2026  
+**Sorumlular:** K4 (yayın/CI), K1 (arayüz), K2 (tarama), K3 (açıklamalar)  
+**Durum:** Bu belge bir doğrulama planıdır. Aşağıdaki maddeler yapılmadan tamamlandı işaretlenmez.
 
----
+## GitHub deposunda doğrulananlar
 
-## 1. Base Path, SPA ve Statik Dosya Doğrulaması
-- [x] `vite.config.ts` içinde `build` komutu için `base: "/access-lab/"`, `dev` için `base: "/"` ayarlandı.
-- [x] `index.html` favicon yolu göreceli (`./favicon.svg`) yapıldı.
-- [x] `public/demos/demo-inaccessible.html` ve `public/demos/demo-accessible.html` build sonrası `dist/demos/` altına kopyalanıyor.
-- [x] `src/services/scanner.ts` içinde `buildDemoUrl()` `import.meta.env.BASE_URL` ile URL oluşturuyor ve `validateScanTarget()` hem `/demos/...` hem `/access-lab/demos/...` yollarını kabul ediyor.
-- [x] Hash tabanlı bölüm navigasyonu (`#overview`, `#new-scan`, `#findings`, `#reports`, `#about`) kullanıldığı için alt yol yenilemelerinde 404 oluşmaz; ek önlem olarak `deploy.yml` içinde `dist/404.html` kopyası oluşturulur.
+- [x] `main` üzerinde React/Vite/TypeScript kaynakları, axe-core taraması ve kontrollü demo HTML sayfaları var.
+- [x] Bulgu filtreleme, erişilebilir detay paneli ve son başarılı tarama raporu mevcut.
+- [x] Statik/offline açıklama ve opsiyonel güvenli AI adaptörü mevcut.
+- [x] `.github/workflows/ci.yml` lint, build ve test içeriyor.
+- [x] 7 Aralık 2026 `main` (PR #19 merge commit `6d9462b`) CI sonucu başarılı.
+- [x] `docs/ai-corrections.md` içinde üç **gerçek** hata ve düzeltme kaydı var.
+- [x] `docs/ai-usage.md` içinde AI kullanım geçmişi var.
 
-## 2. Güvenlik ve Kapsam Kontrolleri
-- [x] Üçüncü parti URL taraması kapalı (`T03` testleriyle doğrulandı).
-- [x] `src/` altında `VITE_` gizli anahtarı / token yok (`ai-adapter.test.ts` ile doğrulandı).
-- [x] Varsayılan AI modu Statik MVP (`source: "static"`); maliyet 0 TL.
-- [x] Etkilenen öğe HTML'i ve `fixExample` metin olarak render ediliyor (`dangerouslySetInnerHTML` yok).
+## Hâlâ doğrulanması gerekenler
 
-## 3. Staging / Önizleme Provası Komutları
-```bash
-npm ci
-npm run lint
-npm test
-npm run build
-npm run preview
-```
-`npm run preview` çalıştırıldığında uygulama `http://localhost:4173/access-lab/` altında açılır ve `/access-lab/demos/demo-inaccessible.html` taraması yerelde canlı doğrulanır.
+- [ ] **GitHub Pages aktif mi?** Repo **Public** yapıldı ve `.github/workflows/deploy-pages.yml` mevcut; depo sahibi GitHub **Settings → Pages → Source: GitHub Actions** seçeneğini etkinleştirdikten sonra canlı URL doğrulanmalı.
+- [x] **GitHub Pages deploy yöntemi:** `.github/workflows/deploy-pages.yml` `main` push'unda lint, test, build ve `deploy-pages` adımlarını çalıştırır.
+- [x] **Vite alt yol (base path) ve yerel staging provası:** `vite.config.ts` üretim (`build` ve `preview`) modunda `base: '/access-lab/'` kullanır. `npm run preview` (`http://localhost:4173/access-lab/`) üzerinde `axe.min.js`, demo HTML taramaları, `JSON İndir` ve 3. parti URL engellemesi gerçek tarayıcıda 0 hata ile doğrulandı; canlı GitHub Pages URL'i üzerinde son doğrulama ayrıca yapılmalı.
+- [ ] **Canlı tarayıcı kabul testi:** Başarılı deploy sonrası sorunlu/düzeltilmiş demo, filtre, detay, tekrar tarama, yenileme ve 404 davranışları doğrulanmalı.
+- [ ] **Ekran okuyucu:** Gerçek NVDA veya Windows Narrator ile başlık/landmark, sidebar, tarama durumu, modal ve odak geri dönüşü gözlemlenmeli; test edilen cihaz/tarayıcı ve sonuç kayıt edilmeli. Kod incelemesi/CI bunun yerine geçmez.
+- [ ] **Klavyeyle gezinme:** `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape` ve görünür odak testleri manuel doğrulanmalı.
+- [ ] **AI olmadan yazılmış test:** Ekipten biri bağımsız şekilde en az bir otomatik test yazmalı, kendi PR'ında bunu ve kullandığı yöntemi açıklamalı. AI üretimi bir test bu ödevi karşılamaz.
+- [ ] **Güvenlik incelemesi:** Dersin 42. bölüm prompt'u uygulanmalı; bulgu, risk, düzeltme ve test sonuçlarının tablosu hazırlanmalı. `docs/ai-cost-and-security-decision.md` güvenlik sınırlarını anlatıyor, ancak bu tek başına dersin güvenlik denetimi tamamlandı anlamına gelmez.
+- [ ] **En az 10 anlamlı commit ve ekip katkısı:** Git geçmişi, katkıların açıklanabilirliği ve PR onayları teslim öncesi ekipçe kontrol edilmeli.
+- [ ] **İki sayfalık rapor ve sözlü kod anlatımı:** Proje amacı, mimari, AI araçları, hata/düzeltme, test ve güvenlik sonuçları belgelensin; her üye kendi kodunu açıklayabilsin.
 
-## 4. Canlı GitHub Pages Yayını (Hafta 5 Öncesi / Sırası)
-- [ ] Repo ayarlarından görünürlük **Public** yapılır (GitHub Free hesapta Pages yayını için).
-- [ ] GitHub Repo → **Settings → Pages → Source: GitHub Actions** seçilir.
-- [ ] `Deploy to GitHub Pages` workflow'u çalıştırılır ve canlı URL farklı cihazlarda test edilir.
+## Yayın öncesi teknik kontrol
+
+1. Güncel `main` üzerinde `npm ci`, `npm run lint`, `npm run build` ve `npm test` başarılı olmalı.
+2. K4 dağıtım branch'i / Actions yapısını kurmalı; `main`e doğrudan geliştirme yazmamalı.
+3. URL kökleri (`BASE_URL`, demo HTML erişimi) gerçek yayın adresinde kontrol edilmeli.
+4. Deploy sonrasında kamuya açık yayın linki ve doğrulama tarihi README'ye eklenmeli.
+5. PDF dışa aktarma, kalıcı rapor geçmişi ve canlı LLM API'si **mevcut MVP kapsamında yoktur**; demo sırasında varmış gibi anlatılmamalı. Son başarılı taramanın JSON çıktısı rapor alanındaki **JSON İndir** ile alınabilir.
+
+## Referanslar
+
+- [README](../README.md)
+- [Frontend tarama entegrasyonu](frontend-scan-integration.md)
+- [Frontend raporları](frontend-reports.md)
+- [AI kullanım günlüğü](ai-usage.md)
+- [AI hata ve düzeltmeleri](ai-corrections.md)
+- [Güvenli AI adaptörü kararı](ai-cost-and-security-decision.md)
+
+> Bu kontrol listesi AI yardımıyla hazırlanmıştır. Açık maddeler gerçek kullanıcı testi, yayın kurulumu veya AI'sız test yapılmış gibi işaretlenmemiştir.

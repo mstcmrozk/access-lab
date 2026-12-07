@@ -46,17 +46,6 @@ export type TargetValidationResult =
 
 const ALLOWED_DEMO_PATHS = new Set(DEMO_TARGETS.map((target) => target.url))
 
-function stripBasePath(pathname: string, basePath?: string): string {
-  if (!basePath || basePath === "/") {
-    return pathname
-  }
-  const cleanBase = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath
-  if (cleanBase && pathname.startsWith(`${cleanBase}/`)) {
-    return pathname.slice(cleanBase.length)
-  }
-  return pathname
-}
-
 /**
  * Yalnizca ayni kokendeki izin verilen demo HTML yollarini kabul eder.
  * Ucuncu parti URL'ler ve guvenli olmayan protokoller reddedilir.
@@ -106,9 +95,15 @@ export function validateScanTarget(
     pathname = trimmed.split(/[?#]/)[0]
   }
 
-  const normalizedPath = stripBasePath(pathname, basePath)
+  // Accept the published Pages URL while keeping the canonical demo path in ScanResult.
+  // Example: /access-lab/demos/demo-accessible.html -> /demos/demo-accessible.html
+  const base = basePath.startsWith("/") ? basePath : `/${basePath}`
+  const prefix = base.endsWith("/") ? base.slice(0, -1) : base
+  if (prefix && pathname.startsWith(`${prefix}/`)) {
+    pathname = pathname.slice(prefix.length)
+  }
 
-  if (!ALLOWED_DEMO_PATHS.has(normalizedPath)) {
+  if (!ALLOWED_DEMO_PATHS.has(pathname)) {
     return {
       valid: false,
       error:
@@ -116,5 +111,5 @@ export function validateScanTarget(
     }
   }
 
-  return { valid: true, normalizedUrl: normalizedPath }
+  return { valid: true, normalizedUrl: pathname }
 }
