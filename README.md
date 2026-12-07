@@ -93,6 +93,9 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 - [Güvenlik ve maliyet kararı](docs/ai-cost-and-security-decision.md)
 - [Otomatik ve manuel WCAG testleri](docs/wcag-auto-vs-manual.md)
 - [Genel test planı (8 senaryo)](docs/test-plan.md)
+- [K1 5. hafta erişilebilirlik test planı (PR #26)](docs/k1-week5-a11y-review.md)
+- [İki sayfalık proje sonuç raporu taslağı](docs/final-report-draft.md)
+- [K1 6. hafta sunum notları](docs/k1-week6-presentation-notes.md)
 - [Yayın ve teslim kontrolü](docs/release-checklist.md)
 - [GitHub Pages yayın kılavuzu](docs/pages-deployment.md)
 
