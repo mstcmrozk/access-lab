@@ -1,6 +1,6 @@
-# AI Kullanim Kaydi
+# AI Kullanım Kaydı
 
-Bu dosya AI destekli geli�tirmede kullan�lan ara�lar� kaydeder.
+Bu dosya AI destekli geliştirmede kullanılan araçları kaydeder.
 
 ## Format
 | Tarih | Araç | Görev | Çıktı | Doğrulama |
@@ -28,3 +28,4 @@ Bu dosya AI destekli geli�tirmede kullan�lan ara�lar� kaydeder.
 | 07.12.2026 | Antigravity | Hafta 5 - Bagimlilik guvenlik taramasi (npm audit fix), XSS/gizli anahtar denetimi ve canli URL dokumantasyonu | package-lock.json, docs/security-review.md, docs/release-checklist.md, README.md | npm audit (0 acik), npm run lint (0 hata), npm run build, npm test (70/70) ve canli GitHub Pages kontrolu |
 | 08.12.2026 | Antigravity | Hafta 5 - K2 same-origin kapsam güvenlik testleri, SSRF/izolasyon risk belgesi ve otomatik/manuel ayrımı sunum notu | src/services/scanner-security.test.ts (6 test) ve docs/k2-week5-security-and-scope.md | npm run lint (0 hata), npm run build ve npm test (12 dosya, 93/93) ile doğrulandı |
 | 08.12.2026 | Antigravity | Hafta 6 - K2 README tarama mantığı/sınırlamalar bölümü, 2 sayfalık final rapor teknik analiz/test katkısı ve canlı URL K2 tarayıcı doğrulaması | README.md, docs/k2-week6-technical-report.md ve docs/security-review.md (K2 canlı URL satırı) | npm run lint (0 hata), npm run build, npm test (12 dosya, 93/93), UTF-8 kontrolü ve https://mstcmrozk.github.io/access-lab/ canlı tarayıcı doğrulaması (sorunlu demo: 3 kural/4 öğe, düzeltilmiş demo: 0 ihlal) |
+| 08.12.2026 | Antigravity | Final sunum hazırlığı - 8 başlıklı 10 dakikalık ortak sunum rehberi ve docs/ai-usage.md UTF-8 temizliği | docs/presentation-guide-10min.md, docs/ai-usage.md ve README.md | UTF-8 U+FFFD (0), npm run lint (0 hata), npm run build ve npm test (12 dosya, 93/93) ile doğrulandı |
