@@ -32,6 +32,12 @@ curl -X POST http://127.0.0.1:4000/api/scan -H "Origin: http://localhost:5173" -
 
 `POST /api/scan` için JSON gövde `{"url":"https://www.anadolu.edu.tr/"}`; yanıt `ScanResult` biçimindedir. CORS başlangıç değeri `http://localhost:5173`. `GET /health` temel durum bilgisini döndürür. `CORS_ORIGIN` farklı köken için ayarlanabilir.
 
+## Zaman aşımı ve kullanıcı deneyimi
+
+- Harici URL taraması frontend tarafında **45 saniye** sonra iptal edilir ve kullanıcıya tekrar deneme mesajı gösterilir.
+- Playwright Chromium başlatma için 10 saniyelik ve tarama işlemi için 30 saniyelik süre sınırı vardır; tarama aşılırsa tarayıcı kapatılır.
+- Bunlar **kaynak izolasyonunun alternatifi değildir**. Backend dışarıya açılmadan önce ağ politikası ve işletim sistemi düzeyinde kaynak kotaları gerekir.
+
 ## Güvenlik sınırları
 
 Bu sunucu, **internetten gelen ve güvenilmeyen URL'leri ziyaret ettiği için yüksek riskli** bir bileşendir.

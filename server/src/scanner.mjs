@@ -56,40 +56,72 @@ export function mapToScanResult(targetUrl, title, data) {
 export async function scanPublicPage(rawUrl) {
   const target = normalizePublicUrl(rawUrl)
   await assertPublicDns(target)
-  const browser = await chromium.launch({ headless: true })
+
+  const browser = await chromium.launch({ headless: true, timeout: 10_000 })
+  let deadlineTimer
+
   try {
-    const context = await browser.newContext({
-      acceptDownloads: false,
-      serviceWorkers: "block",
-      ignoreHTTPSErrors: false,
-      javaScriptEnabled: true,
-    })
-    try {
-      const page = await context.newPage()
-      await page.route("**/*", async route => {
-        const requestUrl = route.request().url()
-        let parsed
-        try { parsed = normalizePublicUrl(requestUrl) }
-        catch { await route.abort(); return }
-        if (!isPermittedHost(parsed.hostname, target.hostname)) {
-          await route.abort(); return
-        }
+    return await Promise.race([
+      (async () => {
+        const context = await browser.newContext({
+          acceptDownloads: false,
+          serviceWorkers: "block",
+          ignoreHTTPSErrors: false,
+          javaScriptEnabled: true,
+        })
+
         try {
-          await assertPublicDns(parsed)
-          await route.continue()
-        } catch { await route.abort() }
-      })
-      const response = await page.goto(target.toString(), {
-        waitUntil: "domcontentloaded",
-        timeout: 15000,
-      })
-      if (!response || response.status() >= 400) {
-        throw new Error("Hedef sayfa alınamadı veya erişim engellendi.")
-      }
-      // An explicit settle period is intentionally bounded for dynamic pages.
-      await page.waitForTimeout(1200)
-      const result = await new AxeBuilder({ page }).analyze()
-      return mapToScanResult(page.url(), await page.title(), result)
-    } finally { await context.close() }
-  } finally { await browser.close() }
+          const page = await context.newPage()
+          await page.route("**/*", async route => {
+            const requestUrl = route.request().url()
+            let parsed
+            try {
+              parsed = normalizePublicUrl(requestUrl)
+            } catch {
+              await route.abort()
+              return
+            }
+
+            if (!isPermittedHost(parsed.hostname, target.hostname)) {
+              await route.abort()
+              return
+            }
+
+            try {
+              await assertPublicDns(parsed)
+              await route.continue()
+            } catch {
+              await route.abort()
+            }
+          })
+
+          const response = await page.goto(target.toString(), {
+            waitUntil: "domcontentloaded",
+            timeout: 15_000,
+          })
+
+          if (!response || response.status() >= 400) {
+            throw new Error("Hedef sayfa alınamadı veya erişim engellendi.")
+          }
+
+          // Give dynamic content a short, bounded opportunity to render.
+          await page.waitForTimeout(1_200)
+          const result = await new AxeBuilder({ page }).analyze()
+          return mapToScanResult(page.url(), await page.title(), result)
+        } finally {
+          await context.close().catch(() => {})
+        }
+      })(),
+      new Promise((_, reject) => {
+        deadlineTimer = setTimeout(() => {
+          // Browser shutdown interrupts stuck navigation/axe execution.
+          void browser.close().catch(() => {})
+          reject(new Error("Tarama zaman aşımına uğradı."))
+        }, 30_000)
+      }),
+    ])
+  } finally {
+    clearTimeout(deadlineTimer)
+    await browser.close().catch(() => {})
+  }
 }
