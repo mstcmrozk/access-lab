@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FindingsPanel } from "@/components/findings/findings-panel"
-import { formatScanTime } from "@/lib/scan-display"
+import { formatScanTime, impactLabels } from "@/lib/scan-display"
 import {
   getDefaultExplanationAdapter,
   resolveAllExplanations,
@@ -56,6 +56,48 @@ function LoadingSkeleton() {
           </CardContent>
         </Card>
       </section>
+    </section>
+  )
+}
+
+/**
+ * This chart counts violated axe rules per impact level.
+ * Bars represent proportions of violation RULES, not WCAG compliance.
+ */
+function SeverityDistribution({ result }: { result: ScanResult }) {
+  const levels = ["critical", "serious", "moderate", "minor", "unknown"] as const
+  const total = result.violations.length
+
+  return (
+    <section aria-labelledby="severity-chart-title">
+      <Card className="accesslab-panel">
+        <CardHeader>
+          <CardTitle id="severity-chart-title">Bulguların önem dağılımı</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Etkilenen öğe değil, ihlal oluşturan kural sayıları gösterilir. Bu grafik bir WCAG uyumluluk puanı değildir.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <ul aria-label="Önem derecesine göre ihlal kuralları" className="space-y-4">
+            {levels.map((level) => {
+              const count = result.violations.filter(v => v.impact === level).length
+              const share = total ? Math.round((count / total) * 100) : 0
+              return (
+                <li key={level} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 sm:grid-cols-[7rem_1fr_3rem]">
+                  <span className="text-sm font-medium">{impactLabels[level]}</span>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    <div className={`accesslab-severity-bar accesslab-severity-${level}`} style={{ width: `${share}%` }} />
+                  </div>
+                  <span className="text-right text-sm font-semibold tabular-nums" aria-label={`${impactLabels[level]}: ${count} bulgu türü`}>{count}</span>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Toplam {total} ihlal kuralı · Geçen kurallar ve manuel kontroller bu dağılıma dahil değildir.
+          </p>
+        </CardContent>
+      </Card>
     </section>
   )
 }
@@ -157,6 +199,8 @@ function SuccessView({
           </Card>
         </div>
       </section>
+
+      <SeverityDistribution result={result} />
 
       <section id="findings" className="scroll-mt-20">
         <FindingsPanel
