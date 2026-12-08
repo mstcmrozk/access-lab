@@ -61,13 +61,6 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   return (
     <TooltipProvider>
       <SidebarProvider defaultOpen={false}>
-        <a
-          href="#main-content"
-          className="accesslab-skip-link"
-          onClick={() => document.getElementById("main-content")?.focus()}
-        >
-          Ana içeriğe geç
-        </a>
         <AppSidebar />
 
         <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
