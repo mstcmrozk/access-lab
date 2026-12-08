@@ -65,7 +65,9 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 | --- | --- |
 | `src/App.tsx` | Ana arayüz, demo seçimi ve tarama akışı |
 | `src/services/scanner.ts` | axe-core tarama ve sonuç normalizasyonu |
+| `src/services/report-export.ts` | JSON rapor dışa aktarma ve önce/sonra fark karşılaştırması |
 | `src/services/demo-targets.ts` | İzin verilen demo hedefleri ve manuel kontrol listesi |
+| `src/fixtures/scan-fixtures.ts` | Boş, hata ve çoklu öğe tarama fixture verileri |
 | `src/hooks/use-scan.ts` | Tarama durumu ve son başarılı sonuç |
 | `src/types/scan.ts` | Paylaşılan `ScanResult` veri sözleşmesi |
 | `src/components/findings/` | Filtre, bulgu tablosu ve detay paneli |
@@ -73,6 +75,14 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 | `src/services/explanation.ts` | Statik açıklamalar/fallback |
 | `src/services/ai-adapter.ts` | Opsiyonel güvenli AI proxy adaptörü |
 | `public/demos/` | Kontrollü HTML test hedefleri |
+
+## Tarama mantığı (K2)
+
+1. **Hedef doğrulama:** `validateScanTarget()` yalnızca aynı kökendeki izinli iki demo yolunu (`/demos/demo-inaccessible.html` ve `/demos/demo-accessible.html`) kabul eder; üçüncü parti URL, yol geçişi (`../`), dahili IP ve güvensiz protokoller (`javascript:`, `data:`, `file:`) reddedilir.
+2. **İzole iframe ve `axe-core` yürütme:** `scanDemoPage()`, demo HTML sayfasını görünmez bir same-origin `iframe` içinde yükleyip `axe-core` çalıştırır; zaman aşımı veya hata durumunda dahi `finally` bloğunda `iframe` öğesini DOM’dan temizler.
+3. **Veri normalizasyonu:** `mapAxeResultsToScanResult()`, ham `axe` çıktısını ortak `ScanResult` sözleşmesine dönüştürür. İhlalleri önem derecesine göre sıralar (`sortViolationsByImpact`), yalnızca güvenli `http:`/`https:` yardım bağlantılarını korur (`sanitizeHelpUrl`), **ihlal kuralı sayısı (`violationRuleCount`) ile etkilenen öğe sayısını (`affectedNodeCount`) ayrı tutar** ve otomatik bir "WCAG uyumluluk yüzdesi" kesinlikle hesaplamaz.
+4. **Manuel kontrol ve rapor dışa aktarma:** `buildManualChecksRequired()`, sabit WCAG 2.2 manuel kontrol başlıklarının yanına `axe-core`’un kesin karar veremediği `incomplete` kuralları da tekilleştirerek ekler. `report-export.ts`, sonucu güvenli dosya adıyla JSON olarak dışa aktarır ve `compareScanResults()` ile tekrar tarama sonrası kapanan kuralları ölçer.
+5. **Bilinen teknik sınırlamalar:** Vitest `jsdom` ortamında gerçek canvas/layout motoru bulunmadığından `color-contrast` kuralı yalnızca gerçek tarayıcı taramasında ölçülür; DOM kuralları (`image-alt`, `label` vb.) hem yerelde hem CI’da gerçek `axe-core` ile doğrulanır. Sıfır otomatik bulgu tam WCAG 2.2 uyumluluğu anlamına gelmez; klavye, odak sırası ve ekran okuyucu doğrulaması manuel yapılmalıdır.
 
 ## Kapsam sınırları
 
@@ -99,6 +109,8 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 - [Yayın ve teslim kontrolü](docs/release-checklist.md)
 - [GitHub Pages yayın kılavuzu](docs/pages-deployment.md)
 - [Güvenlik incelemesi (Hafta 5)](docs/security-review.md)
+- [K2 tarama güvenliği, SSRF riskleri ve sunum notu (Hafta 5)](docs/k2-week5-security-and-scope.md)
+- [K2 teknik analiz ve test sonuçları rapor katkısı (Hafta 6)](docs/k2-week6-technical-report.md)
 
 **Ödev koşulu notu:** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. AI **kullanılmadan** yazılması gereken en az bir test, onu yazan ekip üyesi tarafından bağımsız olarak hazırlanmalı ve kanıtıyla belgelenmelidir. AI tarafından yazılan test bu koşula dahil edilmemelidir.
 
