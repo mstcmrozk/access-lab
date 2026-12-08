@@ -6,7 +6,7 @@
 ## K1'in sunum sırası (yaklaşık 3–4 dakika)
 
 **1. Sorun ve hedef (30–40 saniye)**  
-“AccessLab, web arayüzlerinin erişilebilirlik sorunlarını anlamayı kolaylaştıran eğitim amaçlı bir analiz uygulaması. Herkese açık herhangi bir URL'yi değil, projeyle birlikte gelen iki kontrollü demo sayfasını tarıyoruz. Çünkü önce güvenli ve doğrulanabilir bir MVP oluşturmayı hedefledik.”
+“AccessLab, web sitelerindeki erişilebilirlik sorunlarını anlamayı kolaylaştıran eğitim amaçlı bir analiz uygulaması. İki kontrollü demo sayfası doğrudan taranabiliyor. Gerçek web sitelerini taramak üzere Playwright + axe-core backend ve frontend API bağlantısı geliştirildi; canlı dış URL taraması ise backend güvenli şekilde yayınlanıp bağlandıktan sonra kullanılabilecek.”
 
 **2. Benim sorumluluğum ve tasarım kararı (40–50 saniye)**  
 “Ben K1 olarak React arayüzünün temel düzeninden, sidebar'dan, bulgu filtrelerinden, erişilebilir detay panelinden, tarama raporundan ve son görsel tasarımdan sorumluydum. React + TypeScript, Tailwind ve shadcn/Base UI kullandım. Öncelikle okunabilir bir bilgi hiyerarşisi kurmaya odaklandım: tarama, özet, bulgular, çözüm önerileri ve rapor.”
@@ -39,8 +39,8 @@
 
 ## Öğretmen sorabilir: Kısa cevaplar
 
-**Neden harici siteleri taramıyor?**  
-Aynı kökenli demo MVP'si; dış URL taraması güvenlik, tarayıcı izinleri ve backend gerektirir.
+**Harici siteleri tarama özelliği hangi aşamada?**  
+Playwright + axe-core backend kodu ve React API bağlantısı `main` içinde. Backend henüz güvenli ağ izolasyonuyla yayınlanmadığından canlı GitHub Pages sürümünde dış URL analizi tamamlanmış değildir. K4 dağıtım ve güvenlik denetimini koordine ediyor; K2/K3 tarama ve açıklamaları doğrulayacak.
 
 **Axe-core erişilebilirliği tamamen ölçer mi?**  
 Hayır. Otomatik kuralların yanı sıra anlamlı alt metin, odak sırası, ekran okuyucu ve bağlam kontrolü manuel yapılmalıdır.
@@ -67,7 +67,7 @@ Anlık rakamı tahmin etme. Sunumdan hemen önce GitHub Actions'taki güncel tes
 - [x] Bu sunum notları ve final rapor taslağı hazırlandı (bu PR)
 - [ ] T02 testi AI kullanılmadan bağımsız hazırlanıp belgelenmeli
 - [ ] Gerçek ekran okuyucu, klavye ve kontrast kontrolleri belgelenmeli
-- [ ] Canlı sitede son demo prova akışı tamamlanmalı
+- [ ] Canlı sitede demo prova akışı tamamlanmalı; gerçek URL kabul testi güvenli backend yayınından sonra yapılmalı
 - [ ] İki sayfalık rapor taslağı ekipçe onaylanıp teslim biçimine dönüştürülmeli
 - [ ] Güvenlik değerlendirmesi ve canlı URL, ekip teslim belgelerine işlenmeli
 

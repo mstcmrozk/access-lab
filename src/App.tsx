@@ -140,7 +140,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     className="flex flex-col gap-3 sm:flex-row"
                   >
                     <Input
-                      aria-label="Analiz edilecek demo sayfası adresi"
+                      aria-label="Analiz edilecek web sitesi adresi"
                       className="accesslab-input"
                       placeholder="https://www.anadolu.edu.tr"
                       value={targetUrl}
