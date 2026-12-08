@@ -98,7 +98,7 @@ export function ScanReport({
             <p className="text-muted-foreground">
               {isLoading
                 ? "İlk tarama sürüyor. Tamamlandığında rapor burada gösterilecek."
-                : "Henüz rapor yok. Bir demo sayfasını başarıyla taradıktan sonra rapor burada gösterilecek."}
+                : "Henüz rapor yok. Bir web sayfasını başarıyla taradıktan sonra rapor burada gösterilecek."}
             </p>
           ) : (
             <>
