@@ -72,7 +72,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
     <section aria-labelledby="severity-chart-title">
       <Card className="accesslab-panel">
         <CardHeader>
-          <CardTitle id="severity-chart-title">Bulguların önem dağılımı</CardTitle>
+          <h3 id="severity-chart-title" className="text-base font-semibold">Bulguların önem dağılımı</h3>
           <p className="text-sm text-muted-foreground">
             Etkilenen öğe değil, ihlal oluşturan kural sayıları gösterilir. Bu grafik bir WCAG uyumluluk puanı değildir.
           </p>
