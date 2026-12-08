@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react"
 
-import { scanDemoPage } from "@/services/scanner"
+import { scanTarget } from "@/services/scan-target"
 import type { ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
@@ -10,7 +10,7 @@ export type ScanExecutor = (targetUrl: string) => Promise<ScanResult>
  * Tarama servisinin idle, loading, success ve error durumlarini
  * standart bir arayuz state makinesi olarak yonetir.
  */
-export function useScan(executor: ScanExecutor = scanDemoPage) {
+export function useScan(executor: ScanExecutor = scanTarget) {
   const [state, setState] = useState<ScanState>({ status: "idle" })
   const [lastSuccessfulResult, setLastSuccessfulResult] = useState<ScanResult | null>(null)
   const requestIdRef = useRef(0)

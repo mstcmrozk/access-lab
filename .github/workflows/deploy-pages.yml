@@ -36,6 +36,9 @@ jobs:
         run: npm test
 
       - name: Build for GitHub Pages
+        env:
+          # Public browser-facing scanner endpoint (NOT an API secret).
+          VITE_SCAN_API_URL: ${{ vars.SCAN_API_URL }}
         run: npm run build
 
       - name: Upload static site artifact
