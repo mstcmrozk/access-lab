@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url"
 import http from "node:http"
+import { explainViolationWithAI, hasAIConfig } from "./explain.mjs"
 import { scanPublicPage } from "./scanner.mjs"
 
 const HOST = process.env.HOST || "127.0.0.1"
@@ -14,10 +15,12 @@ if (EXPOSED && process.env.EGRESS_FIREWALL_VERIFIED !== "true") {
 }
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("Invalid PORT")
 
-let active = 0
-const recent = new Map()
-const RATE_LIMIT = 6 // per 60 seconds per source IP; add upstream limits for public deployment
-const MAX_BODY = 4096
+let activeScans = 0
+const scanHistory = new Map()
+const explainHistory = new Map()
+const SCAN_RATE_LIMIT = 6 // per 60 seconds per source IP
+const EXPLAIN_RATE_LIMIT = 24 // per 60 seconds per source IP
+const MAX_BODY = 8192
 
 function respond(res, status, body, origin) {
   res.writeHead(status, {
@@ -30,21 +33,68 @@ function respond(res, status, body, origin) {
   res.end(JSON.stringify(body))
 }
 
-export function createScannerServer(scan = scanPublicPage) {
+function isRateLimited(historyMap, remoteIp, limit) {
+  const now = Date.now()
+  const windowStart = now - 60_000
+  const attempts = (historyMap.get(remoteIp) || []).filter((t) => t > windowStart)
+  if (attempts.length >= limit) {
+    return true
+  }
+  attempts.push(now)
+  historyMap.set(remoteIp, attempts)
+  if (historyMap.size > 5000) {
+    for (const [ip, timestamps] of historyMap) {
+      if (timestamps.at(-1) <= windowStart) historyMap.delete(ip)
+    }
+  }
+  return false
+}
+
+async function readJsonBody(req, res, origin) {
+  let chunks = ""
+  for await (const chunk of req) {
+    chunks += chunk.toString("utf8")
+    if (chunks.length > MAX_BODY) {
+      respond(res, 413, { error: "Payload too large" }, origin)
+      return null
+    }
+  }
+  try {
+    return JSON.parse(chunks)
+  } catch {
+    respond(res, 400, { error: "Invalid JSON body" }, origin)
+    return null
+  }
+}
+
+export function createScannerServer(
+  scan = scanPublicPage,
+  explain = explainViolationWithAI
+) {
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin
     if (req.url === "/health" && req.method === "GET") {
-      respond(res, 200, { ok: true, service: "accesslab-scanner" }, origin)
+      respond(
+        res,
+        200,
+        { ok: true, service: "accesslab-scanner", aiConfigured: hasAIConfig() },
+        origin
+      )
       return
     }
-    if (req.url !== "/api/scan") {
+
+    const isScanRoute = req.url === "/api/scan"
+    const isExplainRoute = req.url === "/api/explain"
+    if (!isScanRoute && !isExplainRoute) {
       respond(res, 404, { error: "Not found" }, origin)
       return
     }
+
     if (origin !== ORIGIN) {
       respond(res, 403, { error: "Origin is not permitted" }, origin)
       return
     }
+
     if (req.method === "OPTIONS") {
       res.writeHead(204, {
         "Access-Control-Allow-Origin": ORIGIN,
@@ -56,46 +106,64 @@ export function createScannerServer(scan = scanPublicPage) {
       res.end()
       return
     }
+
     if (req.method !== "POST") {
       respond(res, 405, { error: "Method not allowed" }, origin)
       return
     }
 
-    const now = Date.now()
     const remote = req.socket.remoteAddress || "unknown"
-    const windowStart = now - 60_000
-    const attempts = (recent.get(remote) || []).filter(t => t > windowStart)
-    if (attempts.length >= RATE_LIMIT) {
+
+    if (isExplainRoute) {
+      if (isRateLimited(explainHistory, remote, EXPLAIN_RATE_LIMIT)) {
+        respond(res, 429, { error: "Too many AI explanation requests" }, origin)
+        return
+      }
+      const payload = await readJsonBody(req, res, origin)
+      if (!payload) return
+
+      try {
+        const explanation = await explain(payload)
+        respond(res, 200, { explanation }, origin)
+      } catch (error) {
+        const statusCode =
+          typeof error?.statusCode === "number"
+            ? error.statusCode
+            : /Geçersiz|Eksik|ruleId/.test(error instanceof Error ? error.message : "")
+              ? 400
+              : 502
+        respond(
+          res,
+          statusCode,
+          {
+            error:
+              statusCode === 400 || statusCode === 503
+                ? error.message
+                : "AI açıklaması üretilemedi; statik açıklamaya düşülüyor.",
+          },
+          origin
+        )
+      }
+      return
+    }
+
+    if (isRateLimited(scanHistory, remote, SCAN_RATE_LIMIT)) {
       respond(res, 429, { error: "Too many scans" }, origin)
       return
     }
-    attempts.push(now)
-    recent.set(remote, attempts)
-    if (recent.size > 5000) {
-      for (const [ip, timestamps] of recent) {
-        if (timestamps.at(-1) <= windowStart) recent.delete(ip)
-      }
-    }
-    if (active >= 1) {
+    if (activeScans >= 1) {
       respond(res, 429, { error: "Scanner is busy" }, origin)
       return
     }
-    let chunks = ""
-    for await (const chunk of req) {
-      chunks += chunk.toString("utf8")
-      if (chunks.length > MAX_BODY) {
-        respond(res, 413, { error: "Payload too large" }, origin)
-        return
-      }
-    }
-    let payload
-    try { payload = JSON.parse(chunks) }
-    catch { respond(res, 400, { error: "Invalid JSON body" }, origin); return }
+
+    const payload = await readJsonBody(req, res, origin)
+    if (!payload) return
     if (typeof payload?.url !== "string") {
       respond(res, 400, { error: "Missing URL" }, origin)
       return
     }
-    active++
+
+    activeScans++
     try {
       const result = await scan(payload.url)
       respond(res, 200, result, origin)
@@ -108,13 +176,15 @@ export function createScannerServer(scan = scanPublicPage) {
           ? error.message
           : "Web sitesi taranamadı. Site erişimini veya tarama koşullarını kontrol edin.",
       }, origin)
-    } finally { active-- }
+    } finally {
+      activeScans--
+    }
   })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = createScannerServer()
   server.listen(PORT, HOST, () => {
-    console.log(`AccessLab scan API available on http://${HOST}:${PORT}`)
+    console.log(`AccessLab API available on http://${HOST}:${PORT}`)
   })
 }

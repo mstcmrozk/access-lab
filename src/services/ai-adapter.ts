@@ -39,13 +39,30 @@ export type EndpointValidationResult =
   | { valid: true; url: string }
   | { valid: false; reason: string }
 
+const BLOCKED_DIRECT_LLM_HOSTS = [
+  "openai.com",
+  "googleapis.com",
+  "anthropic.com",
+  "mistral.ai",
+  "cohere.ai",
+  "groq.com",
+]
+
+function isDirectLlmHost(hostname: string): boolean {
+  const host = hostname.toLowerCase()
+  return BLOCKED_DIRECT_LLM_HOSTS.some(
+    (blocked) => host === blocked || host.endsWith(`.${blocked}`)
+  )
+}
+
 /**
- * Yalnizca ayni kokendeki /api/ yollarini veya ayni kokendeki http(s) endpoint'leri kabul eder.
- * API anahtari veya ucuncu parti LLM URL'leri istemci tarafinda kesinlikle kabul edilmez.
+ * Yalnizca ayni kokendeki /api/ yollarini veya acikca yapilandirilmis guvenli
+ * sunucu proxy (HTTPS veya yerel gelistirmede localhost HTTP) /api/ uc noktalarini kabul eder.
+ * Dogrudan LLM saglayici URL'leri ve kimlik bilgisi iceren adresler reddedilir.
  */
 export function validateExplanationEndpoint(
   rawEndpoint: string,
-  currentOrigin?: string
+  _currentOrigin?: string
 ): EndpointValidationResult {
   const trimmed = rawEndpoint.trim()
   if (!trimmed) {
@@ -68,20 +85,32 @@ export function validateExplanationEndpoint(
 
   try {
     const parsed = new URL(trimmed)
-    const isHttp = parsed.protocol === "https:" || parsed.protocol === "http:"
-    if (!isHttp) {
-      return { valid: false, reason: "Desteklenmeyen protokol." }
+    if (parsed.username || parsed.password) {
+      return { valid: false, reason: "Endpoint adresinde kimlik bilgisi bulunamaz." }
     }
-    if (!currentOrigin || parsed.origin !== currentOrigin) {
+
+    const isLocalHttp =
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+
+    if (parsed.protocol !== "https:" && !isLocalHttp) {
       return {
         valid: false,
-        reason: "Üçüncü parti AI uç noktalarına doğrudan istemci çağrısı kapalıdır.",
+        reason: "AI proxy adresi HTTPS olmalıdır (yerel geliştirme hariç).",
       }
     }
+
+    if (isDirectLlmHost(parsed.hostname)) {
+      return {
+        valid: false,
+        reason: "Üçüncü parti LLM sağlayıcılarına doğrudan istemci çağrısı kapalıdır.",
+      }
+    }
+
     if (!parsed.pathname.startsWith("/api/")) {
       return {
         valid: false,
-        reason: "Yalnızca aynı kökendeki /api/ proxy uç noktalarına izin verilir.",
+        reason: "Yalnızca /api/ proxy uç noktalarına izin verilir.",
       }
     }
     return { valid: true, url: parsed.toString() }

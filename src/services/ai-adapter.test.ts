@@ -40,7 +40,7 @@ const SOURCE_MODULES = import.meta.glob<string>(
 )
 
 describe("validateExplanationEndpoint", () => {
-  it("yalnizca ayni kokendeki /api/ proxy yollarini kabul eder", () => {
+  it("yalnizca guvenli /api/ proxy yollarini (same-origin, localhost veya HTTPS backend) kabul eder", () => {
     expect(validateExplanationEndpoint("/api/explain")).toEqual({
       valid: true,
       url: "/api/explain",
@@ -48,19 +48,33 @@ describe("validateExplanationEndpoint", () => {
 
     expect(
       validateExplanationEndpoint(
-        "http://localhost:5173/api/explain",
+        "http://localhost:4000/api/explain",
         "http://localhost:5173"
       )
     ).toEqual({
       valid: true,
-      url: "http://localhost:5173/api/explain",
+      url: "http://localhost:4000/api/explain",
+    })
+
+    expect(
+      validateExplanationEndpoint(
+        "https://accesslab-api.onrender.com/api/explain",
+        "https://mstcmrozk.github.io"
+      )
+    ).toEqual({
+      valid: true,
+      url: "https://accesslab-api.onrender.com/api/explain",
     })
   })
 
-  it("harici LLM URL'lerini, /api/ disi yollari ve guvenli olmayan protokollere izin vermez", () => {
+  it("dogrudan LLM saglayici URL'lerini, guvensiz HTTP'yi ve /api/ disi yollari reddeder", () => {
     expect(
       validateExplanationEndpoint("https://api.openai.com/v1/chat/completions", "http://localhost:5173").valid
     ).toBe(false)
+    expect(
+      validateExplanationEndpoint("https://generativelanguage.googleapis.com/api/explain").valid
+    ).toBe(false)
+    expect(validateExplanationEndpoint("http://example.com/api/explain").valid).toBe(false)
     expect(validateExplanationEndpoint("//evil.com/api/explain").valid).toBe(false)
     expect(validateExplanationEndpoint("/demos/demo-inaccessible.html").valid).toBe(false)
     expect(validateExplanationEndpoint("javascript:alert(1)").valid).toBe(false)
@@ -184,7 +198,7 @@ describe("createServerExplanationAdapter", () => {
   it("gecersiz endpoint durumunda fetch cagirmadan fallback'e duser", async () => {
     const fetchMock = vi.fn<typeof fetch>()
     const adapter = createServerExplanationAdapter({
-      endpoint: "https://evil.example.com/api/explain",
+      endpoint: "https://api.openai.com/v1/chat/completions",
       currentOrigin: "http://localhost:5173",
       fetchImpl: fetchMock,
     })
