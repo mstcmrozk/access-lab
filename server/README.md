@@ -14,10 +14,13 @@ npm test
 npm start
 ```
 
-Yerel API: `http://127.0.0.1:4000/api/scan`. Frontend'de proje kökündeki `.env.local` dosyasına şunu ekleyin:
+Yerel API: `http://127.0.0.1:4000/api/scan` ve `http://127.0.0.1:4000/api/explain`. İsteğe bağlı olarak AI açıklamalarını da açmak için sunucuyu başlatmadan önce `GEMINI_API_KEY` veya `OPENAI_API_KEY` ortam değişkenini (ör. `server/.env` içinde — asla Git'e eklemeyin) tanımlayın.
+
+Frontend'de proje kökündeki `.env.local` dosyasına şunu ekleyin:
 
 ```env
 VITE_SCAN_API_URL=http://127.0.0.1:4000/api/scan
+VITE_AI_EXPLAIN_ENDPOINT=http://127.0.0.1:4000/api/explain
 ```
 
 `npm run dev` ile React uygulamasını başlatın. Tarayıcı girdisine `https://www.anadolu.edu.tr` yazınca istek API'ye gönderilecektir. Site korumalıysa veya dış alt kaynaklar engellenirse analiz eksik/hatalı olabilir.
@@ -52,11 +55,13 @@ Bu sunucu, **internetten gelen ve güvenilmeyen URL'leri ziyaret ettiği için y
 
 ## GitHub Pages bağlantısı (backend yayınlandıktan sonra)
 
-1. K4 güvenli backend'i ayrı HTTPS platformunda deploy eder.
+1. K4 `server/Dockerfile` ile güvenli backend'i ayrı bir HTTPS platformuna (Render, Railway, Fly.io vb.) deploy eder; `GEMINI_API_KEY` (veya `OPENAI_API_KEY`) yalnızca o sunucunun gizli ortam değişkenine eklenir.
 2. `CORS_ORIGIN=https://mstcmrozk.github.io` gibi **gerçek** GitHub Pages origin değerini backend'e ayarlar.
-3. GitHub repo Settings → Secrets and variables → Actions → Variables → `SCAN_API_URL` değerini backend'in **HTTPS** `/api/scan` adresi yapar.
-4. Pages workflow yeniden çalıştırılarak frontend build'ine `VITE_SCAN_API_URL` yerleştirilir.
-5. Canlı sitede önce izinli bir genel domain, sonra URL reddi/timeout ve rapor akışı doğrulanır.
+3. GitHub repo Settings → Secrets and variables → Actions → Variables altına:
+   - `SCAN_API_URL` = backend'in **HTTPS** `/api/scan` adresi
+   - `AI_EXPLAIN_URL` = backend'in **HTTPS** `/api/explain` adresi
+4. Pages workflow yeniden çalıştırılarak frontend build'ine `VITE_SCAN_API_URL` ve `VITE_AI_EXPLAIN_ENDPOINT` yerleştirilir.
+5. Canlı sitede önce izinli bir genel domain, sonra URL reddi/timeout, canlı AI açıklaması ve statik fallback akışı doğrulanır.
 
 **Not:** GitHub Pages Node.js backend çalıştırmaz; frontend Pages üzerinde kalabilir, bu API ayrı host edilmelidir.
 

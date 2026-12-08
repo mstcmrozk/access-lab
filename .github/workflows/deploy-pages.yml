@@ -37,8 +37,9 @@ jobs:
 
       - name: Build for GitHub Pages
         env:
-          # Public browser-facing scanner endpoint (NOT an API secret).
+          # Public browser-facing backend endpoints (NEVER API secrets).
           VITE_SCAN_API_URL: ${{ vars.SCAN_API_URL }}
+          VITE_AI_EXPLAIN_ENDPOINT: ${{ vars.AI_EXPLAIN_URL }}
         run: npm run build
 
       - name: Upload static site artifact
