@@ -3,7 +3,7 @@
 Bu dosya AI destekli geli�tirmede kullan�lan ara�lar� kaydeder.
 
 ## Format
-| Tarih | Ara� | G�rev | ��kt� | Do�rulama |
+| Tarih | Araç | Görev | Çıktı | Doğrulama |
 |-------|------|-------|-------|-----------|
 
 | 20.11.2026 | Antigravity (Claude) | Hafta 1 - wcag-rule-explanations.md olusturma | image-alt, label, color-contrast icin statik aciklama ve fixExample verileri | WCAG 2.1 resmi dokumanasyonu ile capraz kontrol edildi; axe-core kural listesiyle esiyor |
@@ -24,3 +24,5 @@ Bu dosya AI destekli geli�tirmede kullan�lan ara�lar� kaydeder.
 | 03.12.2026 | Antigravity (Gemini 4 Hydrogen) | Hafta 2 - K3 kural tabanli offline aciklama katmani, AI yuk sinirlama, prompt/JSON semasi ve 10 bulguluk degerlendirme seti | src/types/explanation.ts, src/data/static-explanations.ts, src/services/explanation.ts, src/services/ai-payload.ts, src/components/scan/scan-results.tsx, src/services/explanation.test.ts, docs/ai-prompt-and-schema.md, docs/eval-set-10.md | npm run lint (0 hata), npm run build, npm test (6 dosya, 35 test basarili) |
 | 03.12.2026 | Antigravity | Hafta 3 - K4 guvenli AI adaptoru, timeout/fallback testleri ve maliyet/guvenlik karari | src/services/ai-adapter.ts, src/services/ai-adapter.test.ts, src/components/scan/scan-results.tsx, src/App.tsx, src/App.test.tsx, docs/ai-cost-and-security-decision.md | npm run lint (0 hata), npm run build, npm test (7 dosya, 52/52 test basarili) |
 | 07.12.2026 | Antigravity | Hafta 4 - K2 JSON rapor disari aktarma, tekrar tarama fark karsilastirmasi ve K3 onerisi sonrasi duzeltme kaniti | src/services/report-export.ts, src/components/reports/scan-report.tsx (JSON Indir dugmesi) ve src/services/report-export.test.tsx (10 test) | npm run lint (0 hata), npm run build ve npm test (9 dosya, 76/76) ile dogrulandi |
+| 07.12.2026 | Antigravity | Hafta 4 - T03/T07 E2E testleri, JSON export, GitHub Pages base path/deploy ve kontrol listesi | vite.config.ts, index.html, src/services/demo-targets.ts, src/lib/export-json.ts, src/components/reports/scan-report.tsx, src/services/e2e-flows.test.tsx, .github/workflows/deploy.yml, docs/test-plan.md, docs/release-checklist.md, README.md | npm run lint (0 hata), npm test, npm run build ve npm run preview (/access-lab/) canli tarayici provasi |
+| 07.12.2026 | Antigravity | Hafta 5 - Bagimlilik guvenlik taramasi (npm audit fix), XSS/gizli anahtar denetimi ve canli URL dokumantasyonu | package-lock.json, docs/security-review.md, docs/release-checklist.md, README.md | npm audit (0 acik), npm run lint (0 hata), npm run build, npm test (70/70) ve canli GitHub Pages kontrolu |

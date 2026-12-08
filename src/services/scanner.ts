@@ -1,4 +1,5 @@
-import axe from "axe-core"
+import type axe from "axe-core"
+import axeScriptUrl from "axe-core/axe.min.js?url"
 
 import type { ImpactLevel, ScanResult, Violation } from "@/types/scan"
 import {
@@ -210,24 +211,37 @@ async function ensureReachableDemoHtml(url: string): Promise<void> {
 
 type AxeWindow = Window & { axe?: typeof axe }
 
-function defaultRunAxe(doc: Document): Promise<axe.AxeResults> {
+function loadAxeIntoIframe(doc: Document, win: AxeWindow): Promise<typeof axe> {
+  if (win.axe) {
+    return Promise.resolve(win.axe)
+  }
+
+  return new Promise((resolve, reject) => {
+    const script = doc.createElement("script")
+    script.src = axeScriptUrl
+    script.onload = () => {
+      if (!win.axe) {
+        reject(new Error("axe-core tarama motoru demo çerçevesinde başlatılamadı."))
+        return
+      }
+      resolve(win.axe)
+    }
+    script.onerror = () => {
+      reject(new Error("axe-core tarama betiği yüklenemedi."))
+    }
+    const container = doc.head ?? doc.documentElement
+    container.appendChild(script)
+  })
+}
+
+async function defaultRunAxe(doc: Document): Promise<axe.AxeResults> {
   const win = doc.defaultView as AxeWindow | null
   if (!win) {
     throw new Error("Demo sayfası pencere bağlamına erişilemedi.")
   }
 
-  if (!win.axe) {
-    const script = doc.createElement("script")
-    script.textContent = axe.source
-    const container = doc.head ?? doc.documentElement
-    container.appendChild(script)
-  }
-
-  if (!win.axe) {
-    throw new Error("axe-core tarama motoru demo çerçevesinde başlatılamadı.")
-  }
-
-  return win.axe.run(doc.documentElement)
+  const iframeAxe = await loadAxeIntoIframe(doc, win)
+  return iframeAxe.run(doc.documentElement)
 }
 
 /**

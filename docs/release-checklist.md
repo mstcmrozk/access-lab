@@ -16,10 +16,10 @@
 
 ## Hâlâ doğrulanması gerekenler
 
-- [ ] **GitHub Pages aktif mi?** Repo `private`. Depo sahibi GitHub Settings → Pages bölümünden plan/yayın uygunluğunu ve dağıtım kaynağını doğrulamalı. Buradan Pages ayarlarına doğrudan erişim sağlanamadı; `main`'de deploy workflow'u da yok. **Aktif yayın doğrulanmadı.**
-- [ ] **GitHub Pages deploy yöntemi:** K4, Actions ile `dist` çıktısının yayınlanmasını planlamalı; CI workflow'u tek başına deploy etmez. Özel repo/plan koşulları doğrulanmadan Pages'in çalışacağı varsayılmamalı.
-- [ ] **Vite alt yol (base path):** Proje `https://<user>.github.io/access-lab/` altında yayınlanacaksa `vite.config.ts` `base` ayarı ve tarayıcıdaki demo hedefleri alt yola göre test edilmeli. `src/services/scanner.ts` `import.meta.env.BASE_URL` kullanıyor; `src/services/demo-targets.ts` hedefleri kök-yol (`/demos/...`) olarak tutuyor. Yayında form ve URL doğrulaması ayrıca test edilmeli.
-- [ ] **Canlı tarayıcı kabul testi:** Başarılı deploy sonrası sorunlu/düzeltilmiş demo, filtre, detay, tekrar tarama, yenileme ve 404 davranışları doğrulanmalı.
+- [x] **GitHub Pages aktif mi?** Repo **Public** yapıldı, GitHub Pages (`https://mstcmrozk.github.io/access-lab/`) etkinleştirildi ve `Deploy AccessLab to GitHub Pages` iş akışı başarıyla tamamlandı.
+- [x] **GitHub Pages deploy yöntemi:** `.github/workflows/deploy-pages.yml` `main` push'unda lint, test, build ve `deploy-pages` adımlarını çalıştırır.
+- [x] **Vite alt yol (base path) ve yerel staging provası:** `vite.config.ts` üretim (`build` ve `preview`) modunda `base: '/access-lab/'` kullanır; hem `npm run preview` hem canlı `https://mstcmrozk.github.io/access-lab/` üzerinde doğrulandı.
+- [x] **Canlı tarayıcı kabul testi (masaüstü):** 7 Aralık 2026'da `https://mstcmrozk.github.io/access-lab/` üzerinde sorunlu/düzeltilmiş demo, `JSON İndir`, `Tekrar Tara` ve 3. parti URL engelleme 0 konsol/404 hatasıyla doğrulandı (ekip üyelerinin farklı cihaz/mobil testleri [security-review.md](security-review.md) içinde takip edilir).
 - [ ] **Ekran okuyucu:** Gerçek NVDA veya Windows Narrator ile başlık/landmark, sidebar, tarama durumu, modal ve odak geri dönüşü gözlemlenmeli; test edilen cihaz/tarayıcı ve sonuç kayıt edilmeli. Kod incelemesi/CI bunun yerine geçmez.
 - [ ] **Klavyeyle gezinme:** `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape` ve görünür odak testleri manuel doğrulanmalı.
 - [ ] **AI olmadan yazılmış test:** Ekipten biri bağımsız şekilde en az bir otomatik test yazmalı, kendi PR'ında bunu ve kullandığı yöntemi açıklamalı. AI üretimi bir test bu ödevi karşılamaz.
@@ -33,7 +33,7 @@
 2. K4 dağıtım branch'i / Actions yapısını kurmalı; `main`e doğrudan geliştirme yazmamalı.
 3. URL kökleri (`BASE_URL`, demo HTML erişimi) gerçek yayın adresinde kontrol edilmeli.
 4. Deploy sonrasında kamuya açık yayın linki ve doğrulama tarihi README'ye eklenmeli.
-5. PDF/JSON dışa aktarma, kalıcı rapor geçmişi ve canlı LLM API'si **mevcut MVP kapsamında yoktur**; demo sırasında varmış gibi anlatılmamalı.
+5. PDF dışa aktarma, kalıcı rapor geçmişi ve canlı LLM API'si **mevcut MVP kapsamında yoktur**; demo sırasında varmış gibi anlatılmamalı. Son başarılı taramanın JSON çıktısı rapor alanındaki **JSON İndir** ile alınabilir.
 
 ## Referanslar
 

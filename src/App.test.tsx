@@ -85,6 +85,10 @@ describe("App tarama entegrasyonu", () => {
     render(<App scanExecutor={executor} />)
 
     expect(screen.getAllByRole("main")).toHaveLength(1)
+    const skipLink = screen.getByRole("link", { name: "Ana içeriğe geç" })
+    expect(skipLink).toHaveAttribute("href", "#main-content")
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content")
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1")
 
     expect(
       screen.getByText(/Başlamak için yukarıdan bir demo sayfası seçip/i)

@@ -52,11 +52,11 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="offcanvas">
-      <SidebarHeader className="border-b p-5">
+      <SidebarHeader className="border-b border-sidebar-border bg-gradient-to-br from-violet-500/10 to-transparent p-5">
         <div className="flex items-center gap-3">
-          <ShieldCheck className="size-7" aria-hidden="true" />
+          <ShieldCheck className="size-8 text-primary" aria-hidden="true" />
           <span className="text-xl font-bold">
-            AccessLab
+            Access<span className="text-primary">Lab</span>
           </span>
         </div>
       </SidebarHeader>
