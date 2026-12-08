@@ -130,7 +130,7 @@ describe("App tarama entegrasyonu", () => {
 
     render(<App scanExecutor={executor} />)
 
-    const input = screen.getByLabelText("Analiz edilecek demo sayfası adresi")
+    const input = screen.getByLabelText("Analiz edilecek web sitesi adresi")
     fireEvent.change(input, { target: { value: "https://example.com" } })
     fireEvent.click(screen.getByRole("button", { name: /Analiz Et/i }))
 
@@ -185,7 +185,7 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
     await screen.findByRole("button", { name: "Tekrar Tara" })
     const report = screen.getByRole("region", { name: "Tarama Raporu" })
-    const input = screen.getByRole("textbox", { name: "Analiz edilecek demo sayfası adresi" })
+    const input = screen.getByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })
     fireEvent.change(input, { target: { value: MOCK_CLEAN_RESULT.targetUrl } })
     fireEvent.click(within(report).getByRole("button", { name: "Tekrar Tara" }))
 
