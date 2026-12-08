@@ -111,6 +111,7 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 - [Güvenlik incelemesi (Hafta 5)](docs/security-review.md)
 - [K2 tarama güvenliği, SSRF riskleri ve sunum notu (Hafta 5)](docs/k2-week5-security-and-scope.md)
 - [K2 teknik analiz ve test sonuçları rapor katkısı (Hafta 6)](docs/k2-week6-technical-report.md)
+- [10 dakikalık resmi sunum rehberi (8 zorunlu başlık)](docs/presentation-guide-10min.md)
 
 **Ödev koşulu notu:** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. AI **kullanılmadan** yazılması gereken en az bir test, onu yazan ekip üyesi tarafından bağımsız olarak hazırlanmalı ve kanıtıyla belgelenmelidir. AI tarafından yazılan test bu koşula dahil edilmemelidir.
 
