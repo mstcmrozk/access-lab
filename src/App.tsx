@@ -63,7 +63,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
       <SidebarProvider>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only fixed left-4 top-4 z-50 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="accesslab-skip-link"
+          onClick={() => document.getElementById("main-content")?.focus()}
         >
           Ana içeriğe geç
         </a>
