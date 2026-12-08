@@ -192,12 +192,32 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <CardTitle>AccessLab Hakkında</CardTitle>
                 </CardHeader>
 
-                <CardContent>
+                <CardContent className="space-y-6">
                   <p className="text-sm text-muted-foreground">
                     AccessLab, geliştiricilerin web sayfalarındaki erişilebilirlik
                     sorunlarını incelemesine ve çözüm yöntemlerini öğrenmesine
                     yardımcı olmak amacıyla geliştirilen bir öğrenci projesidir.
                   </p>
+
+                  <div className="space-y-3">
+                    <h3 className="font-semibold">Proje Ekibi</h3>
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {[
+                        { name: "Azra Meryem Akgün", role: "Arayüz tasarımı ve frontend" },
+                        { name: "Atakan Albayrak", role: "Tarama motoru ve WCAG" },
+                        { name: "İsra Nur Dörma", role: "AI açıklamaları ve değerlendirme" },
+                        { name: "Mustafa Cumhur Özkaya", role: "Backend, entegrasyon ve yayın" },
+                      ].map((member) => (
+                        <li key={member.name} className="rounded-xl border bg-muted/30 p-4">
+                          <p className="font-medium">{member.name}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{member.role}</p>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground">
+                      Bölüm bilgileri ekip tarafından doğrulandıktan sonra eklenecektir.
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             </section>
