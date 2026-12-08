@@ -210,13 +210,11 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                       ].map((member) => (
                         <li key={member.name} className="rounded-xl border bg-muted/30 p-4">
                           <p className="font-medium">{member.name}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">Ön-Yüz Yazılım Geliştirme</p>
                           <p className="mt-1 text-sm text-muted-foreground">{member.role}</p>
                         </li>
                       ))}
                     </ul>
-                    <p className="text-xs text-muted-foreground">
-                      Bölüm bilgileri ekip tarafından doğrulandıktan sonra eklenecektir.
-                    </p>
                   </div>
                 </CardContent>
               </Card>
