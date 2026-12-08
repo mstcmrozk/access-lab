@@ -73,4 +73,27 @@ describe("external scan client", () => {
       scanTarget("anadolu.edu.tr", invalid, "http://api.example.org/api/scan")
     ).rejects.toThrow("HTTPS")
   })
+  it("cancels a stalled remote request with a useful timeout error", async () => {
+    const neverResponds = vi.fn<typeof fetch>().mockImplementation(
+      (_url, options) =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = options?.signal
+          signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"))
+          }, { once: true })
+        })
+    )
+
+    await expect(
+      scanTarget(
+        "https://www.anadolu.edu.tr",
+        neverResponds,
+        "https://api.example.org/api/scan",
+        15
+      )
+    ).rejects.toThrow("zaman aşımına uğradı")
+
+    expect(neverResponds).toHaveBeenCalledOnce()
+  })
+
 })
