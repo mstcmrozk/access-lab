@@ -1,0 +1,16 @@
+{
+  "name": "accesslab-scanner-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "install-browser": "playwright install chromium"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "playwright": "^1.56.0"
+  }
+}
