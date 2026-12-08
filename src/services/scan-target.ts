@@ -75,7 +75,8 @@ function assertScanResult(value: unknown): asserts value is ScanResult {
 export async function scanTarget(
   rawTarget: string,
   fetchImpl: typeof fetch = fetch,
-  configuredEndpoint: string = import.meta.env.VITE_SCAN_API_URL ?? ""
+  configuredEndpoint: string = import.meta.env.VITE_SCAN_API_URL ?? "",
+  timeoutMs = 45_000
 ): Promise<ScanResult> {
   if (isDemoTarget(rawTarget)) {
     return scanDemoPage(rawTarget)
@@ -105,14 +106,20 @@ export async function scanTarget(
     throw new Error("Tarama API adresi HTTPS olmalıdır (yerel geliştirme hariç).")
   }
 
+  // A failed or stalled remote scan must not leave the UI loading forever.
+  const deadline = AbortSignal.timeout(timeoutMs)
   let response: Response
   try {
     response = await fetchImpl(api.toString(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: targetUrl }),
+      signal: deadline,
     })
   } catch {
+    if (deadline.aborted) {
+      throw new Error("Tarama zaman aşımına uğradı. Lütfen yeniden deneyin.")
+    }
     throw new Error("Tarama sunucusuna ulaşılamadı. Bağlantıyı veya servis durumunu kontrol edin.")
   }
 
