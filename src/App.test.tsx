@@ -107,6 +107,11 @@ describe("App tarama entegrasyonu", () => {
       expect(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })).toBeInTheDocument()
     })
 
+    expect(screen.getByRole("heading", { name: "Bulguların önem dağılımı" })).toBeInTheDocument()
+    expect(screen.getByLabelText("Kritik: 1 bulgu türü")).toHaveTextContent("1")
+    expect(screen.getByLabelText("Ciddi: 0 bulgu türü")).toHaveTextContent("0")
+    expect(screen.getByText(/bir WCAG uyumluluk puanı değildir/)).toBeInTheDocument()
+
     expect(within(screen.getByRole("table")).getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
     expect(within(screen.getByRole("table")).getByText("Kritik")).toBeInTheDocument()
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()

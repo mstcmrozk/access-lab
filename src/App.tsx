@@ -60,7 +60,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
         <a
           href="#main-content"
           className="accesslab-skip-link"
@@ -87,12 +87,12 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               <div className="relative z-10 max-w-2xl space-y-5">
                 <span className="accesslab-kicker">
                   <Sparkles className="size-3.5" aria-hidden="true" />
-                  Accessibility intelligence
+                  WEB ACCESSIBILITY / ANALYSIS
                 </span>
                 <div className="space-y-3">
                   <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-                    Daha erişilebilir bir web,
-                    <span className="block text-primary">tek bir analizle başlar.</span>
+                    Erişilebilirliği ölç,
+                    <span className="block text-primary">sorunları görünür kıl.</span>
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                     Web Erişilebilirlik Analizi: Demo sayfalarını hemen inceleyin; harici
