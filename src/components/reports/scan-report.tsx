@@ -67,6 +67,7 @@ export function ScanReport({
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={isLoading}
                   onClick={handleExport}
                   className="min-h-10"
                 >
