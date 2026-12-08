@@ -56,8 +56,11 @@ export function mapToScanResult(targetUrl, title, data) {
 export async function scanPublicPage(rawUrl) {
   const target = normalizePublicUrl(rawUrl)
   await assertPublicDns(target)
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, timeout: 10_000 })
+  let deadlineTimer
   try {
+    return await Promise.race([
+      (async () => {
     const context = await browser.newContext({
       acceptDownloads: false,
       serviceWorkers: "block",
@@ -90,6 +93,18 @@ export async function scanPublicPage(rawUrl) {
       await page.waitForTimeout(1200)
       const result = await new AxeBuilder({ page }).analyze()
       return mapToScanResult(page.url(), await page.title(), result)
-    } finally { await context.close() }
-  } finally { await browser.close() }
+    } finally { await context.close().catch(() => {}) }
+      })(),
+      new Promise((_, reject) => {
+        deadlineTimer = setTimeout(() => {
+          // Closing Chromium interrupts page navigation and axe execution.
+          void browser.close().catch(() => {})
+          reject(new Error("Tarama zaman aşımına uğradı."))
+        }, 30_000)
+      }),
+    ])
+  } finally {
+    clearTimeout(deadlineTimer)
+    await browser.close().catch(() => {})
+  }
 }
