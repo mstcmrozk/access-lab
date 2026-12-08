@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url"
 import http from "node:http"
 import { scanPublicPage } from "./scanner.mjs"
 
@@ -111,7 +112,7 @@ export function createScannerServer(scan = scanPublicPage) {
   })
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = createScannerServer()
   server.listen(PORT, HOST, () => {
     console.log(`AccessLab scan API available on http://${HOST}:${PORT}`)
