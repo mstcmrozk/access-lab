@@ -102,4 +102,64 @@ export const staticExplanations: Partial<Record<string, Explanation>> = {
       "<h1>Ana Başlık</h1>\n<h2>Bölüm Başlığı</h2>\n<h3>Alt Başlık</h3>",
     source: "static",
   },
+  "landmark-one-main": {
+    ruleId: "landmark-one-main",
+    summary: "Her sayfada ana içeriği kapsayan tek bir <main> bölgesi (landmark) tanımlayın.",
+    detail:
+      "Ekran okuyucu kullanıcıları ana içeriğe doğrudan atlamak için landmark bölgelerini kullanır. Birden fazla <main> kullanılmamalı veya gereksiz yere iç içe geçirilmemelidir.",
+    wcagRef: "Best Practice — axe-core landmark-one-main (WCAG 2.2 1.3.1, 2.4.1 ile ilişkili)",
+    fixExample:
+      "<header>...</header>\n<main>\n  <h1>Sayfa Başlığı</h1>\n  <p>Ana içerik...</p>\n</main>\n<footer>...</footer>",
+    source: "static",
+  },
+  region: {
+    ruleId: "region",
+    summary: "Sayfa içeriğinin tamamını anlamsal landmark bölgeleri (<header>, <nav>, <main>, <footer>) içine yerleştirin.",
+    detail:
+      "Landmark dışında bırakılan içerikler ekran okuyucularda hızlı bölge gezintisini zorlaştırır. Görsel gruplar için landmark veya aria-label'lı <section> kullanın.",
+    wcagRef: "Best Practice — axe-core region (WCAG 2.2 1.3.1, 2.4.1 ile ilişkili)",
+    fixExample:
+      '<nav aria-label="Ana menü">...</nav>\n<main>\n  <section aria-labelledby="ozet-baslik">\n    <h2 id="ozet-baslik">Özet</h2>\n  </section>\n</main>',
+    source: "static",
+  },
+  "page-has-heading-one": {
+    ruleId: "page-has-heading-one",
+    summary: "Sayfanın ana konusunu belirten en az bir birinci düzey başlık (<h1>) ekleyin.",
+    detail:
+      "Ekran okuyucu kullanıcılarının çoğu sayfanın ana içeriğine ulaşmak için doğrudan <h1> başlığına atlar. Ana içerik içinde görünür ve açıklayıcı bir <h1> bulunmalıdır.",
+    wcagRef: "Best Practice — axe-core page-has-heading-one (WCAG 2.2 1.3.1, 2.4.6 ile ilişkili)",
+    fixExample:
+      "<main>\n  <h1>Erişilebilirlik Analiz Raporu</h1>\n  <h2>Bulgu Özeti</h2>\n</main>",
+    source: "static",
+  },
+  "link-in-text-block": {
+    ruleId: "link-in-text-block",
+    summary: "Metin paragrafı içindeki bağlantıları yalnızca renkle değil, alt çizgi gibi ek bir işaretle ayırt edin.",
+    detail:
+      "Renk körlüğü veya düşük görüşe sahip kullanıcılar yalnızca renk farkıyla verilen bağlantıları ayırt edemeyebilir. Kalıcı alt çizgi (text-decoration: underline) veya 3:1 kontrast farkı sağlanmalıdır.",
+    wcagRef: "WCAG 2.2 — 1.4.1 Use of Color (Seviye A)",
+    fixExample:
+      "p a {\n  color: #0f766e;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}",
+    source: "static",
+  },
+  list: {
+    ruleId: "list",
+    summary: "<ul> ve <ol> liste öğeleri doğrudan yalnızca <li>, <script> veya <template> içermelidir.",
+    detail:
+      "Liste kapsayıcılarının içine doğrudan <div> veya <p> yerleştirilmesi ekran okuyucuların liste öğe sayısını ve yapısını doğru duyurmasını bozar.",
+    wcagRef: "WCAG 2.2 — 1.3.1 Info and Relationships (Seviye A)",
+    fixExample:
+      "<ul>\n  <li>Birinci madde</li>\n  <li>İkinci madde</li>\n</ul>",
+    source: "static",
+  },
+  "meta-viewport": {
+    ruleId: "meta-viewport",
+    summary: "Viewport meta etiketinde kullanıcı yakınlaştırmasını (user-scalable=no / maximum-scale) engellemeyin.",
+    detail:
+      "Görme güçlüğü olan kullanıcılar metni büyütmek için tarayıcı yakınlaştırmasına ihtiyaç duyar. user-scalable=no veya maximum-scale=1 kullanmak yakınlaştırmayı kilitler.",
+    wcagRef: "WCAG 2.2 — 1.4.4 Resize Text (Seviye AA)",
+    fixExample:
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    source: "static",
+  },
 }
