@@ -53,6 +53,8 @@ export function mapToScanResult(targetUrl, title, data) {
  * alone are NOT a complete SSRF boundary (DNS rebinding, browser-side DNS,
  * service workers and non-HTTP network paths).
  */
+const BLOCKED_RESOURCE_TYPES = new Set(["media", "websocket", "eventsource"])
+
 export async function scanPublicPage(rawUrl) {
   const target = normalizePublicUrl(rawUrl)
   await assertPublicDns(target)
@@ -60,7 +62,7 @@ export async function scanPublicPage(rawUrl) {
   const browser = await chromium.launch({
     headless: true,
     timeout: 20_000,
-    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
   })
   let deadlineTimer
 
@@ -68,6 +70,7 @@ export async function scanPublicPage(rawUrl) {
     return await Promise.race([
       (async () => {
         const context = await browser.newContext({
+          viewport: { width: 1280, height: 800 },
           acceptDownloads: false,
           serviceWorkers: "block",
           ignoreHTTPSErrors: false,
@@ -76,7 +79,13 @@ export async function scanPublicPage(rawUrl) {
 
         try {
           const page = await context.newPage()
+          const dnsChecks = new Map()
           await page.route("**/*", async route => {
+            if (BLOCKED_RESOURCE_TYPES.has(route.request().resourceType())) {
+              await route.abort()
+              return
+            }
+
             const requestUrl = route.request().url()
             let parsed
             try {
@@ -92,22 +101,29 @@ export async function scanPublicPage(rawUrl) {
             }
 
             try {
-              await assertPublicDns(parsed)
+              const host = parsed.hostname.toLowerCase()
+              if (!dnsChecks.has(host)) {
+                dnsChecks.set(host, assertPublicDns(parsed))
+              }
+              await dnsChecks.get(host)
               await route.continue()
             } catch {
               await route.abort()
             }
           })
 
+          // Commit returns as soon as response headers and navigation begin;
+          // slow subresources must not block DOM analysis indefinitely.
           const response = await page.goto(target.toString(), {
-            waitUntil: "domcontentloaded",
-            timeout: 15_000,
+            waitUntil: "commit",
+            timeout: 18_000,
           })
 
           if (!response || response.status() >= 400) {
             throw new Error("Hedef sayfa alınamadı veya erişim engellendi.")
           }
 
+          await page.waitForLoadState("domcontentloaded", { timeout: 8_000 }).catch(() => {})
           // Give dynamic content a short, bounded opportunity to render.
           await page.waitForTimeout(1_200)
           const result = await new AxeBuilder({ page }).analyze()
@@ -121,7 +137,7 @@ export async function scanPublicPage(rawUrl) {
           // Browser shutdown interrupts stuck navigation/axe execution.
           void browser.close().catch(() => {})
           reject(new Error("Tarama zaman aşımına uğradı."))
-        }, 30_000)
+        }, 42_000)
       }),
     ])
   } finally {
