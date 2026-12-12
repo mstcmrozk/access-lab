@@ -69,6 +69,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   cleanup()
 })
 
@@ -260,6 +261,16 @@ describe("App tarama entegrasyonu", () => {
       expect(within(dialog).getByText("AI açıklaması")).toBeInTheDocument()
     })
     expect(within(dialog).getByText("Sunucudan gelen AI açıklaması.")).toBeInTheDocument()
+  })
+
+  it("VITE_SCAN_API_URL tanimli oldugunda canli tarama rozetini ve aciklamasini gosterir", () => {
+    vi.stubEnv("VITE_SCAN_API_URL", "https://access-lab-api.onrender.com/api/scan")
+    render(<App scanExecutor={vi.fn()} />)
+
+    expect(screen.getByText("Canlı tarama")).toBeInTheDocument()
+    expect(
+      screen.getByText(/İstediğiniz herkese açık web sitesini/i)
+    ).toBeInTheDocument()
   })
 
 })

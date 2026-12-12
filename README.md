@@ -2,7 +2,7 @@
 
 React, TypeScript, Vite ve **axe-core** kullanılarak geliştirilen, kontrollü demo sayfalarındaki erişilebilirlik bulgularını incelemeye yarayan dört kişilik öğrenci projesi.
 
-> **Kapsam:** Bu sürüm genel amaçlı bir URL tarayıcısı değildir. Güvenlik ve aynı köken (same-origin) sınırı gereği yalnızca projeyle birlikte gelen iki kontrollü demo sayfasını tarar. Otomatik taramada sıfır ihlal bulunması, **tam WCAG uyumluluğu garantisi değildir**; manuel kontroller gereklidir.
+> **Kapsam:** Kontrollü iki demo sayfası (`/demos/demo-inaccessible.html` ve `/demos/demo-accessible.html`) doğrudan tarayıcı içinde çalışır; harici herkese açık `https://` web siteleri ise Render üzerinde barındırılan Node.js + Playwright + `axe-core` sunucusu (`server/`) üzerinden analiz edilir. Otomatik taramada sıfır ihlal bulunması, **tam WCAG uyumluluğu garantisi değildir**; manuel kontroller gereklidir.
 
 ## Ekip
 
@@ -15,10 +15,10 @@ React, TypeScript, Vite ve **axe-core** kullanılarak geliştirilen, kontrollü 
 
 ## Özellikler
 
-- **Demo taraması:** Sorunlu ve düzeltilmiş HTML demo sayfaları; tarama sırasında yüklenme, sonuç, hata ve tekrar deneme durumları.
+- **Demo ve canlı URL taraması:** Sorunlu/düzeltilmiş HTML demo sayfaları doğrudan tarayıcıda; herkese açık `https://` web siteleri ise SSRF/özel-IP korumalı backend (`POST /api/scan`) üzerinden taranır.
 - **Bulgu analizi:** Önem derecesine göre filtre, etkilenmiş HTML öğeleri, kural açıklaması, WCAG etiketleri ve erişilebilir detay paneli.
-- **Çözüm açıklamaları:** Varsayılan olarak ücretsiz ve çevrimdışı/statik açıklama katmanı. Bilinmeyen kurallarda temkinli açıklama.
-- **Güvenli AI adaptörü:** Opsiyonel sunucu proxy entegrasyonuna uygun arayüz ve timeout/fallback davranışı; **bu repo tek başına canlı bir LLM servisi sunmaz**.
+- **Çözüm açıklamaları ve AI proxy:** Sunucu tarafında Gemini API (`POST /api/explain`) ile Türkçe çözüm açıklaması üretilir; API erişilemez veya yapılandırılmamışsa ücretsiz çevrimdışı/statik açıklama katmanına (`source: "static"`) düşer.
+- **Güvenli AI adaptörü:** İstemci paketine gizli API anahtarı (`VITE_*KEY`) konmaz; zaman aşımı ve şema doğrulaması uygulanır.
 - **Tarama raporu ve JSON dışa aktarma:** Son başarılı taramanın bulguları, önem dağılımı ve manuel kontrol alanları; aynı hedefi yeniden tarama ve **JSON İndir** ile sonucu dışa aktarma.
 - **Erişilebilir arayüz:** Klavye erişimine yönelik bileşenler, durum mesajları ve responsive sidebar. Gerçek ekran okuyucu kullanıcı testi ayrıca doğrulanmalıdır.
 
@@ -40,11 +40,7 @@ Vite'ın terminalde gösterdiği yerel adresi tarayıcıda açın (genellikle `h
 3. **Raporlar** alanında son başarılı taramanın özetini inceleyin; **Tekrar Tara** ile aynı hedefi yeniden tarayın.
 4. **Düzeltilmiş Demo Sayfası** ile karşılaştırın; sıfır otomatik ihlalin manuel doğrulama gereksinimini ortadan kaldırmadığını unutmayın.
 
-İzin verilen hedefler:
-- `/demos/demo-inaccessible.html`
-- `/demos/demo-accessible.html`
-
-Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde taranamaz.
+Demo sayfaları her ortamda doğrudan çalışır. Dış web sitelerini analiz etmek için ayrıca `server/` sunucusunun çalıştırılması ve `VITE_SCAN_API_URL` adresinin ayarlanması gerekir (canlı yayında GitHub Actions `SCAN_API_URL` ve `AI_EXPLAIN_URL` değişkenleriyle bağlıdır).
 
 ## Geliştirme komutları
 
@@ -88,7 +84,7 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 
 - Rapor **yalnızca açık oturumdaki son başarılı taramayı** gösterir; sayfa yenilenince kalıcı geçmiş korunmaz.
 - PDF dışa aktarma bu sürümde yoktur; son başarılı tarama sonucu **JSON İndir** ile indirilebilir.
-- Varsayılan açıklamalar statiktir; canlı ücretli AI API veya sunucu proxy'si hazır/deploy edilmiş kabul edilmez.
+- Dış site taraması için yerel ağ / özel IP hedefleri hem istemcide hem sunucuda engellenir; kimlik doğrulama gerektiren kapalı sayfalar taranmaz.
 - Taramada manuel değerlendirme gerektiren WCAG alanları ayrı listelenir.
 - HTML örnekleri güvenlik için kod/metin olarak gösterilir, çalıştırılmaz.
 
@@ -123,7 +119,8 @@ Dış siteler, rastgele URL'ler ve üçüncü parti alan adları bu sürümde ta
 
 ## Yayın durumu
 
-- **Canlı Demo URL:** https://mstcmrozk.github.io/access-lab/ (7 Aralık 2026 tarihinde GitHub Pages üzerinden yayınlandı ve canlı tarayıcıda doğrulandı)
+- **Canlı Web Uygulaması:** https://mstcmrozk.github.io/access-lab/ (GitHub Pages üzerinde yayında)
+- **Canlı Tarama ve AI API Sunucusu:** https://access-lab-api.onrender.com (Render üzerinde Docker ile yayında; `/api/scan` ve `/api/explain` uçları 12 Aralık 2026 tarihinde canlı olarak doğrulandı)
 - **Otomatik Dağıtım:** [deploy-pages.yml](.github/workflows/deploy-pages.yml) `main` dalındaki her değişiklikte lint, test, build ve GitHub Pages yayınını çalıştırır.
 
 Plan ve kontroller için [yayın kontrol listesine](docs/release-checklist.md) ve [güvenlik incelemesine](docs/security-review.md) bakın.
