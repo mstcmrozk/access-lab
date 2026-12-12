@@ -132,8 +132,26 @@ function isNonEmptyString(value: unknown, maxLength?: number): value is string {
   return true
 }
 
+const FORBIDDEN_COMPLIANCE_CLAIM_PATTERN =
+  /(?:%\s*100|100\s*%|yüzde\s*100)\s*(?:wcag|erişilebilirlik)\s*(?:uyum|uyumlu|uyumluluğu|garanti)|tam\s+wcag\s+uyum(?:u|luluğu)\s+garant|wcag\s+uyumluluk\s+yüzdesi/i
+
+const UNSAFE_FIX_EXAMPLE_PATTERN =
+  /<script\b|\bjavascript\s*:|(?:^|[\s<"'`])on[a-z]{2,}\s*=/i
+
+function hasForbiddenComplianceClaim(summary: string, detail: string): boolean {
+  return (
+    FORBIDDEN_COMPLIANCE_CLAIM_PATTERN.test(summary) ||
+    FORBIDDEN_COMPLIANCE_CLAIM_PATTERN.test(detail)
+  )
+}
+
+function hasUnsafeFixExample(fixExample: string): boolean {
+  return UNSAFE_FIX_EXAMPLE_PATTERN.test(fixExample)
+}
+
 /**
- * AI'dan donen ham JSON yanitini dogrular; sema disi veya kural kimligi uyumsuzsa
+ * AI'dan donen ham JSON yanitini dogrular; sema disi, kural kimligi uyumsuz,
+ * yasak WCAG uyumluluk iddiasi iceren veya guvensiz kod barindiran yanitlarda
  * otomatik olarak offline sabit/fallback aciklamaya doner.
  */
 export function parseAndValidateAIExplanation(
@@ -159,12 +177,20 @@ export function parseAndValidateAIExplanation(
       return getFallbackExplanation(violation)
     }
 
+    const summary = record.summary.trim()
+    const detail = record.detail.trim()
+    const fixExample = record.fixExample.trim()
+
+    if (hasForbiddenComplianceClaim(summary, detail) || hasUnsafeFixExample(fixExample)) {
+      return getFallbackExplanation(violation)
+    }
+
     return {
       ruleId: record.ruleId,
-      summary: record.summary.trim(),
-      detail: record.detail.trim(),
+      summary,
+      detail,
       wcagRef: record.wcagRef.trim(),
-      fixExample: record.fixExample.trim(),
+      fixExample,
       source: "ai",
     }
   } catch {
