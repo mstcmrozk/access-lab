@@ -25,6 +25,7 @@ import {
   DEFAULT_DEMO_URL,
   DEMO_TARGETS,
 } from "@/services/demo-targets"
+import { hasRemoteScanApi } from "@/services/scan-target"
 
 export interface AppProps {
   scanExecutor?: ScanExecutor
@@ -34,6 +35,7 @@ export interface AppProps {
 function App({ scanExecutor, explanationAdapter }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
+  const remoteScanEnabled = hasRemoteScanApi()
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -68,7 +70,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
             <SidebarTrigger />
             <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
             <Badge variant="secondary" className="ml-auto">
-              Demo sürüm
+              {remoteScanEnabled ? "Canlı tarama" : "Demo sürüm"}
             </Badge>
           </header>
 
@@ -88,9 +90,9 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     <span className="block text-primary">sorunları görünür kıl.</span>
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Web Erişilebilirlik Analizi: Demo sayfalarını hemen inceleyin; harici
-                    web sitesi taraması güvenli tarama API'si bağlandığında kullanılabilir.
-                    Bulguları, düzeltme önerilerini ve manuel kontrol alanlarını keşfedin.
+                    {remoteScanEnabled
+                      ? "Web Erişilebilirlik Analizi: İstediğiniz herkese açık web sitesini (https://) veya hazır demo sayfalarını analiz edin. Bulguları, AI destekli düzeltme önerilerini ve manuel kontrol alanlarını keşfedin."
+                      : "Web Erişilebilirlik Analizi: Demo sayfalarını hemen inceleyin; harici web sitesi taraması güvenli tarama API'si bağlandığında kullanılabilir. Bulguları, düzeltme önerilerini ve manuel kontrol alanlarını keşfedin."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
@@ -164,9 +166,20 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </form>
 
                   <p className="text-sm text-muted-foreground">
-                    Demo sayfalarını doğrudan tarayabilirsiniz. Diğer siteleri analiz etmek için
-                    ayrıca çalışan güvenli tarama sunucusuna bağlantı gerekir; sunucu bağlı değilse
-                    analiz başlamaz. Giriş için örnek: <code>https://www.anadolu.edu.tr</code>.
+                    {remoteScanEnabled ? (
+                      <>
+                        Herkese açık bir <code>https://</code> web sitesi adresi girebilir
+                        veya yukarıdaki hazır demo sayfalarını tek tıkla tarayabilirsiniz.
+                        Örnek: <code>https://www.anadolu.edu.tr</code>.
+                      </>
+                    ) : (
+                      <>
+                        Demo sayfalarını doğrudan tarayabilirsiniz. Diğer siteleri analiz etmek
+                        için ayrıca çalışan güvenli tarama sunucusuna bağlantı gerekir; sunucu
+                        bağlı değilse analiz başlamaz. Giriş için örnek:{" "}
+                        <code>https://www.anadolu.edu.tr</code>.
+                      </>
+                    )}
                   </p>
                 </CardContent>
               </Card>

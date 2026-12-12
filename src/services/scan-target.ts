@@ -50,6 +50,12 @@ export function isDemoTarget(url: string): boolean {
   return validateScanTarget(url, typeof window === "undefined" ? undefined : window.location.origin).valid
 }
 
+export function hasRemoteScanApi(
+  configuredEndpoint: string = import.meta.env.VITE_SCAN_API_URL ?? ""
+): boolean {
+  return configuredEndpoint.trim().length > 0
+}
+
 function assertScanResult(value: unknown): asserts value is ScanResult {
   if (!value || typeof value !== "object") {
     throw new Error("Tarama servisi geçersiz sonuç döndürdü.")
