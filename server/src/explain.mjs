@@ -1,6 +1,6 @@
 const MAX_SUMMARY_LENGTH = 150
 const MAX_DETAIL_LENGTH = 600
-const DEFAULT_AI_TIMEOUT_MS = 8_000
+const DEFAULT_AI_TIMEOUT_MS = 12_000
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 const DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 
@@ -116,6 +116,27 @@ async function callGemini(payload, apiKey, env, fetchImpl, timeoutMs) {
   const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
 
+  const generationConfig = {
+    temperature: 0.2,
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: "OBJECT",
+      required: ["ruleId", "summary", "detail", "wcagRef", "fixExample", "source"],
+      properties: {
+        ruleId: { type: "STRING" },
+        summary: { type: "STRING" },
+        detail: { type: "STRING" },
+        wcagRef: { type: "STRING" },
+        fixExample: { type: "STRING" },
+        source: { type: "STRING", enum: ["ai"] },
+      },
+    },
+  }
+
+  if (model.startsWith("gemini-2.5-")) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 }
+  }
+
   const response = await fetchImpl(endpoint, {
     method: "POST",
     headers: {
@@ -132,16 +153,16 @@ async function callGemini(payload, apiKey, env, fetchImpl, timeoutMs) {
           parts: [{ text: buildUserPrompt(payload) }],
         },
       ],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
-      },
+      generationConfig,
     }),
     signal: AbortSignal.timeout(timeoutMs),
   })
 
   if (!response.ok) {
-    throw new Error(`AI sağlayıcı hatası (HTTP ${response.status})`)
+    const detailText = await response.text().catch(() => "")
+    throw new Error(
+      `Gemini API hatası (HTTP ${response.status}): ${detailText.slice(0, 200)}`
+    )
   }
 
   const data = await response.json()

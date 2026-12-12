@@ -6,7 +6,7 @@ import { getFallbackExplanation } from "@/services/explanation"
 import type { Explanation } from "@/types/explanation"
 import type { Violation } from "@/types/scan"
 
-export const DEFAULT_AI_TIMEOUT_MS = 5_000
+export const DEFAULT_AI_TIMEOUT_MS = 15_000
 export const DEFAULT_AI_ENDPOINT = "/api/explain"
 
 export type FallbackReason =

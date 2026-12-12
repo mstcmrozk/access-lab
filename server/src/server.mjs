@@ -132,6 +132,9 @@ export function createScannerServer(
             : /Geçersiz|Eksik|ruleId/.test(error instanceof Error ? error.message : "")
               ? 400
               : 502
+        if (statusCode === 502) {
+          console.error("[explain]", error instanceof Error ? error.message : error)
+        }
         respond(
           res,
           statusCode,
@@ -171,6 +174,9 @@ export function createScannerServer(
       const known = /URL|adres|genel|Yerel|IP|DNS|HTTP|HTTPS|port|Hedef|Protokol/.test(
         error instanceof Error ? error.message : ""
       )
+      if (!known) {
+        console.error("[scan]", error instanceof Error ? error.message : error)
+      }
       respond(res, known ? 400 : 502, {
         error: known && error instanceof Error
           ? error.message

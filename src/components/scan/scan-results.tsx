@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   AlertCircle,
   ClipboardCheck,
@@ -109,7 +109,10 @@ function SuccessView({
   result: ScanResult
   explanationAdapter?: ExplanationAdapter
 }) {
-  const adapter = explanationAdapter ?? getDefaultExplanationAdapter()
+  const adapter = useMemo(
+    () => explanationAdapter ?? getDefaultExplanationAdapter(),
+    [explanationAdapter]
+  )
   const scanKey = `${result.scannedAt}:${result.targetUrl}`
   const [remoteState, setRemoteState] = useState<{
     scanKey: string
