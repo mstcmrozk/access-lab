@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/playwright:v1.56.0-noble
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm install --omit=dev --no-audit --no-fund
+RUN npm install --omit=dev --no-audit --no-fund && npx playwright install chromium
 
 COPY src ./src
 

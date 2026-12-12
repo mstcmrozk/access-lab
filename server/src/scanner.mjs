@@ -57,7 +57,11 @@ export async function scanPublicPage(rawUrl) {
   const target = normalizePublicUrl(rawUrl)
   await assertPublicDns(target)
 
-  const browser = await chromium.launch({ headless: true, timeout: 10_000 })
+  const browser = await chromium.launch({
+    headless: true,
+    timeout: 20_000,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  })
   let deadlineTimer
 
   try {
