@@ -32,4 +32,4 @@
 | **K4 (`mstcmrozk`)** | Masaüstü Chromium (otomatik tarayıcı doğrulaması, 7 Aralık 2026) | HTTP 200, 0 konsol/404 hatası, sorunlu demo (`image-alt`, `label`, `color-contrast`), düzeltilmiş demo (`0` ihlal), `JSON İndir`, `Tekrar Tara`, 3. parti URL engelleme | ✅ Doğrulandı |
 | **K1 (`azraa369`)** | Farklı cihaz / mobil | Canlı URL açılışı, demo taraması, filtre, detay ve rapor kontrolü | ⏳ Bekleniyor |
 | **K2 (`Atakan1910`)** | Masaüstü tarayıcı doğrulaması (8 Aralık 2026) | Canlı URL açılışı (HTTP 200, 0 konsol hatası), Sorunlu Demo (`image-alt`, `label`, `color-contrast` — 3 kural / 4 öğe, 20 geçen) ve Düzeltilmiş Demo (`0` ihlal, 23 geçen, 6 manuel kontrol, WCAG yüzdesi yok) | ✅ Doğrulandı |
-| **K3 (`isranurdorma`)** | Farklı cihaz / tarayıcı | Canlı URL açılışı ve kural açıklamaları / fallback kontrolü | ⏳ Bekleniyor |
+| **K3 (`isranurdorma`)** | Masaüstü tarayıcı doğrulaması (12 Aralık 2026) | Canlı URL açılışı (HTTP 200, 0 konsol/ağ hatası), Sorunlu Demo (`image-alt`, `label`, `color-contrast` — 3 kural/4 öğe), Detay paneli (canlı `AI açıklaması` yanıtı) ve Düzeltilmiş Demo (`0` ihlal, `6` manuel kontrol) | ✅ Doğrulandı |
