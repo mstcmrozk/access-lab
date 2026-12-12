@@ -1,7 +1,7 @@
 const MAX_SUMMARY_LENGTH = 150
 const MAX_DETAIL_LENGTH = 600
 const DEFAULT_AI_TIMEOUT_MS = 12_000
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 const DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 
 export const EXPLANATION_SYSTEM_PROMPT = [
