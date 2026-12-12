@@ -53,7 +53,15 @@ export function mapToScanResult(targetUrl, title, data) {
  * alone are NOT a complete SSRF boundary (DNS rebinding, browser-side DNS,
  * service workers and non-HTTP network paths).
  */
-const BLOCKED_RESOURCE_TYPES = new Set(["media", "websocket", "eventsource"])
+// Block heavy binary/stream assets so Chromium stays under small container RAM limits
+// while HTML, CSS stylesheets, and scripts still load for axe-core evaluation.
+const BLOCKED_RESOURCE_TYPES = new Set([
+  "image",
+  "media",
+  "font",
+  "websocket",
+  "eventsource",
+])
 
 export async function scanPublicPage(rawUrl) {
   const target = normalizePublicUrl(rawUrl)
@@ -62,7 +70,16 @@ export async function scanPublicPage(rawUrl) {
   const browser = await chromium.launch({
     headless: true,
     timeout: 20_000,
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+    args: [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--disable-extensions",
+      "--disable-background-networking",
+      "--mute-audio",
+      "--renderer-process-limit=1",
+      "--js-flags=--max-old-space-size=192",
+    ],
   })
   let deadlineTimer
 
