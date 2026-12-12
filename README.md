@@ -96,6 +96,8 @@ Demo sayfaları her ortamda doğrudan çalışır. Dış web sitelerini analiz e
 - [Tarama entegrasyonu](docs/frontend-scan-integration.md)
 - [Rapor ve tekrar tarama](docs/frontend-reports.md)
 - [AI prompt ve şema](docs/ai-prompt-and-schema.md)
+- [K3 değerlendirme sonuçları (16 kural)](docs/k3-eval-results.md)
+- [K3 6. hafta rapor katkısı ve sunum notları](docs/k3-week6-report-and-notes.md)
 - [Güvenlik ve maliyet kararı](docs/ai-cost-and-security-decision.md)
 - [Otomatik ve manuel WCAG testleri](docs/wcag-auto-vs-manual.md)
 - [Genel test planı (8 senaryo)](docs/test-plan.md)
