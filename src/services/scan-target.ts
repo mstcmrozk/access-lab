@@ -82,7 +82,7 @@ export async function scanTarget(
   rawTarget: string,
   fetchImpl: typeof fetch = fetch,
   configuredEndpoint: string = import.meta.env.VITE_SCAN_API_URL ?? "",
-  timeoutMs = 45_000
+  timeoutMs = 55_000
 ): Promise<ScanResult> {
   if (isDemoTarget(rawTarget)) {
     return scanDemoPage(rawTarget)
@@ -133,6 +133,11 @@ export async function scanTarget(
     // Don't echo untrusted HTML error pages into the dashboard.
     if (response.status === 429) throw new Error("Tarama sınırına ulaşıldı. Daha sonra tekrar deneyin.")
     if (response.status === 400 || response.status === 403) throw new Error("Bu hedef güvenlik kontrollerinden geçmedi veya taramaya izin vermiyor.")
+    if (response.status === 504) {
+      throw new Error(
+        "Hedef site çok büyük veya yavaş yanıt verdiği için tarama zaman aşımına uğradı. Daha hafif bir sayfa veya alt URL deneyin."
+      )
+    }
     throw new Error(`Tarama sunucusu hata verdi (HTTP ${response.status}).`)
   }
 

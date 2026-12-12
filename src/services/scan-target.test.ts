@@ -72,6 +72,11 @@ describe("external scan client", () => {
     await expect(
       scanTarget("anadolu.edu.tr", invalid, "http://api.example.org/api/scan")
     ).rejects.toThrow("HTTPS")
+
+    const gatewayTimeout = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 504 }))
+    await expect(
+      scanTarget("anadolu.edu.tr", gatewayTimeout, "https://api.example.org/api/scan")
+    ).rejects.toThrow("zaman aşımına uğradı")
   })
   it("cancels a stalled remote request with a useful timeout error", async () => {
     const neverResponds = vi.fn<typeof fetch>().mockImplementation(

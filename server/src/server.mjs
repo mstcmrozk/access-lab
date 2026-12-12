@@ -171,16 +171,20 @@ export function createScannerServer(
       const result = await scan(payload.url)
       respond(res, 200, result, origin)
     } catch (error) {
-      const known = /URL|adres|genel|Yerel|IP|DNS|HTTP|HTTPS|port|Hedef|Protokol/.test(
-        error instanceof Error ? error.message : ""
+      const message = error instanceof Error ? error.message : ""
+      const isTimeout = /zaman aşımına|Timeout/i.test(message)
+      const known = !isTimeout && /URL|adres|genel|Yerel|IP|DNS|HTTP|HTTPS|port|Hedef|Protokol/.test(
+        message
       )
       if (!known) {
         console.error("[scan]", error instanceof Error ? error.message : error)
       }
-      respond(res, known ? 400 : 502, {
-        error: known && error instanceof Error
-          ? error.message
-          : "Web sitesi taranamadı. Site erişimini veya tarama koşullarını kontrol edin.",
+      respond(res, isTimeout ? 504 : known ? 400 : 502, {
+        error: isTimeout
+          ? "Hedef site çok büyük veya yavaş yanıt verdiği için tarama zaman aşımına uğradı."
+          : known && error instanceof Error
+            ? error.message
+            : "Web sitesi taranamadı. Site erişimini veya tarama koşullarını kontrol edin.",
       }, origin)
     } finally {
       activeScans--

@@ -63,4 +63,24 @@ describe("scanner HTTP API", () => {
       assert.equal(res.status, 400)
     })
   })
+
+  it("returns 504 with clear message when scan times out", async () => {
+    const server = createScannerServer(async () => {
+      throw new Error("Tarama zaman aşımına uğradı.")
+    })
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve))
+    try {
+      const { port } = server.address()
+      const res = await fetch(`http://127.0.0.1:${port}/api/scan`, {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ url: "https://example.com/" }),
+      })
+      assert.equal(res.status, 504)
+      const json = await res.json()
+      assert.match(json.error, /zaman aşımına/i)
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    }
+  })
 })
