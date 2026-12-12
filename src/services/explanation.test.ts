@@ -269,4 +269,21 @@ describe("AI yanit dogrulama ve fallback", () => {
       MAX_HTML_SNIPPET_LENGTH
     )
   })
+
+  it("wcagTags ile celisen yanlis WCAG kriteri (orn. image-alt icin 2.1.1) uretildiginde fallback doner", () => {
+    const wrongWcagRef = parseAndValidateAIExplanation(
+      JSON.stringify({
+        ruleId: "image-alt",
+        summary: "Görsele açıklayıcı alt metin ekleyin.",
+        detail: "Ekran okuyucular görsel içeriğini alt özniteliğinden okur.",
+        wcagRef: "WCAG 2.1.1 (Non-text Content)",
+        fixExample: '<img src="logo.png" alt="AccessLab logosu">',
+        source: "ai",
+      }),
+      SAMPLE_IMAGE_VIOLATION
+    )
+
+    expect(wrongWcagRef.source).toBe("static")
+    expect(wrongWcagRef.wcagRef).toContain("1.1.1")
+  })
 })

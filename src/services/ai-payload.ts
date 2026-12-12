@@ -149,10 +149,40 @@ function hasUnsafeFixExample(fixExample: string): boolean {
   return UNSAFE_FIX_EXAMPLE_PATTERN.test(fixExample)
 }
 
+function extractWcagCriterionNumbers(wcagTags: readonly string[]): string[] {
+  const criteria: string[] = []
+  for (const tag of wcagTags) {
+    const match = tag.match(/^wcag(\d)(\d)(\d+)$/i)
+    if (match) {
+      criteria.push(`${match[1]}.${match[2]}.${match[3]}`)
+    }
+  }
+  return criteria
+}
+
+/**
+ * Bulgu icinde acik WCAG kriter etiketleri (orn. wcag111 -> 1.1.1) varsa,
+ * AI'in wcagRef alaninda bunlarla celisen farkli bir kriter numarasi (orn. 2.1.1) uydurmasini yakalar.
+ */
+function hasMismatchedWcagRef(
+  wcagRef: string,
+  wcagTags: readonly string[]
+): boolean {
+  const expectedCriteria = extractWcagCriterionNumbers(wcagTags)
+  if (expectedCriteria.length === 0) {
+    return false
+  }
+  const citedCriteria = wcagRef.match(/\b\d+\.\d+\.\d+\b/g)
+  if (!citedCriteria || citedCriteria.length === 0) {
+    return false
+  }
+  return !citedCriteria.some((cited) => expectedCriteria.includes(cited))
+}
+
 /**
  * AI'dan donen ham JSON yanitini dogrular; sema disi, kural kimligi uyumsuz,
- * yasak WCAG uyumluluk iddiasi iceren veya guvensiz kod barindiran yanitlarda
- * otomatik olarak offline sabit/fallback aciklamaya doner.
+ * yasak WCAG uyumluluk iddiasi iceren, yanlis WCAG kriteri atayan veya guvensiz kod
+ * barindiran yanitlarda otomatik olarak offline sabit/fallback aciklamaya doner.
  */
 export function parseAndValidateAIExplanation(
   rawText: string,
@@ -179,9 +209,14 @@ export function parseAndValidateAIExplanation(
 
     const summary = record.summary.trim()
     const detail = record.detail.trim()
+    const wcagRef = record.wcagRef.trim()
     const fixExample = record.fixExample.trim()
 
-    if (hasForbiddenComplianceClaim(summary, detail) || hasUnsafeFixExample(fixExample)) {
+    if (
+      hasForbiddenComplianceClaim(summary, detail) ||
+      hasUnsafeFixExample(fixExample) ||
+      hasMismatchedWcagRef(wcagRef, violation.wcagTags)
+    ) {
       return getFallbackExplanation(violation)
     }
 
@@ -189,7 +224,7 @@ export function parseAndValidateAIExplanation(
       ruleId: record.ruleId,
       summary,
       detail,
-      wcagRef: record.wcagRef.trim(),
+      wcagRef,
       fixExample,
       source: "ai",
     }
