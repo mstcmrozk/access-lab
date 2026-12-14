@@ -114,6 +114,8 @@ describe("App tarama entegrasyonu", () => {
       expect(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })).toBeInTheDocument()
     })
 
+    expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Yeni Analiz" })).toBeNull()
     expect(screen.getByRole("heading", { name: "Bulguların önem dağılımı" })).toBeInTheDocument()
     expect(screen.getByRole("img", { name: "Halka grafik: toplam 1 ihlal kuralı" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Öncelikli bulgular" })).toBeInTheDocument()
@@ -173,6 +175,7 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Önem derecesi" }), { target: { value: "serious" } })
     expect(screen.getByText("Seçilen önem derecesinde bulgu bulunamadı.")).toBeInTheDocument()
 
+    fireEvent.click(screen.getByRole("button", { name: "Yeni analiz" }))
     fireEvent.click(screen.getByRole("button", { name: "Düzeltilmiş Demo Sayfası" }))
     await screen.findByText(/Bu sonuçta otomatik bulgu bulunmuyor/)
     expect(executor).toHaveBeenNthCalledWith(2, MOCK_CLEAN_RESULT.targetUrl)
@@ -198,12 +201,11 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
     await screen.findByRole("button", { name: "Tekrar Tara" })
     const report = screen.getByRole("region", { name: "Tarama Raporu" })
-    const input = screen.getByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })
-    fireEvent.change(input, { target: { value: MOCK_CLEAN_RESULT.targetUrl } })
+    expect(screen.queryByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })).toBeNull()
     fireEvent.click(within(report).getByRole("button", { name: "Tekrar Tara" }))
 
     expect(executor).toHaveBeenNthCalledWith(2, MOCK_VIOLATION_RESULT.targetUrl)
-    expect(input).toHaveValue(MOCK_VIOLATION_RESULT.targetUrl)
+    expect(screen.getByText(/Tarama tamamlandı/)).toBeInTheDocument()
     expect(within(report).getByRole("button", { name: "Tarama sürüyor" })).toBeDisabled()
     expect(within(report).getByText(MOCK_VIOLATION_RESULT.targetTitle)).toBeInTheDocument()
     expect(report.querySelector("time")).toHaveAttribute("datetime", MOCK_VIOLATION_RESULT.scannedAt)
@@ -233,7 +235,7 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tekrar Dene" }))
     await screen.findByRole("button", { name: "Tekrar Tara" })
     expect(executor).toHaveBeenNthCalledWith(2, MOCK_VIOLATION_RESULT.targetUrl)
-    expect(screen.getByRole("textbox")).toHaveValue(MOCK_VIOLATION_RESULT.targetUrl)
+    expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
   })
 
   it("opsiyonel AI adaptoru gecerli yanit verdiginde AI aciklamasini, hata verdiginde statik fallback'i gosterir", async () => {
