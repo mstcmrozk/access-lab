@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, Moon, Pause, Play, ScanSearch, ShieldCheck, Sparkles, Sun } from "lucide-react"
 
 import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
+import { ElasticGrid } from "@/components/layout/elastic-grid"
 import { ScanReport } from "@/components/reports/scan-report"
 import { ScanResults } from "@/components/scan/scan-results"
 import { Badge } from "@/components/ui/badge"
@@ -92,7 +93,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
         <AppSidebar onNavigate={handleNavigation} />
 
         <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
-          <div className="accesslab-ambient" aria-hidden="true"><span className="accesslab-grid-wave is-one" /><span className="accesslab-grid-wave is-two" /><span className="accesslab-grid-wave is-three" /></div>
+          <div className="accesslab-ambient" aria-hidden="true"><ElasticGrid motionOn={motionOn} /></div>
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
             <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
