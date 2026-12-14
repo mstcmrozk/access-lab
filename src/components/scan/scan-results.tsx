@@ -381,19 +381,13 @@ export function ScanResults({
 }) {
   if (state.status === "idle") {
     return (
-      <section id="findings" aria-live="polite">
-        <Card>
-          <CardHeader>
-            <CardTitle>Analiz Sonuçları</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Başlamak için yukarıdan bir demo sayfası seçip{" "}
-              <strong className="font-medium text-foreground">Analiz Et</strong>{" "}
-              düğmesine tıklayın.
-            </p>
-          </CardContent>
-        </Card>
+      <section id="findings" aria-live="polite" className="accesslab-idle-hint">
+        <ScanSearch className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">
+          Başlamak için yukarıdan bir demo sayfası seçip{" "}
+          <strong className="font-medium text-foreground">Analiz Et</strong>{" "}
+          düğmesine tıklayın.
+        </p>
       </section>
     )
   }
