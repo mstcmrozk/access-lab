@@ -223,7 +223,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: severityColors[level] }} aria-hidden="true" />
                       {t(impactLabels[level])}
                     </span>
-                    <span className="tabular-nums text-muted-foreground" aria-label={t(impactLabels[level]) + `: ${count} ${t("Bulgu türü")}`}>{count} <span aria-hidden="true">/ {total}</span></span>
+                    <span className="tabular-nums text-muted-foreground" aria-label={t(impactLabels[level]) + `: ${count} ${t("bulgu türü")}`}>{count} <span aria-hidden="true">/ {total}</span></span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                     <div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: severityColors[level] }} />
