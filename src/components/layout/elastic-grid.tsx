@@ -48,9 +48,9 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
       const span = Math.min(width, 1050)
       // Constant angular movement: wells never freeze or jump between points.
       return [
-        { x: width * (0.78 + 0.11 * Math.sin(t * 0.39)), y: height * 0.13 + 80 * Math.cos(t * 0.44), radius: span * 0.24, depth: 0.38 },
-        { x: width * (0.23 + 0.13 * Math.cos(t * 0.31 + 1.4)), y: height * 0.50 + 110 * Math.sin(t * 0.36 + 0.4), radius: span * 0.28, depth: 0.42 },
-        { x: width * (0.68 + 0.12 * Math.sin(t * 0.33 + 2.7)), y: height * 0.83 + 95 * Math.cos(t * 0.41 + 1.2), radius: span * 0.25, depth: 0.34 },
+        { x: width * (0.78 + 0.11 * Math.sin(t * 0.39)), y: height * 0.13 + 80 * Math.cos(t * 0.44), radius: span * (0.22 + 0.045 * Math.sin(t * 0.28 + 0.2)), depth: 0.38 },
+        { x: width * (0.23 + 0.13 * Math.cos(t * 0.31 + 1.4)), y: height * 0.50 + 110 * Math.sin(t * 0.36 + 0.4), radius: span * (0.25 + 0.065 * Math.sin(t * 0.23 + 2.1)), depth: 0.42 },
+        { x: width * (0.68 + 0.12 * Math.sin(t * 0.33 + 2.7)), y: height * 0.83 + 95 * Math.cos(t * 0.41 + 1.2), radius: span * (0.23 + 0.06 * Math.cos(t * 0.26 + 1.5)), depth: 0.34 },
       ]
     }
 
