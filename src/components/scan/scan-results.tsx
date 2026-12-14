@@ -330,8 +330,8 @@ function SuccessView({
           {([
             { title: "İhlal Kuralı Sayısı", value: result.summary.violationRuleCount, icon: ShieldAlert, accent: "text-rose-300" },
             { title: "Etkilenen Öğe Sayısı", value: result.summary.affectedNodeCount, icon: Layers3, accent: "text-amber-300" },
-            { title: "Geçen Otomatik Kurallar", value: result.summary.passedRuleCount, icon: CheckCircle2, accent: "text-teal-300" },
-            { title: "İncelenmesi Gereken", value: result.summary.incompleteCount, icon: ClipboardList, accent: "text-sky-300" },
+            { title: "Geçen Otomatik Kurallar", value: result.summary.passedRuleCount, icon: CheckCircle2, accent: "text-primary" },
+            { title: "İncelenmesi Gereken", value: result.summary.incompleteCount, icon: ClipboardList, accent: "text-emerald-200" },
           ]).map(({ title, value, icon: Icon, accent }) => (
             <Card key={title} className="accesslab-metric">
               <CardHeader className="flex flex-row items-center justify-between gap-2">
