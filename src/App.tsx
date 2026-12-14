@@ -91,8 +91,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {remoteScanEnabled
-                      ? "Web Erişilebilirlik Analizi: İstediğiniz herkese açık web sitesini (https://) veya hazır demo sayfalarını analiz edin. Bulguları, AI destekli düzeltme önerilerini ve manuel kontrol alanlarını keşfedin."
-                      : "Web Erişilebilirlik Analizi: Demo sayfalarını hemen inceleyin; harici web sitesi taraması güvenli tarama API'si bağlandığında kullanılabilir. Bulguları, düzeltme önerilerini ve manuel kontrol alanlarını keşfedin."}
+                      ? "Herkese açık bir web sitesini tarayın; sorunları, önem derecelerini ve çözüm önerilerini tek ekranda görün."
+                      : "Demo sayfalarını tarayın; erişilebilirlik sorunlarını ve nasıl düzeltileceğini görün."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
@@ -168,16 +168,11 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <p className="text-sm text-muted-foreground">
                     {remoteScanEnabled ? (
                       <>
-                        Herkese açık bir <code>https://</code> web sitesi adresi girebilir
-                        veya yukarıdaki hazır demo sayfalarını tek tıkla tarayabilirsiniz.
-                        Örnek: <code>https://www.anadolu.edu.tr</code>.
+                        Canlı HTTPS taraması aktif. Örnek: <code>https://www.anadolu.edu.tr</code>.
                       </>
                     ) : (
                       <>
-                        Demo sayfalarını doğrudan tarayabilirsiniz. Diğer siteleri analiz etmek
-                        için ayrıca çalışan güvenli tarama sunucusuna bağlantı gerekir; sunucu
-                        bağlı değilse analiz başlamaz. Giriş için örnek:{" "}
-                        <code>https://www.anadolu.edu.tr</code>.
+                        Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.
                       </>
                     )}
                   </p>
