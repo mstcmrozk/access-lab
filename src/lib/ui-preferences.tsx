@@ -75,7 +75,14 @@ const translations: Record<string, string> = {
   "Etkilenen öğeler": "Affected elements", "Öğe ayrıntısı bulunmuyor.": "No element details available.",
   "Seçici:": "Selector:", "Otomatik bulgu olmaması WCAG uyumluluğu garantisi değildir.": "No automated findings does not guarantee WCAG conformance.",
   "Manuel Kontrol Gerektiren WCAG 2.2 Alanları": "WCAG 2.2 checks requiring manual review",
-  "Tarama Raporu": "Scan report", "JSON İndir": "Download JSON", "Tekrar Tara": "Scan again",
+  "Tarama Raporu": "Scan report",
+  "Halka grafik: toplam": "Donut chart: total", "ihlal kuralı": "violated rules",
+  "Bulgu türü": "Finding types", "etkilenen öğe": "affected elements", "öğe": "elements", "Öğe": "Element", "Seçici belirtilmemiş": "Selector not specified",
+  "Analiz özeti yükleniyor": "Loading scan summary", "Tarama durum ekranı": "Scan activity",
+  "İlk tarama sürüyor. Tamamlandığında rapor burada gösterilecek.": "First scan in progress. The report will appear here when ready.",
+  "Henüz rapor yok. Bir web sayfasını başarıyla taradıktan sonra rapor burada gösterilecek.": "No report yet. Scan a web page to generate a report.",
+  "Bu sonuçta manuel kontrol maddesi belirtilmemiş. Otomatik tarama tek başına WCAG uyumluluğunu doğrulamaz.": "No manual checks are listed. Automated scanning alone cannot confirm WCAG conformance.",
+  "Rapor bu oturumdaki son başarılı taramaya aittir. Sayfa yenilenirse yeniden tarama gerekir.": "This report shows the latest successful scan in this session. Reloading requires a new scan.", "JSON İndir": "Download JSON", "Tekrar Tara": "Scan again",
   "Tarama sürüyor": "Scanning", "Bulgu türü": "Finding types", "Etkilenen öğe": "Affected elements",
   "Geçen otomatik kural": "Passed rules", "İncelenmesi gereken": "Needs review",
   "Son başarılı tarama:": "Last successful scan:",
@@ -134,8 +141,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>
 }
 
+const defaultPreferences: Preferences = {
+  locale: "tr", setLocale: () => {},
+  theme: "dark", setTheme: () => {},
+  motionOn: true, setMotionOn: () => {},
+  t: (str) => str,
+}
+
 export function useUi() {
   const value = useContext(UiContext)
-  if (!value) throw new Error("useUi must be called inside UiProvider")
-  return value
+  return value ?? defaultPreferences
 }
