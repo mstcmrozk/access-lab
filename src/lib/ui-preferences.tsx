@@ -77,7 +77,7 @@ const translations: Record<string, string> = {
   "Manuel Kontrol Gerektiren WCAG 2.2 Alanları": "WCAG 2.2 checks requiring manual review",
   "Tarama Raporu": "Scan report",
   "Halka grafik: toplam": "Donut chart: total", "ihlal kuralı": "violated rules",
-  "Bulgu türü": "Finding types", "etkilenen öğe": "affected elements", "öğe": "elements", "Öğe": "Element", "Seçici belirtilmemiş": "Selector not specified",
+  "Bulgu türü": "Finding types", "bulgu türü": "finding types", "etkilenen öğe": "affected elements", "öğe": "elements", "Öğe": "Element", "Seçici belirtilmemiş": "Selector not specified",
   "Analiz özeti yükleniyor": "Loading scan summary", "Tarama durum ekranı": "Scan activity",
   "İlk tarama sürüyor. Tamamlandığında rapor burada gösterilecek.": "First scan in progress. The report will appear here when ready.",
   "Henüz rapor yok. Bir web sayfasını başarıyla taradıktan sonra rapor burada gösterilecek.": "No report yet. Scan a web page to generate a report.",
