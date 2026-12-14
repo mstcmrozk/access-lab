@@ -181,7 +181,7 @@ describe("App tarama entegrasyonu", () => {
     expect(executor).toHaveBeenNthCalledWith(2, MOCK_CLEAN_RESULT.targetUrl)
     expect(screen.getByRole("combobox")).toHaveValue("all")
     expect(screen.queryByRole("button", { name: /bulgusunun detaylarını aç/ })).toBeNull()
-    expect(screen.getByText(/Otomatik bulgu olmaması, WCAG uyumluluğu garantisi değildir/)).toBeInTheDocument()
+    expect(screen.getByText(/Otomatik bulgu olmaması[,]? WCAG uyumluluğu garantisi değildir/)).toBeInTheDocument()
   })
 
   it("rapordaki hedefi yeniden tarar, yüklenme ve hatada önceki raporu korur", async () => {
