@@ -1,11 +1,9 @@
 import { useState } from "react"
-import { ChevronDown, Code2, ExternalLink, ListFilter, ShieldAlert } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Code2, ExternalLink, ListFilter, ShieldAlert } from "lucide-react"
 import { impactLabels } from "@/lib/scan-display"
+import { Badge } from "@/components/ui/badge"
 import type { Explanation } from "@/types/explanation"
 import type { ImpactLevel, ScanResult, Violation } from "@/types/scan"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 
 type Props = {
   scan: ScanResult
@@ -30,7 +28,7 @@ function FindingDetails({
   id: string
 }) {
   return (
-    <div id={id} className="space-y-5 border-t border-border px-4 py-5 sm:px-5">
+    <div id={id} className="space-y-6 py-4">
       <section aria-label="Kural bilgileri" className="space-y-2">
         <h4 className="text-sm font-semibold">Kural bilgileri</h4>
         <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -78,91 +76,103 @@ function FindingDetails({
 
 export function FindingsPanel({ scan, explanations = {} }: Props) {
   const [impact, setImpact] = useState<ImpactLevel | "all">("all")
-  const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null)
-  const visibleFindings = scan.violations.filter(
-    (violation) => impact === "all" || violation.impact === impact,
-  )
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null)
+  const visibleFindings = scan.violations.filter((v) => impact === "all" || v.impact === impact)
+  const selected = visibleFindings.find((v) => v.ruleId === selectedRuleId) ?? null
+  const selectedDetailId = selected ? `finding-detail-${selected.ruleId.replace(/[^a-z0-9_-]/gi, "-")}` : undefined
 
   const handleImpactChange = (next: ImpactLevel | "all") => {
     setImpact(next)
-    setExpandedRuleId(null)
+    setSelectedRuleId(null)
   }
 
   return (
-    <Card className="accesslab-panel">
-      <CardHeader className="space-y-1">
-        <h3 className="flex items-center gap-2 text-lg font-semibold">
-          <ShieldAlert className="size-5 text-primary" aria-hidden="true" />
-          Erişilebilirlik Bulguları
-        </h3>
-        <p className="text-xs text-muted-foreground">Bir bulguyu seçerek açıklamasını ve düzeltme önerisini aynı sayfada inceleyin.</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="finding-impact" className="flex items-center gap-2 text-sm font-medium">
-              <ListFilter className="size-4" aria-hidden="true" /> Önem derecesi
-            </label>
-            <select
-              id="finding-impact"
-              value={impact}
-              onChange={(event) => handleImpactChange(event.target.value as ImpactLevel | "all")}
-              className="h-10 rounded-lg border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <option value="all">Tümü</option>
-              {Object.entries(impactLabels).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-          </div>
-          <p role="status" className="text-sm text-muted-foreground">
-            {scan.violations.length} bulgu türünden {visibleFindings.length} gösteriliyor.
-          </p>
+    <section aria-labelledby="findings-title" className="accesslab-inspector-workspace">
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h3 id="findings-title" className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+            <ShieldAlert className="size-6 text-primary" aria-hidden="true" /> Bulguları incele
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">Bir sorunu seçin; çözümü yanındaki inceleme alanında görüntüleyin.</p>
         </div>
-
-        <ul className="space-y-3" aria-label="Önem derecesine göre filtrelenmiş erişilebilirlik bulguları">
-          {visibleFindings.map((violation) => {
-            const expanded = expandedRuleId === violation.ruleId
-            const id = `finding-detail-${violation.ruleId.replace(/[^a-z0-9_-]/gi, "-")}`
-            return (
-              <li key={violation.ruleId} className="min-w-0 overflow-hidden rounded-xl border border-border bg-background/40">
-                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: impactColors[violation.impact] }} aria-hidden="true" />
-                      <Badge variant="outline">{impactLabels[violation.impact]}</Badge>
-                      <span className="text-xs text-muted-foreground">{violation.nodeCount} etkilenen öğe</span>
-                    </div>
-                    <h4 className="font-semibold leading-snug">{violation.description}</h4>
-                    <p className="break-all font-mono text-xs text-muted-foreground">{violation.ruleId}</p>
-                  </div>
-                  <Button
+        <span className="text-sm text-muted-foreground">{visibleFindings.length} / {scan.violations.length} bulgu türü</span>
+      </header>
+      <div className="accesslab-inspector-grid grid gap-7 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+        <div className={`min-w-0 ${selected ? "max-lg:hidden" : ""}`}>
+          <label htmlFor="finding-impact" className="mb-2 flex items-center gap-2 text-sm font-medium">
+            <ListFilter className="size-4" aria-hidden="true" /> Önem derecesi
+          </label>
+          <select
+            id="finding-impact"
+            value={impact}
+            onChange={(e) => handleImpactChange(e.target.value as ImpactLevel | "all")}
+            className="mb-5 h-10 min-w-36 rounded-lg bg-muted px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <option value="all">Tümü</option>
+            {Object.entries(impactLabels).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <p role="status" className="sr-only">{scan.violations.length} bulgu türünden {visibleFindings.length} gösteriliyor.</p>
+          <ul className="space-y-2" aria-label="Önem derecesine göre filtrelenmiş erişilebilirlik bulguları">
+            {visibleFindings.map((violation, index) => {
+              const active = selectedRuleId === violation.ruleId
+              return (
+                <li key={violation.ruleId}>
+                  <button
                     type="button"
-                    variant="outline"
-                    className="min-h-10 shrink-0"
-                    aria-label={`${violation.ruleId} bulgusunun detaylarını ${expanded ? "kapat" : "aç"}`}
-                    aria-expanded={expanded}
-                    aria-controls={id}
-                    onClick={() => setExpandedRuleId(expanded ? null : violation.ruleId)}
+                    className={`accesslab-inspector-item group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active ? "is-selected" : ""}`}
+                    aria-label={`${violation.ruleId} bulgusunun detaylarını ${active ? "kapat" : "aç"}`}
+                    aria-expanded={active}
+                    aria-controls={active ? selectedDetailId : undefined}
+                    onClick={() => setSelectedRuleId(active ? null : violation.ruleId)}
                   >
-                    {expanded ? "Detayları kapat" : "Detayları aç"}
-                    <ChevronDown className={`ml-2 size-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-                  </Button>
-                </div>
-                {expanded && <FindingDetails violation={violation} explanation={explanations[violation.ruleId]} id={id} />}
-              </li>
-            )
-          })}
-        </ul>
-        {visibleFindings.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            {scan.violations.length === 0
-              ? "Bu sonuçta otomatik bulgu bulunmuyor. Manuel kontroller yine de gereklidir."
-              : "Seçilen önem derecesinde bulgu bulunamadı."}
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">Otomatik bulgu olmaması, WCAG uyumluluğu garantisi değildir.</p>
-      </CardContent>
-    </Card>
+                    <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="mb-1 flex items-center gap-2 text-xs">
+                        <span className="size-2 rounded-full" style={{ backgroundColor: impactColors[violation.impact] }} aria-hidden="true" />
+                        <span className="text-muted-foreground">{impactLabels[violation.impact]} · {violation.nodeCount} öğe</span>
+                      </span>
+                      <span className="block text-sm font-medium leading-snug">{violation.description}</span>
+                    </span>
+                    <ArrowUpRight className="size-4 shrink-0 text-primary opacity-75" aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {visibleFindings.length === 0 && (
+            <div className="py-8 text-sm text-muted-foreground">
+              {scan.violations.length === 0
+                ? "Bu sonuçta otomatik bulgu bulunmuyor. Manuel kontroller yine de gereklidir."
+                : "Seçilen önem derecesinde bulgu bulunamadı."}
+            </div>
+          )}
+        </div>
+        <div className={`accesslab-inspector-detail min-w-0 lg:sticky lg:top-24 lg:self-start ${selected ? "" : "max-lg:hidden"}`}>
+          {selected ? (
+            <section aria-label={`${selected.ruleId} bulgu incelemesi`} id={selectedDetailId}>
+              <button type="button" onClick={() => setSelectedRuleId(null)} className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm text-primary lg:hidden">
+                <ArrowLeft className="size-4" aria-hidden="true" /> Bulgulara dön
+              </button>
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">SEÇİLİ BULGU</span>
+                <span className="text-xs text-muted-foreground">{selected.ruleId}</span>
+              </div>
+              <h4 className="mb-2 text-2xl font-semibold leading-snug">{selected.description}</h4>
+              <p className="mb-6 text-sm text-muted-foreground">{selected.help}</p>
+              <FindingDetails violation={selected} explanation={explanations[selected.ruleId]} id={`${selectedDetailId}-body`} />
+            </section>
+          ) : (
+            <div className="flex min-h-64 flex-col justify-center gap-4 rounded-xl bg-muted/30 p-8">
+              <ShieldAlert className="size-9 text-primary" aria-hidden="true" />
+              <h4 className="text-xl font-semibold">Bir bulgu seçin</h4>
+              <p className="max-w-sm text-sm text-muted-foreground">Soldaki listeden bir sorun seçtiğinizde açıklama, WCAG referansı ve düzeltme örneği burada görüntülenecek.</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="mt-8 text-xs text-muted-foreground">Otomatik bulgu olmaması WCAG uyumluluğu garantisi değildir.</p>
+    </section>
   )
 }
