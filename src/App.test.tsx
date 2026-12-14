@@ -116,7 +116,7 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByLabelText("Ciddi: 0 bulgu türü")).toHaveTextContent("0")
     expect(screen.getByText(/bir WCAG uyumluluk puanı değildir/)).toBeInTheDocument()
 
-    expect(screen.getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
+    expect(screen.getAllByText(MOCK_VIOLATION_RESULT.violations[0].description).length).toBeGreaterThan(0)
     expect(screen.getAllByText("Kritik").length).toBeGreaterThan(0)
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()
 
