@@ -116,8 +116,8 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
               <option key={value} value={value}>{t(label)}</option>
             ))}
           </select>
-          <p role="status" className="sr-only">{scan.violations.length} bulgu türünden {visibleFindings.length} gösteriliyor.</p>
-          <ul className="space-y-2" aria-label="Önem derecesine göre filtrelenmiş erişilebilirlik bulguları">
+          <p role="status" className="sr-only">{locale === "en" ? `${visibleFindings.length} of ${scan.violations.length} finding types shown` : `${scan.violations.length} bulgu türünden ${visibleFindings.length} gösteriliyor.`}</p>
+          <ul className="space-y-2" aria-label={locale === "en" ? "Accessibility findings filtered by severity" : "Önem derecesine göre filtrelenmiş erişilebilirlik bulguları"}>
             {visibleFindings.map((violation, index) => {
               const active = selectedRuleId === violation.ruleId
               return (
@@ -147,8 +147,8 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
           {visibleFindings.length === 0 && (
             <div className="py-8 text-sm text-muted-foreground">
               {scan.violations.length === 0
-                ? "Bu sonuçta otomatik bulgu bulunmuyor. Manuel kontroller yine de gereklidir."
-                : "Seçilen önem derecesinde bulgu bulunamadı."}
+                ? t("Bu sonuçta otomatik bulgu bulunmuyor. Manuel kontroller yine de gereklidir.")
+                : t("Seçilen önem derecesinde bulgu bulunamadı.")}
             </div>
           )}
         </div>
