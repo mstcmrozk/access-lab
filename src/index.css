@@ -228,6 +228,62 @@
   }
 }
 
+/* Full-viewport scanning workspace: not another nested dashboard card. */
+.accesslab-scan-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 100dvh;
+  background: #101311;
+  color: #f2f3ed;
+  outline: none;
+}
+
+.accesslab-scan-workspace-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background:
+    radial-gradient(ellipse at 78% 46%, rgb(185 231 101 / 0.12), transparent 37%),
+    linear-gradient(to right, rgb(205 233 175 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(205 233 175 / 0.05) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.accesslab-scan-workspace-body {
+  min-height: 0;
+}
+
+.accesslab-scan-workspace-visual {
+  min-height: 260px;
+}
+
+.accesslab-scan-radar-large {
+  width: clamp(190px, 26vw, 350px) !important;
+  height: clamp(190px, 26vw, 350px) !important;
+  border-color: rgb(190 232 119 / 0.35) !important;
+  background: repeating-radial-gradient(circle, transparent 0 37px, rgb(190 232 119 / 0.11) 38px 39px) !important;
+  box-shadow: 0 0 0 35px rgb(182 231 103 / 0.025), 0 0 0 70px rgb(182 231 103 / 0.02);
+}
+
+.accesslab-scan-radar-large .accesslab-scan-radar-line {
+  background: conic-gradient(from 0deg, transparent 0deg 265deg, rgb(190 232 119 / 0.22) 330deg, transparent 360deg);
+}
+
+@media (max-width: 700px) {
+  .accesslab-scan-workspace-body { align-content: start; }
+  .accesslab-scan-workspace-visual { min-height: 200px; }
+  .accesslab-scan-radar-large {
+    width: 160px !important;
+    height: 160px !important;
+    box-shadow: 0 0 0 20px rgb(182 231 103 / 0.02);
+  }
+}
+
 /* Scan activity console: indeterminate activity, never a fabricated progress percentage. */
 .accesslab-scan-console {
   overflow: hidden;
