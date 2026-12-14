@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowUpRight, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
@@ -38,6 +38,13 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   const remoteScanEnabled = hasRemoteScanApi()
   const [view, setView] = useState<"home" | "report">("home")
   const showingResults = view === "report" && lastSuccessfulResult !== null
+  const reportHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (showingResults && state.status === "success") {
+      reportHeadingRef.current?.focus()
+    }
+  }, [showingResults, state.status])
 
   useEffect(() => {
     if (state.status === "success") setView("report")
@@ -125,7 +132,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               <div className="accesslab-results-navigation flex flex-wrap items-center justify-between gap-5">
                 <div>
                   <p className="text-xs font-semibold tracking-[0.2em] text-primary">ACCESSLAB / REPORT</p>
-                  <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-6xl">Tarama tamamlandı.</h1>
+                  <h1 ref={reportHeadingRef} tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-6xl">Tarama tamamlandı.</h1>
                   <p className="mt-3 text-sm text-muted-foreground">Analiz özeti, grafikler ve bulgular aşağıda.</p>
                 </div>
                 <Button variant="outline" type="button" onClick={() => setView("home") }>
