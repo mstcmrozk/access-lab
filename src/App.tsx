@@ -235,6 +235,17 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               </>
             )}
 
+            {(showingResults || state.status !== "success") && (
+              <div className={showingResults ? "accesslab-report-story" : undefined}>
+                <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
+              </div>
+            )}
+            {showingResults && (
+              <div className="accesslab-story-section accesslab-story-delay-4">
+                <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
+              </div>
+            )}
+
             {!showingResults && (
               <section aria-labelledby="workflow-title" className="accesslab-workflow scroll-mt-20">
                 <div className="accesslab-workflow-heading">
@@ -296,17 +307,6 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </div>
                 </div>
               </section>
-            )}
-
-            {(showingResults || state.status !== "success") && (
-              <div className={showingResults ? "accesslab-report-story" : undefined}>
-                <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
-              </div>
-            )}
-            {showingResults && (
-              <div className="accesslab-story-section accesslab-story-delay-4">
-                <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
-              </div>
             )}
 
             {!showingResults && (
