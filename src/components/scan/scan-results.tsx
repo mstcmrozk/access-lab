@@ -283,7 +283,7 @@ function SuccessView({
   result: ScanResult
   explanationAdapter?: ExplanationAdapter
 }) {
-  const adapter = useMemo(  const { t } = useUi()
+  const { t } = useUi()
   const adapter = useMemo(
     () => explanationAdapter ?? getDefaultExplanationAdapter(),
     [explanationAdapter]
