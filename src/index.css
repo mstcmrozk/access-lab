@@ -725,12 +725,12 @@
   overflow: hidden;
   border: 1px solid oklch(0.54 0.085 181 / 60%);
   border-radius: 1rem;
-  background: linear-gradient(140deg, #101c22, #111820 68%, #182027);
+  background: linear-gradient(140deg, var(--background), var(--card) 68%, var(--background));
   box-shadow: 0 22px 56px rgb(0 0 0 / 0.2);
 }
 
 .accesslab-scan-visual {
-  background: radial-gradient(circle at center, rgb(72 194 172 / 0.12), transparent 70%);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--primary) 13%, transparent), transparent 70%);
 }
 
 .accesslab-scan-radar {
@@ -740,15 +740,15 @@
   width: 100px;
   height: 100px;
   overflow: hidden;
-  border: 1px solid rgb(112 214 193 / 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 19px, rgb(108 211 192 / 0.12) 20px 21px);
+  background: repeating-radial-gradient(circle, transparent 0 19px, color-mix(in srgb, var(--primary) 12%, transparent) 20px 21px);
 }
 
 .accesslab-scan-radar-line {
   position: absolute;
   inset: 0;
-  background: conic-gradient(from 0deg, transparent 0deg 265deg, rgb(94 218 192 / 0.25) 330deg, transparent 360deg);
+  background: conic-gradient(from 0deg, transparent 0deg 265deg, color-mix(in srgb, var(--primary) 25%, transparent) 330deg, transparent 360deg);
   animation: accesslab-radar 3s linear infinite;
 }
 
@@ -762,7 +762,7 @@
 
 .accesslab-console-cursor {
   display: inline-block;
-  color: #83e5cc;
+  color: var(--primary);
   animation: accesslab-pulse 0.9s steps(2) infinite;
 }
 
