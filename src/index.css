@@ -228,6 +228,63 @@
   }
 }
 
+/* Make analysis read as one canvas, not a stack of floating widgets. */
+.accesslab-page-layout #new-scan > [data-slot="card"],
+.accesslab-page-layout #reports > [data-slot="card"] {
+  background: transparent;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.accesslab-results-layout .accesslab-metric {
+  background: transparent;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.accesslab-results-layout .accesslab-metric [data-slot="card-header"] {
+  padding-inline: 0.75rem;
+}
+
+.accesslab-results-layout .accesslab-metric [data-slot="card-content"] {
+  padding-inline: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+
+.accesslab-results-layout .accesslab-panel {
+  background: transparent;
+  border: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.accesslab-results-layout .accesslab-priority-card {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--border);
+  border-radius: 0;
+  padding-inline: 0.25rem;
+}
+
+.accesslab-results-layout .accesslab-priority-card:hover {
+  border-top-color: var(--primary);
+}
+
+.accesslab-results-layout #findings > [data-slot="card"] {
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .accesslab-results-layout [aria-labelledby="severity-chart-title"] > [data-slot="card"] + [data-slot="card"] {
+    border-left: 1px solid var(--border) !important;
+    border-top: 0 !important;
+    padding-left: 1.5rem;
+  }
+}
+
 /* Full-viewport scanning workspace: not another nested dashboard card. */
 .accesslab-scan-workspace {
   position: fixed;
