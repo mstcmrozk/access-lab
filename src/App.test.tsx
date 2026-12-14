@@ -98,6 +98,11 @@ describe("App tarama entegrasyonu", () => {
 
     expect(screen.getByRole("button", { name: /Taranıyor.../i })).toBeDisabled()
     expect(screen.getByLabelText("Analiz özeti yükleniyor")).toBeInTheDocument()
+    expect(screen.getByRole("group", { name: "Tarama durum ekranı" })).toBeInTheDocument()
+    expect(screen.getByText("Tarama isteği başlatıldı.")).toBeInTheDocument()
+    expect(screen.getByText(/Hedef işleniyor; tarama sonucunu bekliyoruz/)).toBeInTheDocument()
+    expect(screen.getByText(/aşamalarını ayrı ayrı bildirmiyor/)).toBeInTheDocument()
+    expect(screen.queryByText("Tarama tamamlandı")).toBeNull()
     expect(document.getElementById("findings")).toBeInTheDocument()
     expect(screen.getByRole("status", { name: "" })).toHaveTextContent("Tarama devam ediyor. Bulgular yükleniyor.")
 
