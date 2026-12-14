@@ -262,11 +262,11 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
               <section aria-labelledby="workflow-title" className="accesslab-workflow scroll-mt-20">
                 <div className="accesslab-workflow-heading">
                   <div>
-                    <p className="accesslab-eyebrow">01 / NASIL ÇALIŞIR?</p>
+                    <p className="accesslab-eyebrow">01 / {locale === "en" ? "HOW IT WORKS" : "NASIL ÇALIŞIR?"}</p>
                     <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("Karmaşık kontroller,")} <span className="text-primary">{t("anlaşılır sonuçlar.")}</span></h2>
                   </div>
                   <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                    Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.
+                    {t("Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.")}
                   </p>
                 </div>
                 <div className="accesslab-workflow-body">
@@ -324,7 +324,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
             {!showingResults && (
               <section id="about" aria-labelledby="about-title" className="accesslab-about scroll-mt-20">
                 <div className="accesslab-about-intro">
-                  <p className="accesslab-eyebrow">02 / HAKKIMIZDA</p>
+                  <p className="accesslab-eyebrow">02 / {locale === "en" ? "ABOUT" : "HAKKIMIZDA"}</p>
                   <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t("Erişilebilir bir web için")} <span className="text-primary">{t("birlikte üretiyoruz.")}</span></h2>
                   <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
                     {t("AccessLab, web sayfalarındaki erişilebilirlik sorunlarını görünür kılmak ve geliştiricilere çözüm yollarını göstermek için geliştirilmiş bir öğrenci projesidir.")}
