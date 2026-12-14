@@ -280,7 +280,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                       </button>
                     ))}
                   </div>
-                  <div className="accesslab-workflow-stage" aria-live="off">
+                  <div key={activeFeature} className="accesslab-workflow-stage" aria-live="off">
                     {activeFeature === 0 ? (
                       <>
                         <span className="accesslab-stage-tag">SCAN / INPUT</span>
