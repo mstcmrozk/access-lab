@@ -220,7 +220,7 @@ describe("T07 — Uçtan uca kullanıcı akışı: tarama, filtre, detay, JSON e
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-url")
   })
 
-  it("tarama, önem filtresi, detay çekmecesi, JSON indirme ve yeniden tarama akışını uçtan uca tamamlar", async () => {
+  it("tarama, önem filtresi, satır içi detay, JSON indirme ve yeniden tarama akışını uçtan uca tamamlar", async () => {
     const user = userEvent.setup()
     const executor = vi
       .fn()
@@ -249,14 +249,16 @@ describe("T07 — Uçtan uca kullanıcı akışı: tarama, filtre, detay, JSON e
       screen.queryByRole("button", { name: "color-contrast bulgusunun detaylarını aç" })
     ).toBeNull()
 
-    // 3. Detay çekmecesini aç ve Escape ile kapat
+    // 3. Bulgu detayını aynı sayfada açıp kapat
     await user.click(
       screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" })
     )
-    const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByText("Statik açıklama")).toBeInTheDocument()
-    await user.keyboard("{Escape}")
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText("Statik açıklama")).toBeInTheDocument()
+    const closeDetail = screen.getByRole("button", { name: "image-alt bulgusunun detaylarını kapat" })
+    expect(closeDetail).toHaveAttribute("aria-expanded", "true")
+    await user.click(closeDetail)
+    expect(screen.queryByText("Statik açıklama")).toBeNull()
 
     // 4. Rapor bölümünden JSON olarak dışa aktar
     const report = screen.getByRole("region", { name: "Tarama Raporu" })
