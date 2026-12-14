@@ -122,7 +122,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                 </span>
                 <div className="space-y-3">
                   <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
-                    Erişilebilirliği ölç,
+                    {t("Erişilebilirliği ölç,")}
                     <span className="block text-primary">{t("sorunları görünür kıl.")}</span>
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -132,8 +132,8 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
-                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> WCAG odaklı inceleme</span>
-                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> Açıklanabilir bulgular</span>
+                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {t("WCAG odaklı inceleme")}</span>
+                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> {t("Açıklanabilir bulgular")}</span>
                 </div>
               </div>
               <div className="accesslab-hero-preview" aria-hidden="true">
@@ -159,7 +159,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                   <p className="mt-3 text-sm text-muted-foreground">{t("Analiz özeti, grafikler ve bulgular aşağıda.")}</p>
                 </div>
                 <Button variant="outline" type="button" onClick={() => handleNavigation("home") }>
-                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni analiz
+                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> {t("Yeni analiz")}
                 </Button>
               </div>
             )}
@@ -215,7 +215,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                             className="mr-2 size-4 animate-spin"
                             aria-hidden="true"
                           />
-                          Taranıyor...
+                          {t("Taranıyor...")}
                         </>
                       ) : (
                         <>
@@ -223,7 +223,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                             className="mr-2 size-4"
                             aria-hidden="true"
                           />
-                          Analiz Et
+                          {t("Analiz Et")}
                         </>
                       )}
                     </Button>
@@ -263,7 +263,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                 <div className="accesslab-workflow-heading">
                   <div>
                     <p className="accesslab-eyebrow">01 / NASIL ÇALIŞIR?</p>
-                    <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Karmaşık kontroller, <span className="text-primary">{t("anlaşılır sonuçlar.")}</span></h2>
+                    <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("Karmaşık kontroller,")} <span className="text-primary">{t("anlaşılır sonuçlar.")}</span></h2>
                   </div>
                   <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                     Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.
@@ -325,7 +325,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
               <section id="about" aria-labelledby="about-title" className="accesslab-about scroll-mt-20">
                 <div className="accesslab-about-intro">
                   <p className="accesslab-eyebrow">02 / HAKKIMIZDA</p>
-                  <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Erişilebilir bir web için <span className="text-primary">{t("birlikte üretiyoruz.")}</span></h2>
+                  <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t("Erişilebilir bir web için")} <span className="text-primary">{t("birlikte üretiyoruz.")}</span></h2>
                   <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
                     {t("AccessLab, web sayfalarındaki erişilebilirlik sorunlarını görünür kılmak ve geliştiricilere çözüm yollarını göstermek için geliştirilmiş bir öğrenci projesidir.")}
                   </p>
