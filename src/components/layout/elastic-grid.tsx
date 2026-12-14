@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react"
 /**
  * One elastic lattice shown only in selected ambient zones.
  * The pointer acts as an INVISIBLE weight: nearby vertices curve inward.
- * No dots, floating patches, or automatic moving distortions.
+ * Touch/mobile screens use the same deformation with slowly roaming weights.
  */
 export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -22,7 +22,14 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     const ctx = context
     const reduceMotion = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)") : null
+    const mobileMotion = typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)") : null
     let reduced = reduceMotion?.matches ?? false
+    let autonomous = mobileMotion?.matches ?? false
+    let elapsed = 0
+    let lastTime = 0
+    let lastDraw = 0
+    let autoWeights: { x: number; y: number }[] = []
     let width = 0
     let height = 0
     let frame = 0
@@ -60,14 +67,17 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
 
     const warp = (x: number, y: number) => {
       if (strength < 0.003) return { x, y }
-      const dx = x - currentX
-      const dy = y - currentY
-      const radius = 165
-      const weight = strength * Math.exp(-(dx * dx + dy * dy) / (2 * radius * radius))
-      return {
-        x: x - dx * weight * 0.55,
-        y: y - dy * weight * 0.55 + weight * 15,
+      let warpedX = x
+      let warpedY = y
+      for (const point of autonomous ? autoWeights : [{ x: currentX, y: currentY }]) {
+        const dx = x - point.x
+        const dy = y - point.y
+        const radius = autonomous ? 125 : 165
+        const weight = strength * Math.exp(-(dx * dx + dy * dy) / (2 * radius * radius))
+        warpedX -= dx * weight * 0.55
+        warpedY += -dy * weight * 0.55 + weight * 15
       }
+      return { x: warpedX, y: warpedY }
     }
 
     function draw() {
@@ -112,27 +122,42 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
       ctx.globalAlpha = 1
     }
 
-    const tick = () => {
+    const tick = (time: number) => {
       frame = 0
-      if (disposed || !motionOn || reduced) return
+      if (disposed || !motionOn || reduced || document.hidden) return
+      // Mobile redraws at most 30fps; elapsed time preserves a smooth path.
+      if (autonomous && lastDraw && time - lastDraw < 33) {
+        frame = requestAnimationFrame(tick)
+        return
+      }
+      elapsed += lastTime ? Math.min(time - lastTime, 100) : 0
+      lastTime = lastDraw = time
+      if (autonomous) {
+        const phase = elapsed / 5500
+        autoWeights = zones().map((zone, index) => ({
+          x: zone.x + Math.sin(phase + index * 2.1) * zone.rx * .48,
+          y: zone.y + Math.cos(phase * .73 + index * 1.7) * zone.ry * .42,
+        }))
+        targetStrength = .85
+      }
       const easing = 0.15
       currentX += (targetX - currentX) * easing
       currentY += (targetY - currentY) * easing
       strength += (targetStrength - strength) * 0.12
       draw()
       const hasMovement = Math.abs(targetX - currentX) + Math.abs(targetY - currentY) > 0.6
-      if (hasMovement || Math.abs(targetStrength - strength) > 0.006) {
+      if (autonomous || hasMovement || Math.abs(targetStrength - strength) > 0.006) {
         frame = requestAnimationFrame(tick)
       }
     }
 
     const schedule = () => {
-      if (motionOn && !reduced && !frame) frame = requestAnimationFrame(tick)
+      if (motionOn && !reduced && !document.hidden && !frame) frame = requestAnimationFrame(tick)
     }
 
     const pointer = (event: PointerEvent) => {
       // Hover pointers only; touch scrolling must remain uninterrupted.
-      if (event.pointerType === "touch" || !motionOn || reduced) return
+      if (autonomous || event.pointerType === "touch" || !motionOn || reduced) return
       const rect = canvas.getBoundingClientRect()
       targetX = event.clientX - rect.left
       targetY = event.clientY - rect.top
@@ -152,6 +177,7 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     }
 
     const clearPointer = () => {
+      if (autonomous) return
       pointerPresent = false
       targetStrength = 0
       schedule()
@@ -159,14 +185,14 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
 
     const syncMotion = () => {
       reduced = reduceMotion?.matches ?? false
-      if (!motionOn || reduced) {
-        cancelAnimationFrame(frame)
-        frame = 0
-        targetStrength = strength = 0
-        draw()
-      } else {
-        schedule()
-      }
+      autonomous = mobileMotion?.matches ?? false
+      cancelAnimationFrame(frame)
+      frame = 0
+      lastTime = lastDraw = 0
+      targetStrength = strength = 0
+      autoWeights = []
+      draw()
+      if (autonomous) schedule()
     }
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null
     observer?.observe(canvas)
@@ -176,7 +202,10 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     window.addEventListener("blur", clearPointer)
     document.addEventListener("pointerleave", clearPointer)
     reduceMotion?.addEventListener?.("change", syncMotion)
+    mobileMotion?.addEventListener?.("change", syncMotion)
+    document.addEventListener("visibilitychange", syncMotion)
     resize()
+    if (autonomous) schedule()
 
     return () => {
       disposed = true
@@ -188,6 +217,8 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
       window.removeEventListener("blur", clearPointer)
       document.removeEventListener("pointerleave", clearPointer)
       reduceMotion?.removeEventListener?.("change", syncMotion)
+      mobileMotion?.removeEventListener?.("change", syncMotion)
+      document.removeEventListener("visibilitychange", syncMotion)
     }
   }, [motionOn])
 

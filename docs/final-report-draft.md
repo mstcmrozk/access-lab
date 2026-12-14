@@ -1,5 +1,7 @@
 # AccessLab — Proje Sonuç Raporu (Teslim Taslağı)
 
+> **14 Aralık düzeltme notu:** Aşağıdaki metin tarihsel taslaktır; güncel teslim metni olarak kullanılmamalıdır. Render scan ve AI explain canlıda doğrulandı, orman yeşili/adaçayı tasarımı ve ayrı sonuç ekranı mevcut. Gerçek ağ izolasyonu, manuel erişilebilirlik kaydı ve güncel sunum hâlâ açıktır. T02 son resmi yönergede zorunlu değildir. Güncel durum ve kanıtlar: [denetim](project-audit-2026-12-14.md), [ders gereksinimleri](current-requirements.md). “Canlı backend/LLM yok” ve eski tema ifadeleri güncel durumu yansıtmaz.
+
 **Ders:** ÖYG213 — Yapay Zekâ Destekli Yazılım Geliştirme  
 **Proje:** AccessLab — Web Erişilebilirlik Analizi  
 **Ekip:** K1 `azraa369` (UI/UX ve React), K2 `Atakan1910` (axe-core/WCAG), K3 `isranurdorma` (açıklamalar), K4 `mstcmrozk` (entegrasyon/yayın)  

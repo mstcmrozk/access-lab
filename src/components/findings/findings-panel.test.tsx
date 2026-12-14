@@ -86,6 +86,15 @@ describe("Bulgu ekranı", () => {
     expect(screen.getByText(/Bu kural için henüz açıklama bulunmuyor/)).toBeTruthy()
   })
 
+  it("detaya geçince başlığa, Bulgulara dön ile seçilen bulguya odaklanır", async () => {
+    const user = userEvent.setup()
+    render(<FindingsPanel scan={demoScan} />)
+    await user.click(screen.getByRole("button", { name: "label bulgusunun detaylarını aç" }))
+    expect(screen.getByRole("heading", { name: demoScan.violations.find(v => v.ruleId === "label")!.description })).toHaveFocus()
+    await user.click(screen.getByRole("button", { name: "Bulgulara dön" }))
+    expect(screen.getByRole("button", { name: "label bulgusunun detaylarını aç" })).toHaveFocus()
+  })
+
   it("bulgusuz sonuçta manuel kontrollerin gerektiğini belirtir", () => {
     render(<FindingsPanel scan={{ ...demoScan, violations: [] }} />)
     expect(screen.getByText(/Bu sonuçta otomatik bulgu bulunmuyor/)).toBeTruthy()

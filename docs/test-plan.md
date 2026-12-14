@@ -3,10 +3,12 @@
 **Sorumlu Koordinasyon:** K4 (`mstcmrozk`) — K1, K2, K3 katkılarıyla  
 **Tarih:** 7 Aralık 2026  
 
+**14 Aralık güncellemesi:** Bu tablo eski haftalık plandır. Güncel resmi yönergede AI'sız T02 koşulu bulunmuyor; [gereksinim karşılaştırmasına](current-requirements.md) bakın. T02 yapılmış değildir, ancak zorunlu teslim engeli de değildir. T03 demo allowlist'i ile harici URL API yönlendirmesi ayrı kapsamlar olarak test edilir. T07 Vitest/jsdom entegrasyon testidir; gerçek Playwright tarayıcı E2E testi değildir. Güncel bulgu görünümü modal/çekmece değil, masaüstünde iki sütunlu ve mobilde liste/detay geçişlidir. Eski Escape beklentisi bu görünümün kabul koşulu değildir.
+
 | ID | Senaryo Adı | Kapsam ve Beklenen Sonuç | Sorumlu | Durum / Dosya |
 |----|-------------|--------------------------|---------|---------------|
 | **T01** | `axe-core` normalizasyonu ve manuel kontrol işaretlemesi | Ham `axe-core` çıktısı `ScanResult` sözleşmesine dönüştürülür; kural/öğe sayıları ayrılır; `incomplete` kurallar `manualChecksRequired` listesine eklenir; uyumluluk yüzdesi üretilmez. | K2 (`Atakan1910`) | ✅ [scanner-week3.test.ts](src/services/scanner-week3.test.ts) |
-| **T02** | Arayüz bileşen davranışı (AI kullanılmadan yazılan senaryo) | K1 tarafından AI yardımı olmadan yazılacak arayüz/erişilebilirlik davranış testi. | K1 (`azraa369`) | ⏳ K1 tarafından AI kullanılmadan eklenecek |
+| **T02** | Eski plan: AI kullanılmadan arayüz testi | Güncel resmi yönergede zorunlu değil; isteğe bağlı bağımsız çalışma. AI ile üretilen test bu madde sayılmaz. | K1 (`azraa369`) | Yapılmadı; zorunlu teslim engeli değil |
 | **T03** | Hedef doğrulama ve üçüncü parti URL engelleme | Yalnızca `/demos/` altındaki kontrollü same-origin demo sayfaları (ve `/access-lab/` base path önekli yollar) kabul edilir; üçüncü parti URL'ler, `javascript:`, `data:` ve `..` traversal girişimleri ağ isteği atılmadan reddedilir. | K4 (`mstcmrozk`) | ✅ [e2e-flows.test.tsx](src/services/e2e-flows.test.tsx) |
 | **T04** | Sorunlu demo sayfası gerçek taraması | `public/demos/demo-inaccessible.html` üzerinde `image-alt`, `label` ve (tarayıcıda) `color-contrast` ihlalleri yakalanır; K3 açıklamalarıyla eşleşir. | K2 (`Atakan1910`) | ✅ [scanner-week3.test.ts](src/services/scanner-week3.test.ts) |
 | **T05** | Düzeltilmiş demo ve hata/zaman aşımı sınırları | `public/demos/demo-accessible.html` 0 otomatik ihlal döner; HTTP hatası, non-HTML yanıt ve timeout durumlarında kontrollü hata üretilir. | K2 (`Atakan1910`) | ✅ [scanner-week3.test.ts](src/services/scanner-week3.test.ts) |

@@ -2,7 +2,7 @@
 
 Bu klasör **Node.js 24 + Playwright Chromium + @axe-core/playwright** kullanarak bir genel web URL'sini axe-core ile tarar ve AccessLab'in mevcut `ScanResult` sözleşmesini döndürür.
 
-**Durum:** Kaynak kod ve testler hazırlanmıştır; canlı backend deploy edilmemiştir. Bu servis varsayılan olarak yalnızca `127.0.0.1` üzerinde çalışır. **Üretim için hazır/SSRFi güvenli olduğu iddia edilmez.**
+**Durum (14 Aralık 2026):** Render üzerinde canlı scan ve AI explain uçları HTTP 200 ile doğrulandı. Bu çalışma ağ izolasyonunu kanıtlamaz; güvenlik ve eşzamanlılık açıkları [güncel denetimde](../docs/project-audit-2026-12-14.md) listelenmiştir. Yerel varsayılan bind `127.0.0.1` olarak kalır.
 
 ## Yerelde çalıştırma
 
@@ -37,8 +37,8 @@ curl -X POST http://127.0.0.1:4000/api/scan -H "Origin: http://localhost:5173" -
 
 ## Zaman aşımı ve kullanıcı deneyimi
 
-- Harici URL taraması frontend tarafında **45 saniye** sonra iptal edilir ve kullanıcıya tekrar deneme mesajı gösterilir.
-- Playwright Chromium başlatma için 10 saniyelik ve tarama işlemi için 30 saniyelik süre sınırı vardır; tarama aşılırsa tarayıcı kapatılır.
+- Harici URL taraması frontend tarafında **55 saniye** sonra iptal edilir ve kullanıcıya tekrar deneme mesajı gösterilir.
+- Chromium başlatma için **20 saniye**, browser başlatıldıktan sonraki tarama için **42 saniye** sınır vardır. İlk DNS kontrolü bu iki sürenin dışındadır; uçtan uca tek server deadline yoktur. Frontend iptali server taramasını otomatik iptal etmez.
 - Bunlar **kaynak izolasyonunun alternatifi değildir**. Backend dışarıya açılmadan önce ağ politikası ve işletim sistemi düzeyinde kaynak kotaları gerekir.
 
 ## Güvenlik sınırları

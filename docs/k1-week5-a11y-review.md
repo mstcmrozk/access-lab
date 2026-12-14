@@ -1,5 +1,7 @@
 # K1 — 5. hafta erişilebilirlik doğrulaması
 
+> **14 Aralık güncellemesi:** Aşağıdaki tablo PR #26'nın tarihsel kaydıdır. Skip link daha sonra kullanıcı isteğiyle kaldırıldı; güncel inspector modal/Sheet değildir. Eski Escape ve focus-trap beklentileri güncel kabul kriteri sayılmaz. Mobil detay odak hatası ve ilk düzeltmesi [denetimde](project-audit-2026-12-14.md) kayıtlıdır. Gerçek NVDA/Narrator testi hâlâ bekler. T02 son resmi yönergede zorunlu değildir; [gereksinimler](current-requirements.md).
+
 **Tarih:** 7 Aralık 2026  
 **Sorumlu:** K1 (`azraa369`)  
 **Durum:** Kod incelemesi, atlama bağlantısı ve AI destekli otomatik regresyon testi hazırlanmıştır. Gerçek ekran okuyucu ve klavye cihaz testi **henüz yapılmadı**.

@@ -1,5 +1,7 @@
 # AccessLab — 10 Dakikalık Resmi Sunum Rehberi (8 Zorunlu Başlık)
 
+> **14 Aralık güncellemesi:** Sekiz başlık ve 10 dakika sınırı geçerli; aşağıdaki teknik anlatımın bazı bölümleri eskidir. Canlı Render scan/explain doğrulandı; “backend/LLM yayınlanmadı” ifadeleri, 93 test ve 5sn AI timeout güncel değildir. Güncel main: 112 frontend/15 backend test, scan client 55sn, AI client 15sn. Toplam 0 TL harcama gerçek hesap kayıtlarından ekipçe teyit edilmelidir. T02 ve saat belgeleme teslim engeli değildir. [Güncel gereksinimler](current-requirements.md) ve [denetim](project-audit-2026-12-14.md) esas alınarak slaytlar güncellenmelidir.
+
 **Proje:** AccessLab — Web Erişilebilirlik Analizi  
 **Canlı Web Sitesi:** https://mstcmrozk.github.io/access-lab/  
 **Ekip (Ön-Yüz Yazılım Geliştirme):**
