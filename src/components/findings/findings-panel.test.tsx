@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest"
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { FindingsPanel } from "./findings-panel"
 import { demoScan } from "@/data/demo-scan"
@@ -42,24 +42,26 @@ describe("Bulgu ekranı", () => {
     expect(screen.queryByRole("button", { name: /bulgusunun detaylarını aç/ })).toBeNull()
   })
 
-  it("seçilen bulgunun detayını ve statik açıklamasını açar, Escape ile kapatıp odağı geri verir", async () => {
+  it("seçilen bulgunun detayını satır altında açar, kapanınca odağı butonda tutar", async () => {
     const user = userEvent.setup()
     render(<FindingsPanel scan={demoScan} explanations={staticExplanations} />)
     const trigger = screen.getByRole("button", { name: "label bulgusunun detaylarını aç" })
     await user.click(trigger)
-    const dialog = await screen.findByRole("dialog", { name: "Form alanında erişilebilir etiket yok" })
-    expect(within(dialog).getByText("Statik açıklama")).toBeTruthy()
-    expect(within(dialog).getByText('input[name="email"]', { exact: false })).toBeTruthy()
-    expect(within(dialog).getByText(demoScan.violations[1].nodes[0].html)).toBeTruthy()
-    expect(within(dialog).getByRole("link").getAttribute("href")).toBe(demoScan.violations[1].helpUrl)
-    await user.keyboard("{Escape}")
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
-    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    const close = screen.getByRole("button", { name: "label bulgusunun detaylarını kapat" })
+    expect(close).toHaveAttribute("aria-expanded", "true")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText("Statik açıklama")).toBeTruthy()
+    expect(screen.getByText('input[name="email"]', { exact: false })).toBeTruthy()
+    expect(screen.getByText(demoScan.violations[1].nodes[0].html)).toBeTruthy()
+    expect(screen.getByRole("link", { name: /Kuralın kaynak belgesi/ }).getAttribute("href")).toBe(demoScan.violations[1].helpUrl)
+    await user.click(close)
+    expect(screen.queryByText("Statik açıklama")).toBeNull()
+    expect(screen.getByRole("button", { name: "label bulgusunun detaylarını aç" })).toHaveFocus()
+
     await user.click(screen.getByRole("button", { name: "color-contrast bulgusunun detaylarını aç" }))
-    const nextDialog = await screen.findByRole("dialog", { name: "Yetersiz renk kontrastı" })
-    expect(within(nextDialog).getAllByRole("article")).toHaveLength(2)
-    await user.click(within(nextDialog).getByRole("button", { name: "Kapat" }))
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(screen.getAllByRole("article")).toHaveLength(2)
+    await user.selectOptions(screen.getByRole("combobox", { name: "Önem derecesi" }), "minor")
+    expect(screen.queryByRole("article")).toBeNull()
   })
 
   it("HTML verisini çalıştırmadan metin olarak gösterir ve açıklama yoksa bilgi verir", async () => {
@@ -75,11 +77,11 @@ describe("Bulgu ekranı", () => {
     }
     render(<FindingsPanel scan={scan} />)
     await user.click(screen.getByRole("button", { name: /bulgusunun detaylarını aç/ }))
-    const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByText(html).tagName).toBe("CODE")
-    expect(dialog.querySelector("img, script")).toBeNull()
-    expect(within(dialog).queryByRole("link")).toBeNull()
-    expect(within(dialog).getByText(/Bu kural için henüz açıklama bulunmuyor/)).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText(html).tagName).toBe("CODE")
+    expect(document.querySelector("script, img")).toBeNull()
+    expect(screen.queryByRole("link", { name: /Kuralın kaynak belgesi/ })).toBeNull()
+    expect(screen.getByText(/Bu kural için henüz açıklama bulunmuyor/)).toBeTruthy()
   })
 
   it("bulgusuz sonuçta manuel kontrollerin gerektiğini belirtir", () => {
