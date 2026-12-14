@@ -78,6 +78,8 @@ afterEach(() => {
 describe("App tarama entegrasyonu", () => {
   it("dark/light, TR/EN and ambient motion controls preserve semantic state", async () => {
     render(<App scanExecutor={vi.fn()} />)
+    expect(document.querySelectorAll(".accesslab-grid-wave")).toHaveLength(3)
+    expect(document.querySelectorAll(".accesslab-grid-tracer")).toHaveLength(3)
     expect(document.documentElement.lang).toBe("tr")
     expect(document.documentElement.classList.contains("dark")).toBe(true)
     expect(screen.getByRole("button", { name: "Arka plan hareketini durdur" })).toHaveAttribute("aria-pressed", "false")
