@@ -8,6 +8,11 @@ import {
   Layers3,
   ShieldAlert,
   ArrowUpRight,
+  Terminal,
+  Activity,
+  Check,
+  Clock3,
+  ScanSearch,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -30,37 +35,83 @@ import type { Explanation } from "@/types/explanation"
 import type { ImpactLevel, ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
-function LoadingSkeleton() {
-  return (
-    <section id="findings" className="scroll-mt-20 space-y-8">
-      <p className="sr-only" role="status">Tarama devam ediyor. Bulgular yükleniyor.</p>
-      <section aria-label="Analiz özeti yükleniyor">
-        <div className="grid gap-4 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <Skeleton className="h-5 w-32" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-9 w-16" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
+function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
+  const [seconds, setSeconds] = useState(0)
 
-      <section aria-label="Bulgular yükleniyor">
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-6 w-48" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </CardContent>
-        </Card>
-      </section>
+  useEffect(() => {
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <section id="findings" aria-label="Analiz özeti yükleniyor" className="scroll-mt-20 space-y-4">
+      <div className="accesslab-scan-console" role="group" aria-label="Tarama durum ekranı">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-teal-400/10 text-teal-200">
+              <Terminal className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-mono text-sm font-semibold tracking-wide text-white">ACCESSLAB / SCANNER</h2>
+              <p className="text-xs text-slate-400">İşlem durumu · canlı yanıt bekleniyor</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 px-3 py-1 font-mono text-xs text-teal-200">
+            <span className="accesslab-live-dot size-2 rounded-full bg-teal-300" aria-hidden="true" />
+            ÇALIŞIYOR
+          </span>
+        </div>
+        <div className="grid gap-5 px-5 py-6 md:grid-cols-[1fr_180px]">
+          <div className="min-w-0 space-y-5">
+            <p className="break-all font-mono text-xs text-slate-400">
+              <span className="text-teal-300">$</span> scan --target "{targetUrl}"
+            </p>
+            <ol className="space-y-4 font-mono text-sm">
+              <li className="flex items-start gap-3 text-teal-200">
+                <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>Tarama isteği başlatıldı.</span>
+              </li>
+              <li className="flex items-start gap-3 text-white">
+                <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-teal-200" aria-hidden="true" />
+                <span>Hedef işleniyor; tarama sonucunu bekliyoruz<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
+              </li>
+              <li className="flex items-start gap-3 text-slate-500">
+                <span className="mt-0.5 block size-4 shrink-0 rounded-full border border-slate-600" aria-hidden="true" />
+                <span>Sonuçlar alındığında bulgular gösterilecek.</span>
+              </li>
+            </ol>
+            <p className="text-xs leading-relaxed text-slate-400">
+              Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.
+              Bu panel yalnızca bilinen işlem durumunu gösterir.
+            </p>
+          </div>
+          <div className="accesslab-scan-visual flex flex-col items-center justify-center gap-4 rounded-xl border border-white/10 p-4">
+            <div className="accesslab-scan-radar" aria-hidden="true">
+              <div className="accesslab-scan-radar-line" />
+              <ScanSearch className="size-9 text-teal-200" strokeWidth={1.5} />
+            </div>
+            <div className="text-center">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xl font-semibold tabular-nums text-white">
+                <Clock3 className="size-4 text-teal-200" aria-hidden="true" />
+                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">Geçen süre</p>
+            </div>
+          </div>
+        </div>
+        <div className="h-1 overflow-hidden bg-white/5" aria-hidden="true">
+          <div className="accesslab-scan-indeterminate h-full w-1/3 bg-teal-300" />
+        </div>
+      </div>
+      <p className="sr-only" role="status">Tarama devam ediyor. Bulgular yükleniyor.</p>
+      <div className="grid gap-3 md:grid-cols-4" aria-hidden="true">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="rounded-xl border border-border bg-card p-4">
+            <Skeleton className="mb-4 h-3 w-24" />
+            <Skeleton className="h-9 w-16" />
+          </div>
+        ))}
+      </div>
     </section>
   )
 }
@@ -323,7 +374,7 @@ export function ScanResults({
   }
 
   if (state.status === "loading") {
-    return <LoadingSkeleton />
+    return <LoadingSkeleton targetUrl={state.targetUrl} />
   }
 
   if (state.status === "error") {
