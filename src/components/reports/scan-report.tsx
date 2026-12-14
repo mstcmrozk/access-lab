@@ -112,7 +112,7 @@ export function ScanReport({
                 </p>
 
                 <p className="text-sm text-muted-foreground">
-                  Son başarılı tarama:{" "}
+                  {t("Son başarılı tarama:")}{" "}
                   <time dateTime={result.scannedAt}>
                     {formatScanTime(result.scannedAt)}
                   </time>
@@ -120,15 +120,13 @@ export function ScanReport({
 
                 {isLoading && (
                   <p role="status" className="text-sm">
-                    Yeni tarama sürüyor; bu rapor son başarılı
-                    taramanın sonuçlarını gösteriyor.
+                    {t("Yeni tarama sürüyor; bu rapor son başarılı taramanın sonuçlarını gösteriyor.")}
                   </p>
                 )}
 
                 {status === "error" && (
                   <p role="status" className="text-sm">
-                    Son tarama başarısız oldu; önceki başarılı
-                    rapor korunuyor.
+                    {t("Son tarama başarısız oldu; önceki başarılı rapor korunuyor.")}
                   </p>
                 )}
               </div>
@@ -199,14 +197,12 @@ export function ScanReport({
                 </h3>
 
                 <p className="text-sm text-muted-foreground">
-                  Tüm bulgular rapora dahildir; bulgular
-                  tablosundaki filtre raporu değiştirmez.
+                  {t("Tüm bulgular rapora dahildir; bulgular tablosundaki filtre raporu değiştirmez.")}
                 </p>
 
                 {result.violations.length === 0 && (
                   <p>
-                    Otomatik bulgu bulunmadı. Bu sonuç tam WCAG
-                    uyumluluğu anlamına gelmez.
+                    {t("Otomatik bulgu bulunmadı. Bu sonuç tam WCAG uyumluluğu anlamına gelmez.")}
                   </p>
                 )}
 
@@ -231,7 +227,7 @@ export function ScanReport({
                       <p className="break-words text-sm">
                         {t("WCAG etiketleri:")}{" "}
                         {violation.wcagTags.join(", ") ||
-                          "Belirtilmemiş"}
+                          t("Belirtilmemiş")}
                       </p>
 
                       {violation.nodes.map((node, index) => (
@@ -278,16 +274,13 @@ export function ScanReport({
                   </ul>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Bu sonuçta manuel kontrol maddesi
-                    belirtilmemiş. Otomatik tarama tek başına
-                    WCAG uyumluluğunu doğrulamaz.
+                    {t("Bu sonuçta manuel kontrol maddesi belirtilmemiş. Otomatik tarama tek başına WCAG uyumluluğunu doğrulamaz.")}
                   </p>
                 )}
               </section>
 
               <p className="text-xs text-muted-foreground">
-                Rapor bu oturumdaki son başarılı taramaya aittir.
-                Sayfa yenilenirse yeniden tarama gerekir.
+                {t("Rapor bu oturumdaki son başarılı taramaya aittir. Sayfa yenilenirse yeniden tarama gerekir.")}
               </p>
             </>
           )}
