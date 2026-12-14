@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react"
 
 export type Locale = "tr" | "en"
 export type Theme = "dark" | "light"
@@ -102,6 +102,12 @@ const translations: Record<string, string> = {
   "GEÇEN SÜRE": "ELAPSED TIME", "Tarama devam ediyor. Bulgular yükleniyor.": "Scanning in progress. Results are loading.",
   "Başlamak için yukarıdan bir demo sayfası seçip": "Choose a demo page above, then click",
   "düğmesine tıklayın.": "to get started.",
+  "ÖNCELİK": "PRIORITY", "Hedef:": "Target:",
+  "Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.": "This chart is not a WCAG compliance score. Manual review is required.",
+  "Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.": "No automated violations found. Manual checks are still necessary.",
+  "Bu sonuçta otomatik bulgu bulunmuyor. Manuel kontroller yine de gereklidir.": "No automated findings in this scan. Manual review is still necessary.",
+  "Yeni tarama sürüyor; bu rapor son başarılı taramanın sonuçlarını gösteriyor.": "A new scan is running; this report shows the most recent successful results.",
+  "Son tarama başarısız oldu; önceki başarılı rapor korunuyor.": "The latest scan failed; the last successful report remains available.",
   "Açık tema": "Light theme", "Koyu tema": "Dark theme", "Arka plan hareketini durdur": "Pause background motion",
   "Arka plan hareketini başlat": "Resume background motion", "Dil: Türkçe": "Language: Turkish",
   "Dil: İngilizce": "Language: English",
@@ -119,11 +125,11 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(() => getSaved("accesslab:locale") === "en" ? "en" : "tr")
   const [theme, setTheme] = useState<Theme>(() => getSaved("accesslab:theme") === "light" ? "light" : "dark")
   const [motionOn, setMotionOn] = useState(() => getSaved("accesslab:motion") !== "off")
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = locale
     save("accesslab:locale", locale)
   }, [locale])
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("light", theme === "light")
     document.documentElement.classList.toggle("dark", theme === "dark")
     save("accesslab:theme", theme)
