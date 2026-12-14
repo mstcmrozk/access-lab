@@ -1041,3 +1041,144 @@
   .accesslab-grid-wave { width: 110vw; height: 72vw; background-size: 30px 30px; }
   .accesslab-home-page #new-scan { padding-inline: 1.5rem; }
 }
+
+/* K1: Constant architectural grid with continuously traveling light tracers.
+   Unlike the previous brightness pulse, neither the point nor the route pauses. */
+.accesslab-grid-wave {
+  animation: none;
+  opacity: .31;
+  will-change: auto;
+}
+.accesslab-grid-wave.is-one,
+.accesslab-grid-wave.is-two,
+.accesslab-grid-wave.is-three {
+  animation: none;
+}
+.accesslab-grid-tracer {
+  position: absolute;
+  z-index: 2;
+  left: 12%;
+  top: 19%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent),
+    0 0 19px 8px color-mix(in srgb, var(--primary) 55%, transparent);
+  animation: accesslab-trace-path 13s linear infinite;
+  pointer-events: none;
+}
+.accesslab-grid-wave.is-two .accesslab-grid-tracer {
+  animation-duration: 17s;
+  animation-delay: -6s;
+  animation-direction: reverse;
+}
+.accesslab-grid-wave.is-three .accesslab-grid-tracer {
+  animation-duration: 21s;
+  animation-delay: -12s;
+}
+@keyframes accesslab-trace-path {
+  0%   { left: 12%; top: 19%; }
+  28%  { left: 86%; top: 19%; }
+  50%  { left: 86%; top: 79%; }
+  78%  { left: 12%; top: 79%; }
+  100% { left: 12%; top: 19%; }
+}
+
+/* Atmospheric sections share one continuous page surface.
+   Wide feathered gradients replace the hard rectangular About panel. */
+.accesslab-home-page .accesslab-about,
+.accesslab-home-page .accesslab-workflow,
+.accesslab-home-page #new-scan {
+  isolation: isolate;
+}
+.accesslab-home-page .accesslab-about {
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding-block: clamp(3rem, 5.2vw, 5.4rem);
+}
+.accesslab-home-page .accesslab-about::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -5vw;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 115% at 15% 48%,
+      color-mix(in srgb, var(--card) 90%, var(--primary)) 0%,
+      color-mix(in srgb, var(--card) 57%, transparent) 52%,
+      transparent 100%);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 65%, transparent 100%),
+    linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+  mask-composite: intersect;
+}
+.accesslab-home-page .accesslab-about::before,
+.accesslab-home-page .accesslab-workflow::before {
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--primary) 35%, transparent) 18%,
+    color-mix(in srgb, var(--border) 42%, transparent) 58%,
+    transparent 96%);
+  opacity: .8;
+}
+.accesslab-home-page #new-scan {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.accesslab-home-page #new-scan::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.25rem -3vw;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 110% at 7% 50%,
+    color-mix(in srgb, var(--card) 85%, var(--primary)) 0%,
+    color-mix(in srgb, var(--card) 48%, transparent) 54%,
+    transparent 100%);
+  mask-image: linear-gradient(to right, black 0%, black 50%, transparent 100%),
+    linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  mask-composite: intersect;
+}
+.accesslab-home-page #new-scan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+  pointer-events: none;
+}
+.accesslab-home-page .accesslab-workflow {
+  background: transparent;
+}
+.accesslab-home-page .accesslab-workflow-stage {
+  background:
+    radial-gradient(ellipse at 75% 26%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 56%),
+    linear-gradient(115deg, var(--card), color-mix(in srgb, var(--card) 75%, transparent) 96%);
+  border: 0;
+  box-shadow: none;
+}
+:root.light .accesslab-grid-wave { opacity: .38; }
+:root.light .accesslab-grid-tracer {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 17%, transparent),
+    0 0 15px 7px color-mix(in srgb, var(--primary) 37%, transparent);
+}
+:root[data-ambient-motion="off"] .accesslab-grid-tracer {
+  animation: none !important;
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accesslab-grid-tracer { animation: none !important; opacity: 0 !important; }
+}
+@media (max-width: 700px) {
+  .accesslab-home-page .accesslab-about::after { inset: -1rem -1.25rem; }
+  .accesslab-home-page #new-scan::before { inset: -.75rem -1.25rem; }
+  .accesslab-grid-tracer { width: 7px; height: 7px; }
+}
