@@ -6,72 +6,71 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* AccessLab visual system — warm graphite, bone typography and citrus-lime accent. */
+/* AccessLab visual identity — forest ink, moss / sage, no blue or warm-brown cast. */
 :root {
   color-scheme: dark;
-  --background: oklch(0.135 0.018 247);
-  --foreground: oklch(0.96 0.01 245);
-  --card: oklch(0.205 0.022 246);
-  --card-foreground: oklch(0.96 0.01 245);
-  --popover: oklch(0.22 0.02 245);
-  --popover-foreground: oklch(0.96 0.01 245);
-  --primary: oklch(0.79 0.11 204);
-  --primary-foreground: oklch(0.13 0.02 235);
-  --secondary: oklch(0.27 0.024 247);
-  --secondary-foreground: oklch(0.93 0.011 245);
-  --muted: oklch(0.265 0.019 247);
-  --muted-foreground: oklch(0.79 0.016 248);
-  --accent: oklch(0.32 0.054 222);
-  --accent-foreground: oklch(0.97 0.008 240);
-  --destructive: oklch(0.72 0.17 22);
-  --border: oklch(0.39 0.023 250 / 47%);
-  --input: oklch(0.31 0.02 248 / 70%);
-  --ring: oklch(0.83 0.12 202);
-  --chart-1: oklch(0.75 0.17 28);
-  --chart-2: oklch(0.81 0.13 68);
-  --chart-3: oklch(0.83 0.13 100);
-  --chart-4: oklch(0.78 0.12 166);
-  --chart-5: oklch(0.75 0.02 260);
+  --background: #101b16;
+  --foreground: #e8f2e8;
+  --card: #1d3027;
+  --card-foreground: #e8f2e8;
+  --popover: #21372d;
+  --popover-foreground: #ecf5e9;
+  --primary: #b5de86;
+  --primary-foreground: #172719;
+  --secondary: #293e32;
+  --secondary-foreground: #e6f1e4;
+  --muted: #293d33;
+  --muted-foreground: #b4c8b8;
+  --accent: #35543e;
+  --accent-foreground: #f0f6ed;
+  --destructive: #f08f8a;
+  --border: #53705a90;
+  --input: #4c6a5480;
+  --ring: #c6efa0;
+  --chart-1: #ec837c;
+  --chart-2: #e4a56d;
+  --chart-3: #e1cb81;
+  --chart-4: #8fc7a0;
+  --chart-5: #bdc8bb;
   --radius: 0.875rem;
-  --sidebar: oklch(0.155 0.018 247);
-  --sidebar-foreground: oklch(0.95 0.01 245);
-  --sidebar-primary: oklch(0.79 0.11 204);
-  --sidebar-primary-foreground: oklch(0.13 0.02 235);
-  --sidebar-accent: oklch(0.285 0.037 228);
-  --sidebar-accent-foreground: oklch(0.96 0.01 240);
-  --sidebar-border: oklch(0.39 0.023 250 / 47%);
-  --sidebar-ring: oklch(0.83 0.12 202);
+  --sidebar: #14221b;
+  --sidebar-foreground: #e8f2e8;
+  --sidebar-primary: #b5de86;
+  --sidebar-primary-foreground: #172719;
+  --sidebar-accent: #304d38;
+  --sidebar-accent-foreground: #f0f6ed;
+  --sidebar-border: #52725970;
+  --sidebar-ring: #c6efa0;
 }
-
-/* Light appearance is complete at semantic token level; all text / state tokens are distinct. */
+/* Soft sage mode: no white canvas; readable dark type and deeper green controls. */
 :root.light {
   color-scheme: light;
-  --background: oklch(0.975 0.007 245);
-  --foreground: oklch(0.225 0.035 245);
-  --card: oklch(0.995 0.002 245);
-  --card-foreground: oklch(0.225 0.035 245);
-  --popover: oklch(0.995 0.002 245);
-  --popover-foreground: oklch(0.225 0.035 245);
-  --primary: oklch(0.43 0.13 231);
-  --primary-foreground: oklch(0.99 0.004 240);
-  --secondary: oklch(0.93 0.014 240);
-  --secondary-foreground: oklch(0.23 0.028 245);
-  --muted: oklch(0.93 0.012 240);
-  --muted-foreground: oklch(0.45 0.027 246);
-  --accent: oklch(0.89 0.04 220);
-  --accent-foreground: oklch(0.24 0.04 230);
-  --destructive: oklch(0.48 0.18 23);
-  --border: oklch(0.77 0.016 245 / 75%);
-  --input: oklch(0.78 0.018 245 / 65%);
-  --ring: oklch(0.47 0.13 232);
-  --sidebar: oklch(0.963 0.008 245);
-  --sidebar-foreground: oklch(0.25 0.034 245);
-  --sidebar-primary: oklch(0.43 0.13 231);
-  --sidebar-primary-foreground: white;
-  --sidebar-accent: oklch(0.89 0.035 220);
-  --sidebar-accent-foreground: oklch(0.25 0.034 245);
-  --sidebar-border: oklch(0.80 0.014 245);
-  --sidebar-ring: oklch(0.47 0.13 232);
+  --background: #d6e2d4;
+  --foreground: #1c3024;
+  --card: #e6eee0;
+  --card-foreground: #1c3024;
+  --popover: #e6eee0;
+  --popover-foreground: #1c3024;
+  --primary: #315c36;
+  --primary-foreground: #f1f7ed;
+  --secondary: #c2d5c4;
+  --secondary-foreground: #20382a;
+  --muted: #c5d7c8;
+  --muted-foreground: #3f5846;
+  --accent: #b2cdb5;
+  --accent-foreground: #1b3624;
+  --destructive: #a83c34;
+  --border: #799681a8;
+  --input: #77947e80;
+  --ring: #305c37;
+  --sidebar: #c2d4c3;
+  --sidebar-foreground: #1b3123;
+  --sidebar-primary: #315c36;
+  --sidebar-primary-foreground: #f1f7ed;
+  --sidebar-accent: #acc8b1;
+  --sidebar-accent-foreground: #1e3725;
+  --sidebar-border: #7795809e;
+  --sidebar-ring: #305c37;
 }
 
 /* Tailwind + shadcn/ui Theme Mapping */
@@ -908,3 +907,137 @@
 :root.light .accesslab-ambient { background: radial-gradient(ellipse at 80% 10%, oklch(.72 .08 220 / 14%), transparent 43%); }
 :root.light .accesslab-scan-console { background: #111d2c; }
 @media (max-width: 560px) { .accesslab-grid-wave { width: 100vw; height: 80vw; background-size: 35px 35px; } }
+
+/* Cohesive landscape — purposeful asymmetry, not boxes separated by empty space. */
+.accesslab-shell { background: var(--background); }
+.accesslab-shell .accesslab-topbar { background: color-mix(in srgb, var(--sidebar) 96%, transparent); }
+.accesslab-home-page { gap: clamp(2rem, 3.7vw, 4.3rem); }
+.accesslab-home-page .accesslab-hero {
+  background: transparent;
+  padding-block: clamp(2rem, 4.2vw, 4.2rem);
+}
+.accesslab-home-page .accesslab-hero::before {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--primary) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 30%, transparent) 1px, transparent 1px);
+  opacity: .10;
+}
+.accesslab-home-page #new-scan {
+  border: 0; border-left: 3px solid var(--primary); border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--card) 92%, var(--primary)) 0%, color-mix(in srgb, var(--card) 62%, transparent) 45%, transparent 100%);
+  margin-top: 0;
+}
+.accesslab-home-page #new-scan .accesslab-input {
+  background: var(--card);
+  color: var(--foreground);
+}
+.accesslab-home-page .accesslab-workflow {
+  position: relative;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+.accesslab-home-page .accesslab-workflow::before,
+.accesslab-home-page .accesslab-about::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 48%, transparent) 18%, color-mix(in srgb, var(--border) 70%, transparent) 65%, transparent);
+}
+.accesslab-home-page .accesslab-workflow-stage {
+  background: radial-gradient(ellipse at 78% 25%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 56%), var(--card);
+}
+.accesslab-home-page .accesslab-about {
+  position: relative;
+  margin-inline: 0;
+  padding: clamp(2.25rem, 4vw, 4rem) clamp(.75rem, 2.5vw, 2.5rem);
+  border-radius: 0;
+  background: linear-gradient(106deg, color-mix(in srgb, var(--card) 88%, transparent) 0%, color-mix(in srgb, var(--card) 48%, transparent) 45%, transparent 85%);
+}
+.accesslab-home-page .accesslab-preview-browser {
+  background: var(--card);
+  box-shadow: 0 24px 60px #00000020, 0 0 0 1px var(--border);
+}
+.accesslab-home-page .accesslab-preview-check { background: var(--accent); }
+.accesslab-home-page .accesslab-preview-line { background: var(--muted-foreground); }
+.accesslab-home-page .accesslab-preview-sweep { background: var(--primary); box-shadow: 0 0 16px 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.accesslab-home-page .accesslab-team-member + .accesslab-team-member { border-color: color-mix(in srgb, var(--border) 55%, transparent); }
+.accesslab-report-story .accesslab-inspector-detail { background: var(--card); }
+.accesslab-workflow-stage::before {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1px);
+}
+
+/* The ambient decoration is deliberately visible. Sequential clusters at top right, middle left, bottom right. */
+.accesslab-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 76% 8%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 38%),
+    radial-gradient(ellipse at 12% 55%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 42%);
+}
+.accesslab-grid-wave {
+  position: absolute;
+  display: block;
+  width: min(78vw, 1040px);
+  height: clamp(340px, 55vw, 800px);
+  color: var(--primary);
+  opacity: .13;
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at center, black 0 28%, transparent 72%);
+  animation: accesslab-grid-sequence 12s ease-in-out infinite both;
+  will-change: opacity, transform;
+}
+.accesslab-grid-wave.is-one { top: 1%; right: -8%; animation-delay: 0s; }
+.accesslab-grid-wave.is-two { top: 29%; left: -15%; animation-delay: -8s; animation-duration: 12s; }
+.accesslab-grid-wave.is-three { top: 65%; right: -13%; animation-delay: -4s; animation-duration: 12s; }
+@keyframes accesslab-grid-sequence {
+  0%, 10%, 92%, 100% { opacity: .11; transform: translate3d(0,0,0); }
+  24%, 43% { opacity: .57; transform: translate3d(16px,-13px,0); }
+  55%, 80% { opacity: .15; transform: translate3d(0,8px,0); }
+}
+:root.light .accesslab-ambient {
+  background:
+    radial-gradient(ellipse at 78% 10%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 48%),
+    radial-gradient(ellipse at 15% 60%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 45%);
+}
+:root.light .accesslab-grid-wave { color: #3e764c; }
+:root[data-ambient-motion="off"] .accesslab-grid-wave,
+:root[data-ambient-motion="off"] .accesslab-scan-grid-wave { animation: none !important; opacity: .18 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .accesslab-grid-wave, .accesslab-scan-grid-wave { animation: none !important; opacity: .15 !important; transform: none !important; }
+}
+
+/* The full-screen scanner uses exactly the same palette as the landing and report. */
+.accesslab-scan-workspace {
+  background: var(--background);
+  color: var(--foreground);
+  --scanner-accent: var(--primary);
+}
+.accesslab-scan-workspace-grid {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 74% 39%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 48%),
+    linear-gradient(to right, color-mix(in srgb, var(--primary) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 8%, transparent) 1px, transparent 1px);
+  background-size: auto, 42px 42px, 42px 42px;
+}
+.accesslab-scan-workspace-header { border-color: var(--border); }
+.accesslab-scan-workspace-label { color: var(--primary); background: var(--accent); border-color: var(--border); }
+.accesslab-scan-workspace .accesslab-scan-radar-large {
+  border-color: color-mix(in srgb, var(--primary) 46%, transparent) !important;
+  background: repeating-radial-gradient(circle, transparent 0 37px, color-mix(in srgb, var(--primary) 14%, transparent) 38px 39px) !important;
+  box-shadow: 0 0 0 35px color-mix(in srgb, var(--primary) 4%, transparent), 0 0 0 70px color-mix(in srgb, var(--primary) 2%, transparent);
+}
+.accesslab-scan-workspace .accesslab-scan-radar-line {
+  background: conic-gradient(from 0deg, transparent 0deg 265deg, color-mix(in srgb, var(--primary) 34%, transparent) 330deg, transparent 360deg);
+}
+.accesslab-scan-workspace .accesslab-console-cursor { color: var(--primary); }
+.accesslab-scan-workspace .accesslab-scan-indeterminate { background: var(--primary); }
+.accesslab-scan-workspace .accesslab-scan-workspace-visual { color: var(--foreground); }
+@media (max-width: 700px) {
+  .accesslab-grid-wave { width: 110vw; height: 72vw; background-size: 30px 30px; }
+  .accesslab-home-page #new-scan { padding-inline: 1.5rem; }
+}
