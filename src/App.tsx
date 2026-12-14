@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowUpRight, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
 
-import { AppSidebar } from "@/components/layout/app-sidebar"
+import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
 import { ScanReport } from "@/components/reports/scan-report"
 import { ScanResults } from "@/components/scan/scan-results"
 import { Badge } from "@/components/ui/badge"
@@ -50,6 +50,16 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
     if (state.status === "success") setView("report")
   }, [state])
 
+  const handleNavigation = (destination: SidebarDestination) => {
+    const shouldShowReport = (destination === "findings" || destination === "reports") && lastSuccessfulResult !== null
+    setView(shouldShowReport ? "report" : "home")
+    const targetId = destination === "home" ? "overview" : destination === "scan" ? "new-scan" : destination === "about" ? "about" : destination
+    window.setTimeout(() => {
+      const targetElement = document.getElementById(shouldShowReport ? targetId : destination === "findings" || destination === "reports" ? "overview" : targetId)
+      targetElement?.scrollIntoView?.({ block: "start" })
+    }, 0)
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void runScan(targetUrl)
@@ -76,7 +86,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   return (
     <TooltipProvider>
       <SidebarProvider defaultOpen={false}>
-        <AppSidebar />
+        <AppSidebar onNavigate={handleNavigation} />
 
         <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
@@ -89,7 +99,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : ""}`}
+            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : "accesslab-home-page"}`}
           >
             {!showingResults && <section className="accesslab-hero">
               <div className="relative z-10 max-w-2xl space-y-4">
@@ -135,7 +145,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <h1 ref={reportHeadingRef} tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-6xl">Tarama tamamlandı.</h1>
                   <p className="mt-3 text-sm text-muted-foreground">Analiz özeti, grafikler ve bulgular aşağıda.</p>
                 </div>
-                <Button variant="outline" type="button" onClick={() => setView("home") }>
+                <Button variant="outline" type="button" onClick={() => handleNavigation("home") }>
                   <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni analiz
                 </Button>
               </div>
