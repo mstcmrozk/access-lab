@@ -285,6 +285,84 @@
   }
 }
 
+/* Landing view: typography and spacing separate content, not boxed sections. */
+.accesslab-home-page {
+  max-width: 1540px;
+}
+.accesslab-home-page .accesslab-hero {
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: clamp(1.25rem, 3vw, 3rem) clamp(0px, 1.8vw, 1.25rem);
+  min-height: min(49vh, 470px);
+}
+.accesslab-home-page .accesslab-hero::before {
+  opacity: 0.10;
+  mask-image: linear-gradient(to right, transparent, black 85%);
+}
+.accesslab-home-page .accesslab-hero::after {
+  display: none;
+}
+.accesslab-home-page #new-scan,
+.accesslab-home-page #about {
+  margin-top: clamp(1rem, 2.5vw, 2rem);
+}
+.accesslab-home-page #new-scan > [data-slot="card"],
+.accesslab-home-page #about > [data-slot="card"] {
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+  gap: 0;
+}
+.accesslab-home-page #new-scan [data-slot="card-header"],
+.accesslab-home-page #new-scan [data-slot="card-content"],
+.accesslab-home-page #about [data-slot="card-header"],
+.accesslab-home-page #about [data-slot="card-content"] {
+  padding-inline: clamp(0px, 1.8vw, 1.25rem);
+}
+.accesslab-home-page #new-scan [data-slot="card-header"] {
+  padding-block: 0 .75rem;
+}
+.accesslab-home-page #new-scan [data-slot="card-content"] {
+  padding-block: .5rem 1rem;
+}
+.accesslab-home-page #about [data-slot="card-header"] {
+  padding-block: 0 1rem;
+}
+.accesslab-home-page #about li {
+  border: 0;
+  border-radius: 0;
+  padding: 1rem 0;
+  background: transparent;
+}
+.accesslab-home-page #new-scan .accesslab-input {
+  border-radius: .6rem;
+  border: 0;
+  background: oklch(0.245 0.009 77);
+  min-height: 3rem;
+}
+.accesslab-home-page #new-scan form button[type="submit"] {
+  min-height: 3rem;
+  padding-inline: 1.75rem;
+}
+.accesslab-home-page #new-scan [role="group"] button {
+  border-radius: 999px;
+}
+.accesslab-home-page #new-scan [data-slot="card-title"] {
+  font-size: .95rem;
+  letter-spacing: .02em;
+  color: var(--muted-foreground);
+}
+.accesslab-home-page #new-scan > [data-slot="card"]:hover,
+.accesslab-home-page #about > [data-slot="card"]:hover {
+  border: 0 !important;
+}
+@media (max-width: 800px) {
+  .accesslab-home-page .accesslab-hero { min-height: 0; }
+}
+
 /* Report is a continuous visual story, without widget borders or separators. */
 .accesslab-report-page {
   max-width: 1560px;
