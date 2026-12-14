@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, Moon, Pause, Play, ScanSearch, ShieldCheck, Sparkles, Sun } from "lucide-react"
 
 import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
 import { ScanReport } from "@/components/reports/scan-report"
@@ -26,13 +26,15 @@ import {
   DEMO_TARGETS,
 } from "@/services/demo-targets"
 import { hasRemoteScanApi } from "@/services/scan-target"
+import { UiProvider, useUi } from "@/lib/ui-preferences"
 
 export interface AppProps {
   scanExecutor?: ScanExecutor
   explanationAdapter?: ExplanationAdapter
 }
 
-function App({ scanExecutor, explanationAdapter }: AppProps) {
+function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
+  const { locale, setLocale, theme, setTheme, motionOn, setMotionOn, t } = useUi()
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const [activeFeature, setActiveFeature] = useState(0)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
@@ -90,12 +92,22 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
         <AppSidebar onNavigate={handleNavigation} />
 
         <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
+          <div className="accesslab-ambient" aria-hidden="true"><span className="accesslab-grid-wave is-one" /><span className="accesslab-grid-wave is-two" /><span className="accesslab-grid-wave is-three" /></div>
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
             <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
-            <Badge variant="secondary" className="ml-auto">
-              {remoteScanEnabled ? "Canlı tarama" : "Demo sürüm"}
+            <div className="ml-auto flex items-center gap-1.5">
+              <button type="button" className="accesslab-pref-button" onClick={() => setMotionOn(!motionOn)} aria-label={t(motionOn ? "Arka plan hareketini durdur" : "Arka plan hareketini başlat")} title={t(motionOn ? "Arka plan hareketini durdur" : "Arka plan hareketini başlat")} aria-pressed={!motionOn}>
+                {motionOn ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+              </button>
+              <button type="button" className="accesslab-pref-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "Açık tema" : "Koyu tema")} title={t(theme === "dark" ? "Açık tema" : "Koyu tema")}>
+                {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
+              </button>
+              <button type="button" className="accesslab-pref-button accesslab-lang-button" onClick={() => setLocale(locale === "tr" ? "en" : "tr")} aria-label={t(locale === "tr" ? "Dil: Türkçe" : "Dil: İngilizce")} title={t(locale === "tr" ? "Dil: Türkçe" : "Dil: İngilizce")}>{locale.toUpperCase()}</button>
+            <Badge variant="secondary" className="hidden sm:inline-flex">
+              {t(remoteScanEnabled ? "Canlı tarama" : "Demo sürüm")}
             </Badge>
+            </div>
           </header>
 
           <div
@@ -110,18 +122,18 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                 </span>
                 <div className="space-y-3">
                   <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
-                    Erişilebilirliği ölç,
-                    <span className="block text-primary">sorunları görünür kıl.</span>
+                    {t("Erişilebilirliği ölç,")}
+                    <span className="block text-primary">{t("sorunları görünür kıl.")}</span>
                   </h1>
                   <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {remoteScanEnabled
-                      ? "Herkese açık bir web sitesini tarayın; sorunları, önem derecelerini ve çözüm önerilerini tek ekranda görün."
-                      : "Demo sayfalarını tarayın; erişilebilirlik sorunlarını ve nasıl düzeltileceğini görün."}
+                      ? t("Herkese açık bir web sitesini tarayın; sorunları, önem derecelerini ve çözüm önerilerini tek ekranda görün.")
+                      : t("Demo sayfalarını tarayın; erişilebilirlik sorunlarını ve nasıl düzeltileceğini görün.")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
-                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> WCAG odaklı inceleme</span>
-                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> Açıklanabilir bulgular</span>
+                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {t("WCAG odaklı inceleme")}</span>
+                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> {t("Açıklanabilir bulgular")}</span>
                 </div>
               </div>
               <div className="accesslab-hero-preview" aria-hidden="true">
@@ -143,11 +155,11 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               <div className="accesslab-results-navigation flex flex-wrap items-center justify-between gap-5">
                 <div>
                   <p className="text-xs font-semibold tracking-[0.2em] text-primary">ACCESSLAB / REPORT</p>
-                  <h1 ref={reportHeadingRef} tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-6xl">Tarama tamamlandı.</h1>
-                  <p className="mt-3 text-sm text-muted-foreground">Analiz özeti, grafikler ve bulgular aşağıda.</p>
+                  <h1 ref={reportHeadingRef} tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-6xl">{t("Tarama tamamlandı.")}</h1>
+                  <p className="mt-3 text-sm text-muted-foreground">{t("Analiz özeti, grafikler ve bulgular aşağıda.")}</p>
                 </div>
                 <Button variant="outline" type="button" onClick={() => handleNavigation("home") }>
-                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni analiz
+                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> {t("Yeni analiz")}
                 </Button>
               </div>
             )}
@@ -157,14 +169,14 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
             <section id="new-scan" className="scroll-mt-20">
               <Card className="accesslab-panel">
                 <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Yeni Analiz</CardTitle>
+                  <CardTitle className="text-lg font-semibold">{t("Yeni Analiz")}</CardTitle>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
                   <div
                     className="flex flex-wrap gap-2"
                     role="group"
-                    aria-label="Hızlı demo sayfası seçimi"
+                    aria-label={t("Hızlı demo sayfası seçimi")}
                   >
                     {DEMO_TARGETS.map((demo) => {
                       const isSelected = targetUrl === demo.url
@@ -177,7 +189,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                           disabled={isLoading}
                           onClick={() => handleSelectDemo(demo.url)}
                         >
-                          {demo.label}
+                          {t(demo.label)}
                         </Button>
                       )
                     })}
@@ -188,7 +200,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     className="flex flex-col gap-3 sm:flex-row"
                   >
                     <Input
-                      aria-label="Analiz edilecek web sitesi adresi"
+                      aria-label={t("Analiz edilecek web sitesi adresi")}
                       className="accesslab-input"
                       placeholder="https://www.anadolu.edu.tr"
                       value={targetUrl}
@@ -203,7 +215,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                             className="mr-2 size-4 animate-spin"
                             aria-hidden="true"
                           />
-                          Taranıyor...
+                          {t("Taranıyor...")}
                         </>
                       ) : (
                         <>
@@ -211,7 +223,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                             className="mr-2 size-4"
                             aria-hidden="true"
                           />
-                          Analiz Et
+                          {t("Analiz Et")}
                         </>
                       )}
                     </Button>
@@ -220,11 +232,11 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <p className="text-sm text-muted-foreground">
                     {remoteScanEnabled ? (
                       <>
-                        Canlı HTTPS taraması aktif. Örnek: <code>https://www.anadolu.edu.tr</code>.
+                        {t("Canlı HTTPS taraması aktif. Örnek:")} <code>https://www.anadolu.edu.tr</code>.
                       </>
                     ) : (
                       <>
-                        Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.
+                        {t("Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.")}
                       </>
                     )}
                   </p>
@@ -250,15 +262,15 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               <section aria-labelledby="workflow-title" className="accesslab-workflow scroll-mt-20">
                 <div className="accesslab-workflow-heading">
                   <div>
-                    <p className="accesslab-eyebrow">01 / NASIL ÇALIŞIR?</p>
-                    <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Karmaşık kontroller, <span className="text-primary">anlaşılır sonuçlar.</span></h2>
+                    <p className="accesslab-eyebrow">01 / {locale === "en" ? "HOW IT WORKS" : "NASIL ÇALIŞIR?"}</p>
+                    <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("Karmaşık kontroller,")} <span className="text-primary">{t("anlaşılır sonuçlar.")}</span></h2>
                   </div>
                   <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                    Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.
+                    {t("Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.")}
                   </p>
                 </div>
                 <div className="accesslab-workflow-body">
-                  <div role="group" aria-label="Analiz süreci" className="accesslab-workflow-steps">
+                  <div role="group" aria-label={t("Analiz süreci")} className="accesslab-workflow-steps">
                     {[
                       { title: "Tara", icon: ScanSearch, short: "Canlı adres veya demo sayfası" },
                       { title: "Önceliklendir", icon: ClipboardCheck, short: "Önem derecesi ve etkilenen öğeler" },
@@ -273,8 +285,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                       >
                         <span className="accesslab-step-index">0{index + 1}</span>
                         <span className="accesslab-workflow-step-copy">
-                          <span className="font-semibold">{step.title}</span>
-                          <span className="text-xs text-muted-foreground">{step.short}</span>
+                          <span className="font-semibold">{t(step.title)}</span>
+                          <span className="text-xs text-muted-foreground">{t(step.short)}</span>
                         </span>
                         <step.icon className="size-5 shrink-0" aria-hidden="true" />
                       </button>
@@ -285,22 +297,22 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                       <>
                         <span className="accesslab-stage-tag">SCAN / INPUT</span>
                         <ScanSearch className="accesslab-stage-icon" aria-hidden="true" />
-                        <p className="accesslab-stage-title">Bir URL. Tek başlangıç noktası.</p>
-                        <p className="accesslab-stage-desc">Herkese açık bir adresi veya örnek sayfaları analiz etmek için seçebilirsin.</p>
+                        <p className="accesslab-stage-title">{t("Bir URL. Tek başlangıç noktası.")}</p>
+                        <p className="accesslab-stage-desc">{t("Herkese açık bir adresi veya örnek sayfaları analiz etmek için seçebilirsin.")}</p>
                       </>
                     ) : activeFeature === 1 ? (
                       <>
                         <span className="accesslab-stage-tag">SCAN / RESULTS</span>
                         <div className="accesslab-stage-visual" aria-hidden="true"><i/><i/><i/></div>
-                        <p className="accesslab-stage-title">Önemli sorunları önce gör.</p>
-                        <p className="accesslab-stage-desc">Gerçek tarama sonuçları, önem derecesi ve etkilenen öğelere göre düzenlenir.</p>
+                        <p className="accesslab-stage-title">{t("Önemli sorunları önce gör.")}</p>
+                        <p className="accesslab-stage-desc">{t("Gerçek tarama sonuçları, önem derecesi ve etkilenen öğelere göre düzenlenir.")}</p>
                       </>
                     ) : (
                       <>
                         <span className="accesslab-stage-tag">SCAN / INSPECT</span>
                         <Code2 className="accesslab-stage-icon" aria-hidden="true" />
-                        <p className="accesslab-stage-title">Sorunu anlamaktan çözüme.</p>
-                        <p className="accesslab-stage-desc">Kod örneklerini ve kaynak bağlantılarını aynı inceleme alanında karşılaştır.</p>
+                        <p className="accesslab-stage-title">{t("Sorunu anlamaktan çözüme.")}</p>
+                        <p className="accesslab-stage-desc">{t("Kod örneklerini ve kaynak bağlantılarını aynı inceleme alanında karşılaştır.")}</p>
                       </>
                     )}
                     <span className="accesslab-stage-count">0{activeFeature + 1} / 03</span>
@@ -312,21 +324,21 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
             {!showingResults && (
               <section id="about" aria-labelledby="about-title" className="accesslab-about scroll-mt-20">
                 <div className="accesslab-about-intro">
-                  <p className="accesslab-eyebrow">02 / HAKKIMIZDA</p>
-                  <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Erişilebilir bir web için <span className="text-primary">birlikte üretiyoruz.</span></h2>
+                  <p className="accesslab-eyebrow">02 / {locale === "en" ? "ABOUT" : "HAKKIMIZDA"}</p>
+                  <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t("Erişilebilir bir web için")} <span className="text-primary">{t("birlikte üretiyoruz.")}</span></h2>
                   <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
-                    AccessLab, web sayfalarındaki erişilebilirlik sorunlarını görünür kılmak ve geliştiricilere çözüm yollarını göstermek için geliştirilmiş bir öğrenci projesidir.
+                    {t("AccessLab, web sayfalarındaki erişilebilirlik sorunlarını görünür kılmak ve geliştiricilere çözüm yollarını göstermek için geliştirilmiş bir öğrenci projesidir.")}
                   </p>
                   <p className="mt-5 inline-flex items-center gap-2 text-xs text-muted-foreground">
                     <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-                    Otomatik analiz, manuel erişilebilirlik değerlendirmesinin yerini tutmaz.
+                    {t("Otomatik analiz, manuel erişilebilirlik değerlendirmesinin yerini tutmaz.")}
                   </p>
                 </div>
                 <details className="accesslab-about-team" open>
                   <summary className="accesslab-about-toggle">
                     <span className="flex flex-col gap-1">
-                      <span className="text-lg font-semibold">Proje ekibi</span>
-                      <span className="text-xs text-muted-foreground">Dört geliştirici · Ön-Yüz Yazılım Geliştirme</span>
+                      <span className="text-lg font-semibold">{t("Proje ekibi")}</span>
+                      <span className="text-xs text-muted-foreground">{t("Dört geliştirici · Ön-Yüz Yazılım Geliştirme")}</span>
                     </span>
                     <ChevronDown className="size-5 shrink-0" aria-hidden="true" />
                   </summary>
@@ -341,7 +353,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                         <span className="accesslab-team-index">0{index + 1}</span>
                         <span className="flex min-w-0 flex-col gap-1">
                           <span className="font-medium">{member.name}</span>
-                          <span className="text-xs text-muted-foreground">Ön-Yüz Yazılım Geliştirme · {member.role}</span>
+                          <span className="text-xs text-muted-foreground">{t("Ön-Yüz Yazılım Geliştirme")} · {t(member.role)}</span>
                         </span>
                       </li>
                     ))}
@@ -355,6 +367,10 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
       </SidebarProvider>
     </TooltipProvider>
   )
+}
+
+function App(props: AppProps) {
+  return <UiProvider><AppContent {...props} /></UiProvider>
 }
 
 export default App

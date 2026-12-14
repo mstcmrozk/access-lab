@@ -53,6 +53,8 @@ const MOCK_CLEAN_RESULT: ScanResult = {
 }
 
 beforeEach(() => {
+  window.localStorage.clear()
+  document.documentElement.classList.remove("light", "dark")
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => ({
@@ -74,6 +76,34 @@ afterEach(() => {
 })
 
 describe("App tarama entegrasyonu", () => {
+  it("dark/light, TR/EN and ambient motion controls preserve semantic state", async () => {
+    render(<App scanExecutor={vi.fn()} />)
+    expect(document.documentElement.lang).toBe("tr")
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(screen.getByRole("button", { name: "Arka plan hareketini durdur" })).toHaveAttribute("aria-pressed", "false")
+
+    fireEvent.click(screen.getByRole("button", { name: "Açık tema" }))
+    expect(document.documentElement.classList.contains("light")).toBe(true)
+    expect(window.localStorage.getItem("accesslab:theme")).toBe("light")
+    expect(screen.getByRole("button", { name: "Koyu tema" })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Arka plan hareketini durdur" }))
+    expect(document.documentElement.dataset.ambientMotion).toBe("off")
+    expect(window.localStorage.getItem("accesslab:motion")).toBe("off")
+    expect(screen.getByRole("button", { name: "Arka plan hareketini başlat" })).toHaveAttribute("aria-pressed", "true")
+
+    fireEvent.click(screen.getByRole("button", { name: "Dil: Türkçe" }))
+    expect(document.documentElement.lang).toBe("en")
+    expect(window.localStorage.getItem("accesslab:locale")).toBe("en")
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Run scan" })).toBeInTheDocument()
+    expect(screen.getByText("Complex checks,")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Language: English" }))
+    expect(document.documentElement.lang).toBe("tr")
+    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toBeInTheDocument()
+  })
+
   it("baslangicta idle durumunu gosterir ve yukleniyor -> tamamlandi gecisini yapar", async () => {
     let resolveScan!: (value: ScanResult) => void
     const executor = vi.fn(

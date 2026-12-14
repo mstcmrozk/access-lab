@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
+import { useUi } from "@/lib/ui-preferences"
 import {
   AlertCircle,
   ClipboardCheck,
@@ -35,6 +36,7 @@ import type { ImpactLevel, ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
 function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
+  const { t } = useUi()
   const [seconds, setSeconds] = useState(0)
   const workspaceRef = useRef<HTMLDivElement>(null)
 
@@ -56,7 +58,7 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
   const remainingSeconds = String(seconds % 60).padStart(2, "0")
 
   return (
-    <section id="findings" aria-label="Analiz özeti yükleniyor">
+    <section id="findings" aria-label={t("Analiz özeti yükleniyor")}>
       {createPortal(
         <div
           ref={workspaceRef}
@@ -75,12 +77,12 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
               </span>
               <div>
                 <p className="font-mono text-xs tracking-[0.17em] text-slate-400">ACCESSLAB / LIVE ANALYSIS</p>
-                <h2 id="scan-workspace-title" className="text-sm font-semibold text-white">Tarama çalışma alanı</h2>
+                <h2 id="scan-workspace-title" className="text-sm font-semibold text-white">{t("Tarama çalışma alanı")}</h2>
               </div>
             </div>
             <span className="flex items-center gap-2 font-mono text-xs text-lime-200">
               <span className="accesslab-live-dot size-2 rounded-full bg-lime-300" aria-hidden="true" />
-              İŞLENİYOR
+              {t("İŞLENİYOR")}
             </span>
           </header>
 
@@ -89,32 +91,32 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
               <div className="space-y-4">
                 <p className="font-mono text-xs font-semibold tracking-[0.2em] text-lime-200">SCAN SESSION / RUNNING</p>
                 <h3 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
-                  Erişilebilirlik<br/><span className="text-lime-200">analizi sürüyor.</span>
+                  {t("Erişilebilirlik")}<br/><span className="text-lime-200">{t("analizi sürüyor.")}</span>
                 </h3>
                 <p id="scan-workspace-description" className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Sonuçlar hazırlanırken tarama devam ediyor. İşlem tamamlandığında rapor otomatik açılacak.
+                  {t("Sonuçlar hazırlanırken tarama devam ediyor. İşlem tamamlandığında rapor otomatik açılacak.")}
                 </p>
               </div>
 
               <div className="max-w-2xl space-y-5 border-l border-white/20 pl-5 font-mono sm:pl-7">
                 <p className="break-all text-xs text-slate-400"><span className="text-lime-200">$</span> scan --target "{targetUrl}"</p>
-                <div role="group" aria-label="Tarama durum ekranı" className="space-y-5">
+                <div role="group" aria-label={t("Tarama durum ekranı")} className="space-y-5">
                   <div className="flex items-start gap-3 text-sm text-lime-200">
                     <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>Tarama isteği başlatıldı.</span>
+                    <span>{t("Tarama isteği başlatıldı.")}</span>
                   </div>
                   <div className="flex items-start gap-3 text-sm text-white">
                     <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-lime-200" aria-hidden="true" />
-                    <span>Hedef işleniyor; tarama sonucunu bekliyoruz<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
+                    <span>{t("Hedef işleniyor; tarama sonucunu bekliyoruz")}<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
                   </div>
                   <div className="flex items-start gap-3 text-sm text-slate-500">
                     <span className="mt-0.5 size-4 shrink-0 rounded-full border border-slate-600" aria-hidden="true" />
-                    <span>Sonuçlar alındığında bulgular gösterilecek.</span>
+                    <span>{t("Sonuçlar alındığında bulgular gösterilecek.")}</span>
                   </div>
                 </div>
                 <p className="max-w-xl text-xs leading-relaxed text-slate-400">
-                  Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.
-                  Bu panel yalnızca bilinen işlem durumunu gösterir.
+                  {t("Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.")}{" "}
+                  {t("Bu panel yalnızca bilinen işlem durumunu gösterir.")}
                 </p>
               </div>
             </div>
@@ -126,14 +128,14 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
               </div>
               <div className="text-center">
                 <p className="font-mono text-5xl font-semibold tabular-nums tracking-tight text-white sm:text-6xl">{minutes}:{remainingSeconds}</p>
-                <p className="mt-2 font-mono text-xs tracking-[0.2em] text-slate-400">GEÇEN SÜRE</p>
+                <p className="mt-2 font-mono text-xs tracking-[0.2em] text-slate-400">{t("GEÇEN SÜRE")}</p>
               </div>
             </div>
           </div>
           <div className="relative z-10 h-1 w-full bg-white/5" aria-hidden="true">
             <div className="accesslab-scan-indeterminate h-full w-1/3 bg-lime-300" />
           </div>
-          <p role="status" className="sr-only">Tarama devam ediyor. Bulgular yükleniyor.</p>
+          <p role="status" className="sr-only">{t("Tarama devam ediyor. Bulgular yükleniyor.")}</p>
         </div>,
         document.body,
       )}
@@ -152,6 +154,7 @@ const severityColors: Record<ImpactLevel, string> = {
 
 /** Counts distinct violated axe rules, never computes a WCAG conformity score. */
 function SeverityDistribution({ result }: { result: ScanResult }) {
+  const { t } = useUi()
   const total = result.violations.length
   const counts = severityLevels.map((level) => ({
     level,
@@ -167,11 +170,11 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
     <section aria-labelledby="severity-chart-title" className="grid gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <Card className="accesslab-panel">
         <CardHeader>
-          <h3 id="severity-chart-title" className="text-base font-semibold">Bulguların önem dağılımı</h3>
-          <p className="text-xs text-muted-foreground">İhlal kuralı türleri</p>
+          <h3 id="severity-chart-title" className="text-base font-semibold">{t("Bulguların önem dağılımı")}</h3>
+          <p className="text-xs text-muted-foreground">{t("İhlal kuralı türleri")}</p>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
-          <div className="relative aspect-square w-full max-w-56" role="img" aria-label={total === 0 ? "Halka grafik: otomatik ihlal bulunmadı" : `Halka grafik: toplam ${total} ihlal kuralı`}>
+          <div className="relative aspect-square w-full max-w-56" role="img" aria-label={total === 0 ? (t("Otomatik bulgu yok")) : (t("Halka grafik: toplam") + ` ${total} ` + t("ihlal kuralı"))}>
             <svg viewBox="0 0 180 180" className="size-full" aria-hidden="true" focusable="false">
               <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" strokeOpacity="0.09" strokeWidth="19" />
               {total > 0 && segments.filter((item) => item.count > 0).map(({ level, count, start }) => (
@@ -190,27 +193,27 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
                 />
               ))}
               <text x="90" y="88" fill="currentColor" textAnchor="middle" fontSize="33" fontWeight="700">{total}</text>
-              <text x="90" y="109" fill="currentColor" opacity=".7" textAnchor="middle" fontSize="11">bulgu türü</text>
+              <text x="90" y="109" fill="currentColor" opacity=".7" textAnchor="middle" fontSize="11">{t("bulgu türü")}</text>
             </svg>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             {counts.filter((item) => item.count > 0).map(({ level, count }) => (
               <span key={level} className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="size-2.5 rounded-full" style={{ backgroundColor: severityColors[level] }} aria-hidden="true" />
-                {impactLabels[level]} <strong className="text-foreground">{count}</strong>
+                {t(impactLabels[level])} <strong className="text-foreground">{count}</strong>
               </span>
             ))}
-            {total === 0 && <span className="text-xs text-muted-foreground">Otomatik bulgu yok</span>}
+            {total === 0 && <span className="text-xs text-muted-foreground">{t("Otomatik bulgu yok")}</span>}
           </div>
         </CardContent>
       </Card>
       <Card className="accesslab-panel">
         <CardHeader>
-          <h3 className="text-base font-semibold">Önem derecelerine göre</h3>
-          <p className="text-xs text-muted-foreground">Her çubuk toplam bulgu türüne göre oranlanır.</p>
+          <h3 className="text-base font-semibold">{t("Önem derecelerine göre")}</h3>
+          <p className="text-xs text-muted-foreground">{t("Her çubuk toplam bulgu türüne göre oranlanır.")}</p>
         </CardHeader>
         <CardContent>
-          <ul aria-label="Önem derecesine göre ihlal kuralları" className="space-y-5">
+          <ul aria-label={t("Önem derecelerine göre")} className="space-y-5">
             {counts.map(({ level, count }) => {
               const share = total ? (count / total) * 100 : 0
               return (
@@ -218,9 +221,9 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="inline-flex items-center gap-2">
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: severityColors[level] }} aria-hidden="true" />
-                      {impactLabels[level]}
+                      {t(impactLabels[level])}
                     </span>
-                    <span className="tabular-nums text-muted-foreground" aria-label={`${impactLabels[level]}: ${count} bulgu türü`}>{count} <span aria-hidden="true">/ {total}</span></span>
+                    <span className="tabular-nums text-muted-foreground" aria-label={t(impactLabels[level]) + `: ${count} ${t("bulgu türü")}`}>{count} <span aria-hidden="true">/ {total}</span></span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                     <div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: severityColors[level] }} />
@@ -229,7 +232,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
               )
             })}
           </ul>
-          <p className="mt-6 text-xs text-muted-foreground">Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.</p>
+          <p className="mt-6 text-xs text-muted-foreground">{t("Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.")}</p>
         </CardContent>
       </Card>
     </section>
@@ -237,6 +240,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
 }
 
 function PriorityFindings({ result }: { result: ScanResult }) {
+  const { t } = useUi()
   const ranks: Record<ImpactLevel, number> = { critical: 0, serious: 1, moderate: 2, minor: 3, unknown: 4 }
   const top = [...result.violations]
     .sort((a, b) => ranks[a.impact] - ranks[b.impact] || b.nodeCount - a.nodeCount)
@@ -244,26 +248,26 @@ function PriorityFindings({ result }: { result: ScanResult }) {
   return (
     <section aria-labelledby="priority-title" className="accesslab-priority">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 id="priority-title" className="text-base font-semibold">Öncelikli bulgular</h3>
+        <h3 id="priority-title" className="text-base font-semibold">{t("Öncelikli bulgular")}</h3>
         <a href="#findings" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-          Tüm bulguları gör <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          {t("Tüm bulguları gör")} <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       </div>
       {top.length === 0 ? (
         <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
           <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.</p>
+          <p className="text-sm text-muted-foreground">{t("Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.")}</p>
         </div>
       ) : (
         <ol className="grid gap-3 md:grid-cols-3">
           {top.map((violation, index) => (
             <li key={violation.ruleId} className="accesslab-priority-card">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">ÖNCELİK {index + 1}</span>
-                <span className="rounded-full border px-2 py-1 text-xs font-medium" style={{ borderColor: severityColors[violation.impact], color: severityColors[violation.impact] }}>{impactLabels[violation.impact]}</span>
+                <span className="text-xs font-medium text-muted-foreground">{t("ÖNCELİK")} {index + 1}</span>
+                <span className="rounded-full border px-2 py-1 text-xs font-medium" style={{ borderColor: severityColors[violation.impact], color: severityColors[violation.impact] }}>{t(impactLabels[violation.impact])}</span>
               </div>
               <h4 className="line-clamp-2 font-semibold leading-snug">{violation.description}</h4>
-              <p className="mt-2 text-xs text-muted-foreground">{violation.nodeCount} etkilenen öğe · {violation.ruleId}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{violation.nodeCount} {t("etkilenen öğe")} · {violation.ruleId}</p>
             </li>
           ))}
         </ol>
@@ -279,6 +283,7 @@ function SuccessView({
   result: ScanResult
   explanationAdapter?: ExplanationAdapter
 }) {
+  const { t } = useUi()
   const adapter = useMemo(
     () => explanationAdapter ?? getDefaultExplanationAdapter(),
     [explanationAdapter]
@@ -316,10 +321,10 @@ function SuccessView({
       <section aria-labelledby="summary-title" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">Analiz sonuçları</h2>
+            <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">{t("Analiz sonuçları")}</h2>
             <p className="mt-1 break-all text-xs text-muted-foreground">{result.targetTitle} · {formatScanTime(result.scannedAt)}</p>
           </div>
-          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">Otomatik tarama</span>
+          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">{t("Otomatik tarama")}</span>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {([
@@ -330,7 +335,7 @@ function SuccessView({
           ]).map(({ title, value, icon: Icon, accent }) => (
             <Card key={title} className="accesslab-metric">
               <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
+                <CardTitle className="text-xs font-medium text-muted-foreground">{t(title)}</CardTitle>
                 <Icon className={`size-5 shrink-0 ${accent}`} aria-hidden="true" />
               </CardHeader>
               <CardContent>
@@ -356,7 +361,7 @@ function SuccessView({
         <details className="rounded-xl border border-border bg-card p-4">
           <summary id="manual-checks-title" className="flex cursor-pointer items-center gap-2 font-semibold">
             <ClipboardCheck className="size-5 text-primary" aria-hidden="true" />
-            Manuel Kontrol Gerektiren WCAG 2.2 Alanları
+            {t("Manuel Kontrol Gerektiren WCAG 2.2 Alanları")}
             <span className="ml-auto text-xs font-normal text-muted-foreground">{result.manualChecksRequired.length} kontrol</span>
           </summary>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
@@ -379,14 +384,15 @@ export function ScanResults({
   onRetry: () => void
   explanationAdapter?: ExplanationAdapter
 }) {
+  const { t } = useUi()
   if (state.status === "idle") {
     return (
       <section id="findings" aria-live="polite" className="accesslab-idle-hint">
         <ScanSearch className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">
-          Başlamak için yukarıdan bir demo sayfası seçip{" "}
-          <strong className="font-medium text-foreground">Analiz Et</strong>{" "}
-          düğmesine tıklayın.
+          {t("Başlamak için yukarıdan bir demo sayfası seçip")}{" "}
+          <strong className="font-medium text-foreground">{t("Analiz Et")}</strong>{" "}
+          {t("düğmesine tıklayın.")}
         </p>
       </section>
     )
@@ -403,17 +409,17 @@ export function ScanResults({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-destructive">
               <AlertCircle className="size-5" aria-hidden="true" />
-              Tarama Başarısız Oldu
+              {t("Tarama Başarısız Oldu")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-foreground">{state.message}</p>
             <p className="text-xs text-muted-foreground">
-              Hedef: <code>{state.targetUrl || "(boş)"}</code>
+              {t("Hedef:")} <code>{state.targetUrl || "(boş)"}</code>
             </p>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
-              Tekrar Dene
+              {t("Tekrar Dene")}
             </Button>
           </CardContent>
         </Card>
