@@ -9,38 +9,69 @@
 /* AccessLab visual system — warm graphite, bone typography and citrus-lime accent. */
 :root {
   color-scheme: dark;
-  --background: oklch(0.15 0.008 75);
-  --foreground: oklch(0.95 0.012 90);
-  --card: oklch(0.202 0.008 73);
-  --card-foreground: oklch(0.96 0.012 90);
-  --popover: oklch(0.22 0.008 70);
-  --popover-foreground: oklch(0.96 0.012 90);
-  --primary: oklch(0.84 0.15 121);
-  --primary-foreground: oklch(0.18 0.022 120);
-  --secondary: oklch(0.28 0.009 74);
-  --secondary-foreground: oklch(0.93 0.012 90);
-  --muted: oklch(0.27 0.009 74);
-  --muted-foreground: oklch(0.79 0.013 85);
-  --accent: oklch(0.34 0.05 120);
-  --accent-foreground: oklch(0.97 0.012 90);
+  --background: oklch(0.135 0.018 247);
+  --foreground: oklch(0.96 0.01 245);
+  --card: oklch(0.205 0.022 246);
+  --card-foreground: oklch(0.96 0.01 245);
+  --popover: oklch(0.22 0.02 245);
+  --popover-foreground: oklch(0.96 0.01 245);
+  --primary: oklch(0.79 0.11 204);
+  --primary-foreground: oklch(0.13 0.02 235);
+  --secondary: oklch(0.27 0.024 247);
+  --secondary-foreground: oklch(0.93 0.011 245);
+  --muted: oklch(0.265 0.019 247);
+  --muted-foreground: oklch(0.79 0.016 248);
+  --accent: oklch(0.32 0.054 222);
+  --accent-foreground: oklch(0.97 0.008 240);
   --destructive: oklch(0.72 0.17 22);
-  --border: oklch(0.41 0.012 78 / 66%);
-  --input: oklch(0.36 0.012 76 / 76%);
-  --ring: oklch(0.86 0.16 121);
+  --border: oklch(0.39 0.023 250 / 47%);
+  --input: oklch(0.31 0.02 248 / 70%);
+  --ring: oklch(0.83 0.12 202);
   --chart-1: oklch(0.75 0.17 28);
   --chart-2: oklch(0.81 0.13 68);
   --chart-3: oklch(0.83 0.13 100);
   --chart-4: oklch(0.78 0.12 166);
   --chart-5: oklch(0.75 0.02 260);
   --radius: 0.875rem;
-  --sidebar: oklch(0.175 0.008 72);
-  --sidebar-foreground: oklch(0.95 0.012 90);
-  --sidebar-primary: oklch(0.84 0.15 121);
-  --sidebar-primary-foreground: oklch(0.18 0.022 120);
-  --sidebar-accent: oklch(0.29 0.024 100);
-  --sidebar-accent-foreground: oklch(0.96 0.012 90);
-  --sidebar-border: oklch(0.41 0.012 78 / 58%);
-  --sidebar-ring: oklch(0.86 0.16 121);
+  --sidebar: oklch(0.155 0.018 247);
+  --sidebar-foreground: oklch(0.95 0.01 245);
+  --sidebar-primary: oklch(0.79 0.11 204);
+  --sidebar-primary-foreground: oklch(0.13 0.02 235);
+  --sidebar-accent: oklch(0.285 0.037 228);
+  --sidebar-accent-foreground: oklch(0.96 0.01 240);
+  --sidebar-border: oklch(0.39 0.023 250 / 47%);
+  --sidebar-ring: oklch(0.83 0.12 202);
+}
+
+/* Light appearance is complete at semantic token level; all text / state tokens are distinct. */
+:root.light {
+  color-scheme: light;
+  --background: oklch(0.975 0.007 245);
+  --foreground: oklch(0.225 0.035 245);
+  --card: oklch(0.995 0.002 245);
+  --card-foreground: oklch(0.225 0.035 245);
+  --popover: oklch(0.995 0.002 245);
+  --popover-foreground: oklch(0.225 0.035 245);
+  --primary: oklch(0.43 0.13 231);
+  --primary-foreground: oklch(0.99 0.004 240);
+  --secondary: oklch(0.93 0.014 240);
+  --secondary-foreground: oklch(0.23 0.028 245);
+  --muted: oklch(0.93 0.012 240);
+  --muted-foreground: oklch(0.45 0.027 246);
+  --accent: oklch(0.89 0.04 220);
+  --accent-foreground: oklch(0.24 0.04 230);
+  --destructive: oklch(0.48 0.18 23);
+  --border: oklch(0.77 0.016 245 / 75%);
+  --input: oklch(0.78 0.018 245 / 65%);
+  --ring: oklch(0.47 0.13 232);
+  --sidebar: oklch(0.963 0.008 245);
+  --sidebar-foreground: oklch(0.25 0.034 245);
+  --sidebar-primary: oklch(0.43 0.13 231);
+  --sidebar-primary-foreground: white;
+  --sidebar-accent: oklch(0.89 0.035 220);
+  --sidebar-accent-foreground: oklch(0.25 0.034 245);
+  --sidebar-border: oklch(0.80 0.014 245);
+  --sidebar-ring: oklch(0.47 0.13 232);
 }
 
 /* Tailwind + shadcn/ui Theme Mapping */
@@ -791,3 +822,89 @@
   width: 100%;
   min-height: 100vh;
 }
+/* Atmospheric grid: three asynchronously pulsing clusters, never over text content. */
+.accesslab-shell { position: relative; isolation: isolate; }
+.accesslab-shell > :not(.accesslab-ambient) { position: relative; z-index: 1; }
+.accesslab-shell .accesslab-topbar { position: sticky; z-index: 10; }
+.accesslab-ambient {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 75% 6%, oklch(.42 .07 230 / 15%), transparent 38%),
+    radial-gradient(ellipse at 12% 66%, oklch(.40 .085 200 / 9%), transparent 37%);
+}
+.accesslab-grid-wave {
+  position: absolute;
+  display: block;
+  width: min(56vw, 780px);
+  height: min(60vw, 690px);
+  opacity: .16;
+  background-image: linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 42px 42px;
+  color: oklch(.72 .12 207);
+  mask-image: radial-gradient(ellipse at center, black 0, transparent 72%);
+  animation: accesslab-ambient-pulse 21s ease-in-out infinite;
+}
+.accesslab-grid-wave.is-one { top: 1%; right: -14%; animation-delay: -4s; }
+.accesslab-grid-wave.is-two { top: 32%; left: -15%; width: min(60vw,860px); animation-delay: -11s; animation-duration: 26s; }
+.accesslab-grid-wave.is-three { bottom: -7%; right: 3%; animation-delay: -17s; animation-duration: 31s; }
+@keyframes accesslab-ambient-pulse {
+  0%, 100% { opacity: .06; }
+  25% { opacity: .29; }
+  47% { opacity: .10; }
+  70% { opacity: .36; }
+  86% { opacity: .12; }
+}
+:root[data-ambient-motion="off"] .accesslab-grid-wave { animation: none !important; opacity: .13; }
+@media (prefers-reduced-motion: reduce) {
+  .accesslab-grid-wave { animation: none !important; opacity: .10 !important; }
+}
+.accesslab-pref-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border-radius: .65rem;
+  color: var(--muted-foreground); background: transparent;
+  cursor: pointer; transition: color .18s ease, background .18s ease;
+}
+.accesslab-pref-button:hover { color: var(--foreground); background: var(--muted); }
+.accesslab-pref-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.accesslab-lang-button { font: 700 .73rem/1 monospace; width: 2.7rem; }
+
+/* The landing page uses nuanced surfaces, not brown flat blocks. */
+.accesslab-shell .accesslab-topbar { background: var(--sidebar); border-color: var(--sidebar-border); }
+.accesslab-home-page .accesslab-hero { background: transparent; }
+.accesslab-home-page #new-scan {
+  background: linear-gradient(118deg, color-mix(in oklab, var(--card) 90%, var(--primary)), var(--card) 84%);
+  box-shadow: 0 16px 50px oklch(.08 .02 250 / 9%);
+}
+.accesslab-home-page .accesslab-workflow-stage {
+  background: radial-gradient(circle at 72% 30%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 49%), var(--card);
+  color: var(--foreground);
+}
+.accesslab-home-page .accesslab-about {
+  background: linear-gradient(115deg, var(--card), color-mix(in oklab, var(--card) 92%, var(--primary)));
+}
+.accesslab-home-page .accesslab-workflow-step.is-active,
+.accesslab-home-page .accesslab-workflow-step:hover {
+  background: var(--accent);
+}
+.accesslab-home-page .accesslab-workflow-step.is-active { box-shadow: inset 3px 0 var(--primary); }
+.accesslab-home-page .accesslab-preview-browser {
+  background: var(--card); box-shadow: 0 20px 70px oklch(.05 .03 250 / 18%), 0 0 0 1px var(--border);
+}
+.accesslab-home-page .accesslab-preview-url,
+.accesslab-home-page .accesslab-preview-check { color: var(--primary); }
+.accesslab-home-page .accesslab-preview-check { background: var(--accent); box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 10%, transparent); }
+.accesslab-home-page .accesslab-preview-line { background: var(--muted-foreground); }
+.accesslab-home-page .accesslab-preview-sweep { background: var(--primary); box-shadow: 0 0 20px 5px color-mix(in oklab, var(--primary) 20%, transparent); }
+.accesslab-home-page #new-scan .accesslab-input { background: var(--background); }
+.accesslab-shell .accesslab-panel,
+.accesslab-shell [data-slot="card"] { border-color: var(--border); }
+.accesslab-home-page .accesslab-team-member + .accesslab-team-member { border-color: var(--border); }
+.accesslab-report-story .accesslab-inspector-detail { background: var(--card); }
+.accesslab-workflow-stage::before {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--primary) 17%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--primary) 17%, transparent) 1px, transparent 1px);
+}
+:root.light .accesslab-grid-wave { color: oklch(.55 .08 226); opacity: .11; }
+:root.light .accesslab-ambient { background: radial-gradient(ellipse at 80% 10%, oklch(.72 .08 220 / 14%), transparent 43%); }
+:root.light .accesslab-scan-console { background: #111d2c; }
+@media (max-width: 560px) { .accesslab-grid-wave { width: 100vw; height: 80vw; background-size: 35px 35px; } }
