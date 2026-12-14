@@ -98,7 +98,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : ""}`}
+            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : "accesslab-home-page"}`}
           >
             {!showingResults && <section className="accesslab-hero">
               <div className="relative z-10 max-w-2xl space-y-4">
