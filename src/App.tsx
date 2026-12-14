@@ -37,7 +37,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
   const [view, setView] = useState<"home" | "report">("home")
-  const showingResults = state.status === "success" && view === "report"
+  const showingResults = view === "report" && lastSuccessfulResult !== null
 
   useEffect(() => {
     if (state.status === "success") setView("report")
