@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom/vitest"
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
