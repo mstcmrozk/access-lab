@@ -2,6 +2,10 @@
 
 Bu dosya AI destekli geliştirmede kullanılan araçları kaydeder.
 
+## 14 Aralık 2026 — Backend istek sınırları ve yumuşak analiz gradyeni
+
+ChatGPT/Codex ile denetimdeki A02/A04 bulguları düzeltildi: gövde okuma sonrası atomik tarama kabulü, server instance'ına ait limit durumu, JSON object doğrulaması, UTF-8 bayt sınırı, tek seferde decode ve request iptal/hata yönetimi. Gerçek localhost HTTP regresyonlarıyla backend 24/24 geçti. TypeScript/Vite build başarılı; lint 0 hata/6 mevcut uyarı. Analiz arka planı dört yönde saydamlaşacak şekilde düzenlendi; masaüstü ve 390px açık/koyu görünüm tarayıcıda incelendi. Testler AI desteklidir. Gerçek ağ izolasyonu doğrulanmış sayılmadı.
+
 ## 14 Aralık 2026 — K1 analiz alanı ve mobil matris
 
 ChatGPT/Codex yardımıyla ana sayfadaki üst üste uygulanan boşluklar kaldırıldı. Yeni Analiz başlığı ve form masaüstünde iki sütun, mobilde tek sütun olarak düzenlendi; başlangıç yönlendirmesi formun içine alındı. Matris masaüstünde fareyle, dar/dokunmatik ekranlarda görünmez dolaşan ağırlıklarla aynı esneme geometrisini kullanır. Mobil çizim 30fps ile sınırlandı; durdurma, reduced-motion ve görünmez sekmede animasyonu durdurma korundu. Davranış testleri AI desteklidir ve bağımsız T02 olarak sunulmaz. Masaüstü ve 390px yerleşim gerçek tarayıcıda incelendi; fiziksel mobil cihaz testi yapılmadı.

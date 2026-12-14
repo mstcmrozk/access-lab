@@ -1,5 +1,18 @@
 # AccessLab proje denetimi — 14 Aralık 2026
 
+## Takip düzeltmesi — istek gövdesi ve tarama kabulü
+
+Aşağıdaki denetim tablosu ilk incelemenin tarihsel bulgularıdır. İkinci düzeltme paketinde **A02** ve **A04** kaynak kodunda giderildi:
+
+- Gövde okunduktan sonra tek tarama sınırı yeniden kontrol edilip araya `await` girmeden kilit alınıyor. Sayaç ve oran limiti kayıtları her server instance'ına ait.
+- Her iki endpoint de JSON scalar/null/array veya bozuk JSON'a 400 döndürüyor; parse hatası ile geçerli fakat falsy veri artık karışmıyor.
+- Gövde 8192 **UTF-8 bayt** ile sınırlı. Veriler Buffer olarak biriktirilip sonda çözüldüğünden parçalara bölünmüş UTF-8 karakterleri korunuyor. Büyük gövde reddedildikten sonra kalan veri saklanmıyor.
+- Yarıda kesilen veya hatalı request stream'i kontrollü tamamlanıyor; scanner hatası sonrası kilit bırakılıyor.
+- Backend **24/24** test başarılı: iki yavaş gövdeli isteğin yarışı, geçersiz JSON şekilleri, çok baytlı boyut sınırı, tam 8192 bayt, bölünmüş UTF-8 ve iptal edilmiş istek dahil. Gerçek localhost HTTP kullanıldı; bu testler Chromium veya gerçek ağ izolasyonu kanıtı değildir.
+- Yeni Analiz gradyeni tüm kenarlarda saydamlaşacak şekilde düzeltildi; masaüstü ve 390px açık/koyu tema tarayıcı görünümü incelendi.
+
+**A01 ağ izolasyonu ve A03 AI kota/global eşzamanlılık koruması hâlâ açık.** Backend kaynak düzeltmesinin Render'a dağıtılması, GitHub Pages dağıtımından bağımsızdır ve canlı endpoint'te ayrıca teyit edilmelidir.
+
 Referans: GitHub `main` commit [`ab8d9ae6ef6c67da8401068f68d1950bd0c73437`](https://github.com/mstcmrozk/access-lab/commit/ab8d9ae6ef6c67da8401068f68d1950bd0c73437), PR #68 dahil. Denetim; kaynak kod, testler, CI/Pages, açık PR/issue durumu, teknik belgeler, canlı API ve gerçek tarayıcı gözlemlerini kapsar. Güvenlik sertifikasyonu değildir. Render yönetim düzlemine ve ağ politikalarına erişim yoktur.
 
 ## Doğrulanan durum

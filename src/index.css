@@ -1151,11 +1151,11 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -12% -3%;
-  background: radial-gradient(ellipse 80% 66% at 22% 52%,
-    color-mix(in srgb, var(--card) 80%, var(--primary)) 0%,
-    color-mix(in srgb, var(--card) 54%, transparent) 50%,
-    transparent 93%);
+  inset: -2rem -.75rem;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 5%, transparent) 48%,
+    transparent 100%);
 }
 
 /* The scan form is an anchored part of the landing flow. */
