@@ -36,6 +36,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
+  const showingResults = state.status === "success"
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -76,9 +77,9 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className="accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10"
+            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : ""}`}
           >
-            <section className="accesslab-hero">
+            {!showingResults && <section className="accesslab-hero">
               <div className="relative z-10 max-w-2xl space-y-4">
                 <span className="accesslab-kicker">
                   <Sparkles className="size-3.5" aria-hidden="true" />
@@ -100,12 +101,25 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> Açıklanabilir bulgular</span>
                 </div>
               </div>
-            </section>
+            </section>}
+
+            {showingResults && (
+              <div className="accesslab-results-navigation flex flex-wrap items-center justify-between gap-5">
+                <div>
+                  <p className="text-xs font-semibold tracking-[0.2em] text-primary">ACCESSLAB / REPORT</p>
+                  <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-6xl">Tarama tamamlandı.</h1>
+                  <p className="mt-3 text-sm text-muted-foreground">Analiz özeti, grafikler ve bulgular aşağıda.</p>
+                </div>
+                <Button variant="outline" type="button" onClick={() => { setTargetUrl(DEFAULT_DEMO_URL); void runScan(DEFAULT_DEMO_URL) }}>
+                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni tarama başlat
+                </Button>
+              </div>
+            )}
 
             <section id="new-scan" className="scroll-mt-20">
-              <Card className="accesslab-panel">
+              <Card className={showingResults ? "accesslab-compact-rescan" : "accesslab-panel"}>
                 <CardHeader>
-                  <CardTitle className="text-lg font-semibold">Yeni Analiz</CardTitle>
+                  <CardTitle className="text-lg font-semibold">{showingResults ? "Başka adresi tara" : "Yeni Analiz"}</CardTitle>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
@@ -165,7 +179,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     </Button>
                   </form>
 
-                  <p className="text-sm text-muted-foreground">
+                  {!showingResults && <p className="text-sm text-muted-foreground">
                     {remoteScanEnabled ? (
                       <>
                         Canlı HTTPS taraması aktif. Örnek: <code>https://www.anadolu.edu.tr</code>.
@@ -175,7 +189,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                         Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.
                       </>
                     )}
-                  </p>
+                  </p>}
                 </CardContent>
               </Card>
             </section>
@@ -188,7 +202,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
             <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
 
-            <section id="about" className="scroll-mt-20">
+            {!showingResults && <section id="about" className="scroll-mt-20">
               <Card className="accesslab-panel">
                 <CardHeader>
                   <CardTitle>AccessLab Hakkında</CardTitle>
@@ -220,7 +234,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </div>
                 </CardContent>
               </Card>
-            </section>
+            </section>}
           </div>
         </SidebarInset>
       </SidebarProvider>
