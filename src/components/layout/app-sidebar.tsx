@@ -1,4 +1,6 @@
 
+import { useUi } from "@/lib/ui-preferences"
+
 import {
   House,
   ScanSearch,
@@ -48,6 +50,7 @@ export type SidebarDestination = "home" | "scan" | "findings" | "about" | "repor
 
 export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarDestination) => void }) {
   const { isMobile, setOpenMobile } = useSidebar()
+  const { t } = useUi()
   const handleNavigate = (destination: SidebarDestination) => {
     onNavigate?.(destination)
     if (isMobile) setOpenMobile(false)
@@ -76,10 +79,10 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     render={<a href={item.href} onClick={(event) => { if (onNavigate) event.preventDefault(); handleNavigate(item.title === "Ana Sayfa" ? "home" : item.title === "Yeni Analiz" ? "scan" : item.title === "Bulgular" ? "findings" : "about") }} />}
-                    tooltip={item.title}
+                    tooltip={t(item.title)}
                   >
                     <item.icon aria-hidden="true" />
-                    <span>{item.title}</span>
+                    <span>{t(item.title)}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -95,9 +98,9 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href="#reports" onClick={(event) => { if (onNavigate) event.preventDefault(); handleNavigate("reports") }} />} tooltip="Raporlar">
+                <SidebarMenuButton render={<a href="#reports" onClick={(event) => { if (onNavigate) event.preventDefault(); handleNavigate("reports") }} />} tooltip={t("Raporlar")}>
                   <FileBarChart2 aria-hidden="true" />
-                  <span>Raporlar</span>
+                  <span>{t("Raporlar")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
