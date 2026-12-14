@@ -384,7 +384,7 @@ export function ScanResults({
   onRetry: () => void
   explanationAdapter?: ExplanationAdapter
 }) {
-  if (state.status === "idle") {  const { t } = useUi()
+  const { t } = useUi()
   if (state.status === "idle") {
     return (
       <section id="findings" aria-live="polite" className="accesslab-idle-hint">
