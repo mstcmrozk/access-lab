@@ -1217,3 +1217,32 @@
 @media (prefers-reduced-motion: reduce) {
   .accesslab-elastic-grid { opacity: 0.58; }
 }
+
+/* Elastic lattice only in three feathered regions.
+   Between them, the existing forest/sage gradients stay uncovered. */
+.accesslab-ambient .accesslab-elastic-grid {
+  opacity: 0.95;
+  -webkit-mask-image:
+    radial-gradient(ellipse 430px 360px at 80% 12%, black 4%, transparent 88%),
+    radial-gradient(ellipse 400px 350px at 22% 51%, black 4%, transparent 88%),
+    radial-gradient(ellipse 430px 360px at 75% 85%, black 4%, transparent 88%);
+  mask-image:
+    radial-gradient(ellipse 430px 360px at 80% 12%, black 4%, transparent 88%),
+    radial-gradient(ellipse 400px 350px at 22% 51%, black 4%, transparent 88%),
+    radial-gradient(ellipse 430px 360px at 75% 85%, black 4%, transparent 88%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+:root.light .accesslab-ambient .accesslab-elastic-grid { opacity: 0.83; }
+@media (max-width: 650px) {
+  .accesslab-ambient .accesslab-elastic-grid {
+    -webkit-mask-image:
+      radial-gradient(ellipse 210px 230px at 80% 12%, black 4%, transparent 88%),
+      radial-gradient(ellipse 215px 230px at 22% 51%, black 4%, transparent 88%),
+      radial-gradient(ellipse 210px 230px at 75% 85%, black 4%, transparent 88%);
+    mask-image:
+      radial-gradient(ellipse 210px 230px at 80% 12%, black 4%, transparent 88%),
+      radial-gradient(ellipse 215px 230px at 22% 51%, black 4%, transparent 88%),
+      radial-gradient(ellipse 210px 230px at 75% 85%, black 4%, transparent 88%);
+  }
+}
