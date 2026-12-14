@@ -108,6 +108,10 @@ describe("App tarama entegrasyonu", () => {
     })
 
     expect(screen.getByRole("heading", { name: "Bulguların önem dağılımı" })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "Halka grafik: toplam 1 ihlal kuralı" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Öncelikli bulgular" })).toBeInTheDocument()
+    expect(screen.getByText("ÖNCELİK 1")).toBeInTheDocument()
+    expect(screen.getByText("1 etkilenen öğe · image-alt")).toBeInTheDocument()
     expect(screen.getByLabelText("Kritik: 1 bulgu türü")).toHaveTextContent("1")
     expect(screen.getByLabelText("Ciddi: 0 bulgu türü")).toHaveTextContent("0")
     expect(screen.getByText(/bir WCAG uyumluluk puanı değildir/)).toBeInTheDocument()
