@@ -273,7 +273,7 @@ describe("App tarama entegrasyonu", () => {
 
     expect(screen.getByText("Canlı tarama")).toBeInTheDocument()
     expect(
-      screen.getByText(/İstediğiniz herkese açık web sitesini/i)
+      screen.getByText(/Herkese açık bir web sitesini tarayın/i)
     ).toBeInTheDocument()
   })
 
