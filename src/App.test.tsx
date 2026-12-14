@@ -116,18 +116,15 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByLabelText("Ciddi: 0 bulgu türü")).toHaveTextContent("0")
     expect(screen.getByText(/bir WCAG uyumluluk puanı değildir/)).toBeInTheDocument()
 
-    expect(within(screen.getByRole("table")).getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
-    expect(within(screen.getByRole("table")).getByText("Kritik")).toBeInTheDocument()
+    expect(screen.getByText(MOCK_VIOLATION_RESULT.violations[0].description)).toBeInTheDocument()
+    expect(screen.getAllByText("Kritik").length).toBeGreaterThan(0)
     expect(screen.getByText(/Manuel Kontrol Gerektiren WCAG 2.2 Alanları/i)).toBeInTheDocument()
 
     // Detay acildiginda ham HTML metin olarak gosterilir, calistirilmaz
     fireEvent.click(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" }))
-    const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByText("Images must have alternate text")).toBeInTheDocument()
-    expect(within(dialog).getByText("Statik açıklama")).toBeInTheDocument()
-    expect(
-      within(dialog).getByText('<img src="x" onerror="window.__xss=true">')
-    ).toBeInTheDocument()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText("Statik açıklama")).toBeInTheDocument()
+    expect(screen.getByText('<img src="x" onerror="window.__xss=true">')).toBeInTheDocument()
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
   })
 
@@ -260,11 +257,11 @@ describe("App tarama entegrasyonu", () => {
     })
     fireEvent.click(detailButton)
 
-    const dialog = await screen.findByRole("dialog")
+    expect(screen.queryByRole("dialog")).toBeNull()
     await waitFor(() => {
-      expect(within(dialog).getByText("AI açıklaması")).toBeInTheDocument()
+      expect(screen.getByText("AI açıklaması")).toBeInTheDocument()
     })
-    expect(within(dialog).getByText("Sunucudan gelen AI açıklaması.")).toBeInTheDocument()
+    expect(screen.getByText("Sunucudan gelen AI açıklaması.")).toBeInTheDocument()
   })
 
   it("VITE_SCAN_API_URL tanimli oldugunda canli tarama rozetini ve aciklamasini gosterir", () => {
