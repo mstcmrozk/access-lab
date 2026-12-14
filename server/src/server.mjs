@@ -15,14 +15,12 @@ if (EXPOSED && process.env.EGRESS_FIREWALL_VERIFIED !== "true") {
 }
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("Invalid PORT")
 
-let activeScans = 0
-const scanHistory = new Map()
-const explainHistory = new Map()
 const SCAN_RATE_LIMIT = 6 // per 60 seconds per source IP
 const EXPLAIN_RATE_LIMIT = 24 // per 60 seconds per source IP
 const MAX_BODY = 8192
 
 function respond(res, status, body, origin) {
+  if (res.destroyed || res.writableEnded) return
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
@@ -50,27 +48,60 @@ function isRateLimited(historyMap, remoteIp, limit) {
   return false
 }
 
-async function readJsonBody(req, res, origin) {
-  let chunks = ""
-  for await (const chunk of req) {
-    chunks += chunk.toString("utf8")
-    if (chunks.length > MAX_BODY) {
-      respond(res, 413, { error: "Payload too large" }, origin)
-      return null
+function readJsonBody(req, res, origin) {
+  return new Promise(resolve => {
+    const chunks = []
+    let bytes = 0
+    let settled = false
+    const finish = (result) => {
+      if (settled) return
+      settled = true
+      chunks.length = 0
+      resolve(result)
     }
-  }
-  try {
-    return JSON.parse(chunks)
-  } catch {
-    respond(res, 400, { error: "Invalid JSON body" }, origin)
-    return null
-  }
+    req.on("data", chunk => {
+      if (settled) return // Drain rejected bodies without retaining them.
+      bytes += chunk.length
+      if (bytes > MAX_BODY) {
+        respond(res, 413, { error: "Payload too large" }, origin)
+        finish({ ok: false })
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on("end", () => {
+      if (settled) return
+      let value
+      try {
+        // Decode once so multibyte UTF-8 characters split across chunks survive.
+        value = JSON.parse(Buffer.concat(chunks).toString("utf8"))
+      } catch {
+        respond(res, 400, { error: "Invalid JSON body" }, origin)
+        finish({ ok: false })
+        return
+      }
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        respond(res, 400, { error: "JSON body must be an object" }, origin)
+        finish({ ok: false })
+        return
+      }
+      finish({ ok: true, value })
+    })
+    req.on("aborted", () => finish({ ok: false }))
+    req.on("error", () => {
+      respond(res, 400, { error: "Request body could not be read" }, origin)
+      finish({ ok: false })
+    })
+  })
 }
 
 export function createScannerServer(
   scan = scanPublicPage,
   explain = explainViolationWithAI
 ) {
+  let activeScans = 0
+  const scanHistory = new Map()
+  const explainHistory = new Map()
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin
     if (req.url === "/health" && req.method === "GET") {
@@ -119,8 +150,9 @@ export function createScannerServer(
         respond(res, 429, { error: "Too many AI explanation requests" }, origin)
         return
       }
-      const payload = await readJsonBody(req, res, origin)
-      if (!payload) return
+      const body = await readJsonBody(req, res, origin)
+      if (!body.ok || req.aborted || res.destroyed) return
+      const payload = body.value
 
       try {
         const explanation = await explain(payload)
@@ -159,13 +191,20 @@ export function createScannerServer(
       return
     }
 
-    const payload = await readJsonBody(req, res, origin)
-    if (!payload) return
+    const body = await readJsonBody(req, res, origin)
+    if (!body.ok || req.aborted || res.destroyed) return
+    const payload = body.value
     if (typeof payload?.url !== "string") {
       respond(res, 400, { error: "Missing URL" }, origin)
       return
     }
 
+    // Recheck after the await: requests may have arrived together while their
+    // bodies were still streaming. No await may separate this check and claim.
+    if (activeScans >= 1) {
+      respond(res, 429, { error: "Scanner is busy" }, origin)
+      return
+    }
     activeScans++
     try {
       const result = await scan(payload.url)
