@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { ArrowUpRight, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
 
 import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
 import { ScanReport } from "@/components/reports/scan-report"
@@ -34,6 +34,7 @@ export interface AppProps {
 
 function App({ scanExecutor, explanationAdapter }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
+  const [activeFeature, setActiveFeature] = useState(0)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
   const [view, setView] = useState<"home" | "report">("home")
@@ -234,6 +235,69 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               </>
             )}
 
+            {!showingResults && (
+              <section aria-labelledby="workflow-title" className="accesslab-workflow scroll-mt-20">
+                <div className="accesslab-workflow-heading">
+                  <div>
+                    <p className="accesslab-eyebrow">01 / NASIL ÇALIŞIR?</p>
+                    <h2 id="workflow-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Karmaşık kontroller, <span className="text-primary">anlaşılır sonuçlar.</span></h2>
+                  </div>
+                  <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+                    Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.
+                  </p>
+                </div>
+                <div className="accesslab-workflow-body">
+                  <div role="group" aria-label="Analiz süreci" className="accesslab-workflow-steps">
+                    {[
+                      { title: "Tara", icon: ScanSearch, short: "Canlı adres veya demo sayfası" },
+                      { title: "Önceliklendir", icon: ClipboardCheck, short: "Önem derecesi ve etkilenen öğeler" },
+                      { title: "Düzelt", icon: Code2, short: "WCAG referansları ve kod örnekleri" },
+                    ].map((step, index) => (
+                      <button
+                        key={step.title}
+                        type="button"
+                        className={`accesslab-workflow-step ${activeFeature === index ? "is-active" : ""}`}
+                        aria-pressed={activeFeature === index}
+                        onClick={() => setActiveFeature(index)}
+                      >
+                        <span className="accesslab-step-index">0{index + 1}</span>
+                        <span className="accesslab-workflow-step-copy">
+                          <span className="font-semibold">{step.title}</span>
+                          <span className="text-xs text-muted-foreground">{step.short}</span>
+                        </span>
+                        <step.icon className="size-5 shrink-0" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="accesslab-workflow-stage" aria-live="off">
+                    {activeFeature === 0 ? (
+                      <>
+                        <span className="accesslab-stage-tag">SCAN / INPUT</span>
+                        <ScanSearch className="accesslab-stage-icon" aria-hidden="true" />
+                        <p className="accesslab-stage-title">Bir URL. Tek başlangıç noktası.</p>
+                        <p className="accesslab-stage-desc">Herkese açık bir adresi veya örnek sayfaları analiz etmek için seçebilirsin.</p>
+                      </>
+                    ) : activeFeature === 1 ? (
+                      <>
+                        <span className="accesslab-stage-tag">SCAN / RESULTS</span>
+                        <div className="accesslab-stage-visual" aria-hidden="true"><i/><i/><i/></div>
+                        <p className="accesslab-stage-title">Önemli sorunları önce gör.</p>
+                        <p className="accesslab-stage-desc">Gerçek tarama sonuçları, önem derecesi ve etkilenen öğelere göre düzenlenir.</p>
+                      </>
+                    ) : (
+                      <>
+                        <span className="accesslab-stage-tag">SCAN / INSPECT</span>
+                        <Code2 className="accesslab-stage-icon" aria-hidden="true" />
+                        <p className="accesslab-stage-title">Sorunu anlamaktan çözüme.</p>
+                        <p className="accesslab-stage-desc">Kod örneklerini ve kaynak bağlantılarını aynı inceleme alanında karşılaştır.</p>
+                      </>
+                    )}
+                    <span className="accesslab-stage-count">0{activeFeature + 1} / 03</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
             {(showingResults || state.status !== "success") && (
               <div className={showingResults ? "accesslab-report-story" : undefined}>
                 <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
@@ -245,39 +309,47 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
               </div>
             )}
 
-            {!showingResults && <section id="about" className="scroll-mt-20">
-              <Card className="accesslab-panel">
-                <CardHeader>
-                  <CardTitle>AccessLab Hakkında</CardTitle>
-                </CardHeader>
-
-                <CardContent className="space-y-6">
-                  <p className="text-sm text-muted-foreground">
-                    AccessLab, geliştiricilerin web sayfalarındaki erişilebilirlik
-                    sorunlarını incelemesine ve çözüm yöntemlerini öğrenmesine
-                    yardımcı olmak amacıyla geliştirilen bir öğrenci projesidir.
+            {!showingResults && (
+              <section id="about" aria-labelledby="about-title" className="accesslab-about scroll-mt-20">
+                <div className="accesslab-about-intro">
+                  <p className="accesslab-eyebrow">02 / HAKKIMIZDA</p>
+                  <h2 id="about-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Erişilebilir bir web için <span className="text-primary">birlikte üretiyoruz.</span></h2>
+                  <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    AccessLab, web sayfalarındaki erişilebilirlik sorunlarını görünür kılmak ve geliştiricilere çözüm yollarını göstermek için geliştirilmiş bir öğrenci projesidir.
                   </p>
+                  <p className="mt-5 inline-flex items-center gap-2 text-xs text-muted-foreground">
+                    <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+                    Otomatik analiz, manuel erişilebilirlik değerlendirmesinin yerini tutmaz.
+                  </p>
+                </div>
+                <details className="accesslab-about-team" open>
+                  <summary className="accesslab-about-toggle">
+                    <span className="flex flex-col gap-1">
+                      <span className="text-lg font-semibold">Proje ekibi</span>
+                      <span className="text-xs text-muted-foreground">Dört geliştirici · Ön-Yüz Yazılım Geliştirme</span>
+                    </span>
+                    <ChevronDown className="size-5 shrink-0" aria-hidden="true" />
+                  </summary>
+                  <ul className="accesslab-team-list">
+                    {[
+                      { name: "Azra Meryem Akgün", role: "UI/UX ve frontend" },
+                      { name: "Atakan Albayrak", role: "Tarama motoru ve WCAG" },
+                      { name: "İsra Nur Dörma", role: "AI açıklamaları ve değerlendirme" },
+                      { name: "Mustafa Cumhur Özkaya", role: "Backend ve yayın" },
+                    ].map((member, index) => (
+                      <li key={member.name} className="accesslab-team-member">
+                        <span className="accesslab-team-index">0{index + 1}</span>
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="font-medium">{member.name}</span>
+                          <span className="text-xs text-muted-foreground">Ön-Yüz Yazılım Geliştirme · {member.role}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </section>
+            )}
 
-                  <div className="space-y-3">
-                    <h3 className="font-semibold">Proje Ekibi</h3>
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                      {[
-                        { name: "Azra Meryem Akgün", role: "Arayüz tasarımı ve frontend" },
-                        { name: "Atakan Albayrak", role: "Tarama motoru ve WCAG" },
-                        { name: "İsra Nur Dörma", role: "AI açıklamaları ve değerlendirme" },
-                        { name: "Mustafa Cumhur Özkaya", role: "Backend, entegrasyon ve yayın" },
-                      ].map((member) => (
-                        <li key={member.name} className="rounded-xl border bg-muted/30 p-4">
-                          <p className="font-medium">{member.name}</p>
-                          <p className="mt-1 text-sm text-muted-foreground">Ön-Yüz Yazılım Geliştirme</p>
-                          <p className="mt-1 text-sm text-muted-foreground">{member.role}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            </section>}
           </div>
         </SidebarInset>
       </SidebarProvider>
