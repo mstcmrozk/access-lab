@@ -76,16 +76,16 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-8 sm:py-10"
+            className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-7 sm:px-8 sm:py-8"
           >
             <section className="accesslab-hero">
-              <div className="relative z-10 max-w-2xl space-y-5">
+              <div className="relative z-10 max-w-2xl space-y-4">
                 <span className="accesslab-kicker">
                   <Sparkles className="size-3.5" aria-hidden="true" />
                   WEB ACCESSIBILITY / ANALYSIS
                 </span>
                 <div className="space-y-3">
-                  <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                  <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
                     Erişilebilirliği ölç,
                     <span className="block text-primary">sorunları görünür kıl.</span>
                   </h1>
@@ -96,8 +96,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
-                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-emerald-300" aria-hidden="true" /> WCAG odaklı inceleme</span>
-                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-cyan-300" aria-hidden="true" /> Açıklanabilir bulgular</span>
+                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> WCAG odaklı inceleme</span>
+                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> Açıklanabilir bulgular</span>
                 </div>
               </div>
             </section>
