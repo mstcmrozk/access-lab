@@ -312,7 +312,7 @@ function SuccessView({
       : buildExplanationMap(result.violations)
 
   return (
-    <div className="space-y-8" aria-live="polite">
+    <div className="accesslab-results-layout space-y-10" aria-live="polite">
       <section aria-labelledby="summary-title" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
