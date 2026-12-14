@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { ArrowUpRight, Loader2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
@@ -36,7 +36,12 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
-  const showingResults = state.status === "success"
+  const [view, setView] = useState<"home" | "report">("home")
+  const showingResults = state.status === "success" && view === "report"
+
+  useEffect(() => {
+    if (state.status === "success") setView("report")
+  }, [state])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -101,6 +106,19 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> Açıklanabilir bulgular</span>
                 </div>
               </div>
+              <div className="accesslab-hero-preview" aria-hidden="true">
+                <div className="accesslab-preview-browser">
+                  <div className="accesslab-preview-dots"><i/><i/><i/></div>
+                  <div className="accesslab-preview-url"><ScanSearch className="size-4" /> accesslab / inspect</div>
+                  <div className="accesslab-preview-content">
+                    <div className="accesslab-preview-line is-wide" />
+                    <div className="accesslab-preview-line is-medium" />
+                    <div className="accesslab-preview-line is-short" />
+                    <div className="accesslab-preview-check"><ShieldCheck className="size-6" /></div>
+                  </div>
+                  <div className="accesslab-preview-sweep" />
+                </div>
+              </div>
             </section>}
 
             {showingResults && (
@@ -110,16 +128,18 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                   <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-6xl">Tarama tamamlandı.</h1>
                   <p className="mt-3 text-sm text-muted-foreground">Analiz özeti, grafikler ve bulgular aşağıda.</p>
                 </div>
-                <Button variant="outline" type="button" onClick={() => { setTargetUrl(DEFAULT_DEMO_URL); void runScan(DEFAULT_DEMO_URL) }}>
-                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni tarama başlat
+                <Button variant="outline" type="button" onClick={() => setView("home") }>
+                  <ScanSearch className="mr-2 size-4" aria-hidden="true" /> Yeni analiz
                 </Button>
               </div>
             )}
 
+            {!showingResults && (
+              <>
             <section id="new-scan" className="scroll-mt-20">
-              <Card className={showingResults ? "accesslab-compact-rescan" : "accesslab-panel"}>
+              <Card className="accesslab-panel">
                 <CardHeader>
-                  <CardTitle className="text-lg font-semibold">{showingResults ? "Başka adresi tara" : "Yeni Analiz"}</CardTitle>
+                  <CardTitle className="text-lg font-semibold">Yeni Analiz</CardTitle>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
@@ -179,7 +199,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                     </Button>
                   </form>
 
-                  {!showingResults && <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {remoteScanEnabled ? (
                       <>
                         Canlı HTTPS taraması aktif. Örnek: <code>https://www.anadolu.edu.tr</code>.
@@ -189,18 +209,24 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
                         Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.
                       </>
                     )}
-                  </p>}
+                  </p>
                 </CardContent>
               </Card>
             </section>
 
-            <ScanResults
-              state={state}
-              onRetry={handleRetry}
-              explanationAdapter={explanationAdapter}
-            />
+              </>
+            )}
 
-            <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
+            {(showingResults || state.status !== "success") && (
+              <div className={showingResults ? "accesslab-report-story" : undefined}>
+                <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
+              </div>
+            )}
+            {showingResults && (
+              <div className="accesslab-story-section accesslab-story-delay-4">
+                <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
+              </div>
+            )}
 
             {!showingResults && <section id="about" className="scroll-mt-20">
               <Card className="accesslab-panel">
