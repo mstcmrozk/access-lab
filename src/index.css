@@ -212,6 +212,84 @@
   }
 }
 
+/* Scan activity console: indeterminate activity, never a fabricated progress percentage. */
+.accesslab-scan-console {
+  overflow: hidden;
+  border: 1px solid oklch(0.54 0.085 181 / 60%);
+  border-radius: 1rem;
+  background: linear-gradient(140deg, #101c22, #111820 68%, #182027);
+  box-shadow: 0 22px 56px rgb(0 0 0 / 0.2);
+}
+
+.accesslab-scan-visual {
+  background: radial-gradient(circle at center, rgb(72 194 172 / 0.12), transparent 70%);
+}
+
+.accesslab-scan-radar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  border: 1px solid rgb(112 214 193 / 0.3);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 19px, rgb(108 211 192 / 0.12) 20px 21px);
+}
+
+.accesslab-scan-radar-line {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 265deg, rgb(94 218 192 / 0.25) 330deg, transparent 360deg);
+  animation: accesslab-radar 3s linear infinite;
+}
+
+.accesslab-scan-radar svg {
+  position: relative;
+}
+
+.accesslab-live-dot {
+  animation: accesslab-pulse 1.5s ease-in-out infinite;
+}
+
+.accesslab-console-cursor {
+  display: inline-block;
+  color: #83e5cc;
+  animation: accesslab-pulse 0.9s steps(2) infinite;
+}
+
+.accesslab-scan-indeterminate {
+  animation: accesslab-indeterminate 2s ease-in-out infinite alternate;
+}
+
+@keyframes accesslab-radar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes accesslab-pulse {
+  50% { opacity: 0.25; }
+}
+
+@keyframes accesslab-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accesslab-scan-radar-line,
+  .accesslab-live-dot,
+  .accesslab-console-cursor,
+  .accesslab-scan-indeterminate {
+    animation: none;
+  }
+
+  .accesslab-scan-indeterminate {
+    transform: none;
+    width: 100%;
+    opacity: 0.35;
+  }
+}
+
 /* Global Styles */
 @layer base {
   * {
