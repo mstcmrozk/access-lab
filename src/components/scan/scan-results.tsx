@@ -3,6 +3,11 @@ import {
   AlertCircle,
   ClipboardCheck,
   RefreshCw,
+  CheckCircle2,
+  ClipboardList,
+  Layers3,
+  ShieldAlert,
+  ArrowUpRight,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -22,7 +27,7 @@ import {
 } from "@/services/ai-adapter"
 import { buildExplanationMap } from "@/services/explanation"
 import type { Explanation } from "@/types/explanation"
-import type { ScanResult } from "@/types/scan"
+import type { ImpactLevel, ScanResult } from "@/types/scan"
 import type { ScanState } from "@/types/scan-state"
 
 function LoadingSkeleton() {
@@ -60,44 +65,133 @@ function LoadingSkeleton() {
   )
 }
 
-/**
- * This chart counts violated axe rules per impact level.
- * Bars represent proportions of violation RULES, not WCAG compliance.
- */
+const severityLevels = ["critical", "serious", "moderate", "minor", "unknown"] as const
+const severityColors: Record<ImpactLevel, string> = {
+  critical: "#e17170",
+  serious: "#efa66e",
+  moderate: "#d7be74",
+  minor: "#63b8a9",
+  unknown: "#99a6b6",
+}
+
+/** Counts distinct violated axe rules, never computes a WCAG conformity score. */
 function SeverityDistribution({ result }: { result: ScanResult }) {
-  const levels = ["critical", "serious", "moderate", "minor", "unknown"] as const
   const total = result.violations.length
+  const counts = severityLevels.map((level) => ({
+    level,
+    count: result.violations.filter((violation) => violation.impact === level).length,
+  }))
+  const segments = counts.reduce<{ level: ImpactLevel; count: number; start: number }[]>((acc, item) => {
+    const start = acc.length ? acc[acc.length - 1].start + acc[acc.length - 1].count : 0
+    acc.push({ ...item, start })
+    return acc
+  }, [])
 
   return (
-    <section aria-labelledby="severity-chart-title">
+    <section aria-labelledby="severity-chart-title" className="grid gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <Card className="accesslab-panel">
         <CardHeader>
           <h3 id="severity-chart-title" className="text-base font-semibold">Bulguların önem dağılımı</h3>
-          <p className="text-sm text-muted-foreground">
-            Etkilenen öğe değil, ihlal oluşturan kural sayıları gösterilir. Bu grafik bir WCAG uyumluluk puanı değildir.
-          </p>
+          <p className="text-xs text-muted-foreground">İhlal kuralı türleri</p>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4">
+          <div className="relative aspect-square w-full max-w-56" role="img" aria-label={total === 0 ? "Halka grafik: otomatik ihlal bulunmadı" : `Halka grafik: toplam ${total} ihlal kuralı`}>
+            <svg viewBox="0 0 180 180" className="size-full" aria-hidden="true" focusable="false">
+              <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" strokeOpacity="0.09" strokeWidth="19" />
+              {total > 0 && segments.filter((item) => item.count > 0).map(({ level, count, start }) => (
+                <circle
+                  key={level}
+                  cx="90"
+                  cy="90"
+                  r="68"
+                  fill="none"
+                  stroke={severityColors[level]}
+                  strokeWidth="19"
+                  pathLength={100}
+                  strokeDasharray={`${(count / total) * 100} ${100 - (count / total) * 100}`}
+                  strokeDashoffset={-((start / total) * 100)}
+                  transform="rotate(-90 90 90)"
+                />
+              ))}
+              <text x="90" y="88" fill="currentColor" textAnchor="middle" fontSize="33" fontWeight="700">{total}</text>
+              <text x="90" y="109" fill="currentColor" opacity=".7" textAnchor="middle" fontSize="11">bulgu türü</text>
+            </svg>
+          </div>
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+            {counts.filter((item) => item.count > 0).map(({ level, count }) => (
+              <span key={level} className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: severityColors[level] }} aria-hidden="true" />
+                {impactLabels[level]} <strong className="text-foreground">{count}</strong>
+              </span>
+            ))}
+            {total === 0 && <span className="text-xs text-muted-foreground">Otomatik bulgu yok</span>}
+          </div>
+        </CardContent>
+      </Card>
+      <Card className="accesslab-panel">
+        <CardHeader>
+          <h3 className="text-base font-semibold">Önem derecelerine göre</h3>
+          <p className="text-xs text-muted-foreground">Her çubuk toplam bulgu türüne göre oranlanır.</p>
         </CardHeader>
         <CardContent>
-          <ul aria-label="Önem derecesine göre ihlal kuralları" className="space-y-4">
-            {levels.map((level) => {
-              const count = result.violations.filter(v => v.impact === level).length
-              const share = total ? Math.round((count / total) * 100) : 0
+          <ul aria-label="Önem derecesine göre ihlal kuralları" className="space-y-5">
+            {counts.map(({ level, count }) => {
+              const share = total ? (count / total) * 100 : 0
               return (
-                <li key={level} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 sm:grid-cols-[7rem_1fr_3rem]">
-                  <span className="text-sm font-medium">{impactLabels[level]}</span>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                    <div className={`accesslab-severity-bar accesslab-severity-${level}`} style={{ width: `${share}%` }} />
+                <li key={level} className="space-y-2">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-2.5 rounded-full" style={{ backgroundColor: severityColors[level] }} aria-hidden="true" />
+                      {impactLabels[level]}
+                    </span>
+                    <span className="tabular-nums text-muted-foreground" aria-label={`${impactLabels[level]}: ${count} bulgu türü`}>{count} <span aria-hidden="true">/ {total}</span></span>
                   </div>
-                  <span className="text-right text-sm font-semibold tabular-nums" aria-label={`${impactLabels[level]}: ${count} bulgu türü`}>{count}</span>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    <div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: severityColors[level] }} />
+                  </div>
                 </li>
               )
             })}
           </ul>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Toplam {total} ihlal kuralı · Geçen kurallar ve manuel kontroller bu dağılıma dahil değildir.
-          </p>
+          <p className="mt-6 text-xs text-muted-foreground">Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.</p>
         </CardContent>
       </Card>
+    </section>
+  )
+}
+
+function PriorityFindings({ result }: { result: ScanResult }) {
+  const ranks: Record<ImpactLevel, number> = { critical: 0, serious: 1, moderate: 2, minor: 3, unknown: 4 }
+  const top = [...result.violations]
+    .sort((a, b) => ranks[a.impact] - ranks[b.impact] || b.nodeCount - a.nodeCount)
+    .slice(0, 3)
+  return (
+    <section aria-labelledby="priority-title" className="accesslab-priority">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 id="priority-title" className="text-base font-semibold">Öncelikli bulgular</h3>
+        <a href="#findings" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+          Tüm bulguları gör <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
+      </div>
+      {top.length === 0 ? (
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+          <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.</p>
+        </div>
+      ) : (
+        <ol className="grid gap-3 md:grid-cols-3">
+          {top.map((violation, index) => (
+            <li key={violation.ruleId} className="accesslab-priority-card">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">ÖNCELİK {index + 1}</span>
+                <span className="rounded-full border px-2 py-1 text-xs font-medium" style={{ borderColor: severityColors[violation.impact], color: severityColors[violation.impact] }}>{impactLabels[violation.impact]}</span>
+              </div>
+              <h4 className="line-clamp-2 font-semibold leading-snug">{violation.description}</h4>
+              <p className="mt-2 text-xs text-muted-foreground">{violation.nodeCount} etkilenen öğe · {violation.ruleId}</p>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }
@@ -143,67 +237,36 @@ function SuccessView({
 
   return (
     <div className="space-y-8" aria-live="polite">
-      <section aria-labelledby="summary-title">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 id="summary-title" className="text-xl font-semibold">
-              Analiz Özeti
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Hedef: <span className="font-medium text-foreground">{result.targetTitle}</span>{" "}
-              (<code>{result.targetUrl}</code>) — {formatScanTime(result.scannedAt)}
-            </p>
+      <section aria-labelledby="summary-title" className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">Analiz sonuçları</h2>
+            <p className="mt-1 break-all text-xs text-muted-foreground">{result.targetTitle} · {formatScanTime(result.scannedAt)}</p>
           </div>
+          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">Otomatik tarama</span>
         </div>
-
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                İhlal Kuralı Sayısı
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{result.summary.violationRuleCount}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Etkilenen Öğe Sayısı
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{result.summary.affectedNodeCount}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Geçen Otomatik Kurallar
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{result.summary.passedRuleCount}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                İncelenmesi Gereken
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{result.summary.incompleteCount}</p>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {([
+            { title: "İhlal Kuralı Sayısı", value: result.summary.violationRuleCount, icon: ShieldAlert, accent: "text-rose-300" },
+            { title: "Etkilenen Öğe Sayısı", value: result.summary.affectedNodeCount, icon: Layers3, accent: "text-amber-300" },
+            { title: "Geçen Otomatik Kurallar", value: result.summary.passedRuleCount, icon: CheckCircle2, accent: "text-teal-300" },
+            { title: "İncelenmesi Gereken", value: result.summary.incompleteCount, icon: ClipboardList, accent: "text-sky-300" },
+          ]).map(({ title, value, icon: Icon, accent }) => (
+            <Card key={title} className="accesslab-metric">
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
+                <Icon className={`size-5 shrink-0 ${accent}`} aria-hidden="true" />
+              </CardHeader>
+              <CardContent>
+                <p className="text-3xl font-semibold tabular-nums">{value}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </section>
 
       <SeverityDistribution result={result} />
+      <PriorityFindings result={result} />
 
       <section id="findings" className="scroll-mt-20">
         <FindingsPanel
@@ -214,21 +277,18 @@ function SuccessView({
       </section>
 
       <section aria-labelledby="manual-checks-title">
-        <Card>
-          <CardHeader>
-            <CardTitle id="manual-checks-title" className="flex items-center gap-2">
-              <ClipboardCheck className="size-5" aria-hidden="true" />
-              Manuel Kontrol Gerektiren WCAG 2.2 Alanları
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-              {result.manualChecksRequired.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <details className="rounded-xl border border-border bg-card p-4">
+          <summary id="manual-checks-title" className="flex cursor-pointer items-center gap-2 font-semibold">
+            <ClipboardCheck className="size-5 text-primary" aria-hidden="true" />
+            Manuel Kontrol Gerektiren WCAG 2.2 Alanları
+            <span className="ml-auto text-xs font-normal text-muted-foreground">{result.manualChecksRequired.length} kontrol</span>
+          </summary>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+            {result.manualChecksRequired.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
       </section>
     </div>
   )
