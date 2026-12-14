@@ -76,7 +76,7 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-7 sm:px-8 sm:py-8"
+            className="accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10"
           >
             <section className="accesslab-hero">
               <div className="relative z-10 max-w-2xl space-y-4">

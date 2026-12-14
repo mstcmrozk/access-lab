@@ -98,7 +98,9 @@ describe("App tarama entegrasyonu", () => {
 
     expect(screen.getByRole("button", { name: /Taranıyor.../i })).toBeDisabled()
     expect(screen.getByLabelText("Analiz özeti yükleniyor")).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Tarama çalışma alanı" })).toHaveAttribute("aria-modal", "true")
     expect(screen.getByRole("group", { name: "Tarama durum ekranı" })).toBeInTheDocument()
+    expect(document.querySelector(".accesslab-scan-workspace")).toBeInTheDocument()
     expect(screen.getByText("Tarama isteği başlatıldı.")).toBeInTheDocument()
     expect(screen.getByText(/Hedef işleniyor; tarama sonucunu bekliyoruz/)).toBeInTheDocument()
     expect(screen.getByText(/aşamalarını ayrı ayrı bildirmiyor/)).toBeInTheDocument()
