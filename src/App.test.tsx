@@ -124,7 +124,7 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "image-alt bulgusunun detaylarını aç" }))
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(screen.getByText("Statik açıklama")).toBeInTheDocument()
-    expect(screen.getByText('<img src="x" onerror="window.__xss=true">')).toBeInTheDocument()
+    expect(screen.getAllByText('<img src="x" onerror="window.__xss=true">').some((node) => node.tagName === "CODE")).toBe(true)
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
   })
 
