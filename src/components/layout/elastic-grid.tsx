@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react"
 
 /**
- * Decorative elastic mesh: simulated 2D projection of a flexible surface.
- * Invisible traveling gravity wells distort the SAME grid vertices.
- * There are no overlaid grid patches, glowing dots, or cursor-like objects.
+ * One elastic lattice shown only in selected ambient zones.
+ * The pointer acts as an INVISIBLE weight: nearby vertices curve inward.
+ * No dots, floating patches, or automatic moving distortions.
  */
 export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -12,142 +12,182 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     const canvas = canvasRef.current
     if (!canvas) return
 
-    // Canvas has no drawing context under some test/server environments.
-    let ctx: CanvasRenderingContext2D | null = null
+    let context: CanvasRenderingContext2D | null = null
     try {
-      ctx = canvas.getContext("2d", { alpha: true })
+      context = canvas.getContext("2d", { alpha: true })
     } catch {
       return
     }
-    if (!ctx) return
-    const context = ctx
-
-    const media = typeof window.matchMedia === "function"
+    if (!context) return
+    const ctx = context
+    const reduceMotion = typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)") : null
-    let reduced = media?.matches ?? false
+    let reduced = reduceMotion?.matches ?? false
     let width = 0
     let height = 0
     let frame = 0
-    let previous = 0
-    let time = 0
     let disposed = false
+    let pointerPresent = false
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+    let strength = 0
+    let targetStrength = 0
 
-    const readSize = () => {
-      const bounds = canvas.getBoundingClientRect()
-      width = Math.max(1, bounds.width)
-      height = Math.max(1, bounds.height)
-      // Avoid full-resolution 4K/retina canvases on long report pages.
-      const scale = Math.min(window.devicePixelRatio || 1, 1.25)
-      canvas.width = Math.round(width * scale)
-      canvas.height = Math.round(height * scale)
-      context.setTransform(scale, 0, 0, scale, 0, 0)
-    }
-
-    type Well = { x: number; y: number; radius: number; depth: number }
-    const wellsAt = (t: number): Well[] => {
-      const span = Math.min(width, 1050)
-      // Constant angular movement: wells never freeze or jump between points.
+    const zones = () => {
+      // These positions match the CSS radial alpha masks and preserve the
+      // original page gradients outside the three mesh areas.
+      const radius = Math.min(Math.max(width * 0.24, 160), 390)
       return [
-        { x: width * (0.78 + 0.11 * Math.sin(t * 0.39)), y: height * 0.13 + 80 * Math.cos(t * 0.44), radius: span * (0.22 + 0.045 * Math.sin(t * 0.28 + 0.2)), depth: 0.38 },
-        { x: width * (0.23 + 0.13 * Math.cos(t * 0.31 + 1.4)), y: height * 0.50 + 110 * Math.sin(t * 0.36 + 0.4), radius: span * (0.25 + 0.065 * Math.sin(t * 0.23 + 2.1)), depth: 0.42 },
-        { x: width * (0.68 + 0.12 * Math.sin(t * 0.33 + 2.7)), y: height * 0.83 + 95 * Math.cos(t * 0.41 + 1.2), radius: span * (0.23 + 0.06 * Math.cos(t * 0.26 + 1.5)), depth: 0.34 },
+        { x: width * 0.80, y: height * 0.12, rx: radius * 1.12, ry: Math.min(radius * 1.15, 380) },
+        { x: width * 0.22, y: height * 0.51, rx: radius, ry: Math.min(radius * 1.10, 370) },
+        { x: width * 0.75, y: height * 0.85, rx: radius * 1.12, ry: Math.min(radius * 1.15, 380) },
       ]
     }
 
-    const bend = (x: number, y: number, wells: Well[]) => {
-      let px = x
-      let py = y
-      let influence = 0
-      for (const well of wells) {
-        const dx = x - well.x
-        const dy = y - well.y
-        const d2 = dx * dx + dy * dy
-        const strength = Math.exp(-d2 / (2 * well.radius * well.radius))
-        // A tensioned fabric contracts toward an invisible weighted point.
-        // The off-axis vertical shift conveys a sunken surface in projection.
-        px -= dx * strength * well.depth
-        py -= dy * strength * well.depth
-        py += 19 * strength * well.depth
-        influence = Math.max(influence, strength)
-      }
-      return { x: px, y: py, influence }
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      width = Math.max(rect.width, 1)
+      height = Math.max(rect.height, 1)
+      // Bound resolution on long pages and high-density devices.
+      const scale = Math.min(window.devicePixelRatio || 1, 1.25)
+      canvas.width = Math.round(width * scale)
+      canvas.height = Math.round(height * scale)
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      draw()
     }
 
-    const draw = () => {
-      if (!width || !height) return
-      context.clearRect(0, 0, width, height)
-      const theme = getComputedStyle(document.documentElement)
-      const primary = theme.getPropertyValue("--primary").trim() || "#b5de86"
-      const light = document.documentElement.classList.contains("light")
-      const wells = wellsAt(time)
-      const step = width < 600 ? 34 : 44
-      // Limit the drawn area around the deformations, keeping reading zones calm.
-      const xMin = -step, xMax = width + step
-      const yMin = -step, yMax = height + step
-
-      // Draw the elastic lattice itself (not three additional nested matrices).
-      context.lineWidth = light ? 0.95 : 0.8
-      context.strokeStyle = primary
-      context.lineCap = "round"
-      for (let x = xMin; x <= xMax; x += step) {
-        context.beginPath()
-        let intensity = 0
-        for (let y = yMin; y <= yMax; y += 12) {
-          const p = bend(x, y, wells)
-          intensity = Math.max(intensity, p.influence)
-          if (y === yMin) context.moveTo(p.x, p.y)
-          else context.lineTo(p.x, p.y)
-        }
-        context.globalAlpha = (light ? 0.10 : 0.09) + intensity * (light ? 0.22 : 0.30)
-        context.stroke()
+    const warp = (x: number, y: number) => {
+      if (strength < 0.003) return { x, y }
+      const dx = x - currentX
+      const dy = y - currentY
+      const radius = 165
+      const weight = strength * Math.exp(-(dx * dx + dy * dy) / (2 * radius * radius))
+      return {
+        x: x - dx * weight * 0.55,
+        y: y - dy * weight * 0.55 + weight * 15,
       }
-      for (let y = yMin; y <= yMax; y += step) {
-        context.beginPath()
-        let intensity = 0
-        for (let x = xMin; x <= xMax; x += 12) {
-          const p = bend(x, y, wells)
-          intensity = Math.max(intensity, p.influence)
-          if (x === xMin) context.moveTo(p.x, p.y)
-          else context.lineTo(p.x, p.y)
-        }
-        context.globalAlpha = (light ? 0.10 : 0.09) + intensity * (light ? 0.22 : 0.30)
-        context.stroke()
-      }
-      context.globalAlpha = 1
     }
 
-    const animate = (stamp: number) => {
-      if (disposed) return
-      if (stamp - previous >= 32) { // ~30 fps, sufficient for slow atmospheric motion.
-        const dt = previous ? Math.min((stamp - previous) / 1000, 0.05) : 0
-        time += dt
+    function draw() {
+      if (!width || !height || disposed) return
+      ctx.clearRect(0, 0, width, height)
+      const style = getComputedStyle(document.documentElement)
+      ctx.strokeStyle = style.getPropertyValue("--primary").trim() || "#b5de86"
+      ctx.lineWidth = document.documentElement.classList.contains("light") ? 1.05 : 0.9
+      ctx.lineJoin = "round"
+      ctx.globalAlpha = document.documentElement.classList.contains("light") ? 0.32 : 0.29
+
+      const step = width < 650 ? 34 : 43
+      const sample = 11
+      for (const zone of zones()) {
+        // Localized geometry: render only the three intentional accents.
+        // A soft CSS mask, not a rectangular clipping edge, fades the lattice.
+        const x0 = Math.max(0, Math.floor((zone.x - zone.rx * 1.5) / step) * step)
+        const x1 = Math.min(width, zone.x + zone.rx * 1.5)
+        const y0 = Math.max(0, Math.floor((zone.y - zone.ry * 1.5) / step) * step)
+        const y1 = Math.min(height, zone.y + zone.ry * 1.5)
+        for (let x = x0; x <= x1; x += step) {
+          ctx.beginPath()
+          let first = true
+          for (let y = y0; y <= y1; y += sample) {
+            const p = warp(x, y)
+            if (first) { ctx.moveTo(p.x, p.y); first = false }
+            else ctx.lineTo(p.x, p.y)
+          }
+          ctx.stroke()
+        }
+        for (let y = y0; y <= y1; y += step) {
+          ctx.beginPath()
+          let first = true
+          for (let x = x0; x <= x1; x += sample) {
+            const p = warp(x, y)
+            if (first) { ctx.moveTo(p.x, p.y); first = false }
+            else ctx.lineTo(p.x, p.y)
+          }
+          ctx.stroke()
+        }
+      }
+      ctx.globalAlpha = 1
+    }
+
+    const tick = () => {
+      frame = 0
+      if (disposed || !motionOn || reduced) return
+      const easing = 0.15
+      currentX += (targetX - currentX) * easing
+      currentY += (targetY - currentY) * easing
+      strength += (targetStrength - strength) * 0.12
+      draw()
+      const hasMovement = Math.abs(targetX - currentX) + Math.abs(targetY - currentY) > 0.6
+      if (hasMovement || Math.abs(targetStrength - strength) > 0.006) {
+        frame = requestAnimationFrame(tick)
+      }
+    }
+
+    const schedule = () => {
+      if (motionOn && !reduced && !frame) frame = requestAnimationFrame(tick)
+    }
+
+    const pointer = (event: PointerEvent) => {
+      // Hover pointers only; touch scrolling must remain uninterrupted.
+      if (event.pointerType === "touch" || !motionOn || reduced) return
+      const rect = canvas.getBoundingClientRect()
+      targetX = event.clientX - rect.left
+      targetY = event.clientY - rect.top
+      pointerPresent = targetX >= 0 && targetY >= 0 && targetX <= width && targetY <= height
+      // Only react while hovering close to one of the mesh zones.
+      const nearZone = zones().some(zone => {
+        const dx = (targetX - zone.x) / (zone.rx * 1.16)
+        const dy = (targetY - zone.y) / (zone.ry * 1.16)
+        return dx * dx + dy * dy < 1
+      })
+      targetStrength = pointerPresent && nearZone ? 1 : 0
+      if (strength < 0.005 && targetStrength > 0) {
+        currentX = targetX
+        currentY = targetY
+      }
+      schedule()
+    }
+
+    const clearPointer = () => {
+      pointerPresent = false
+      targetStrength = 0
+      schedule()
+    }
+
+    const syncMotion = () => {
+      reduced = reduceMotion?.matches ?? false
+      if (!motionOn || reduced) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        targetStrength = strength = 0
         draw()
-        previous = stamp
+      } else {
+        schedule()
       }
-      frame = requestAnimationFrame(animate)
     }
-
-    const updateMotion = () => {
-      reduced = media?.matches ?? false
-      cancelAnimationFrame(frame)
-      previous = 0
-      if (motionOn && !reduced) frame = requestAnimationFrame(animate)
-      else draw()
-    }
-    const resize = () => { readSize(); draw() }
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null
     observer?.observe(canvas)
     window.addEventListener("resize", resize)
-    media?.addEventListener?.("change", updateMotion)
-    readSize()
-    updateMotion()
+    window.addEventListener("scroll", clearPointer, { passive: true })
+    window.addEventListener("pointermove", pointer, { passive: true })
+    window.addEventListener("blur", clearPointer)
+    document.addEventListener("pointerleave", clearPointer)
+    reduceMotion?.addEventListener?.("change", syncMotion)
+    resize()
 
     return () => {
       disposed = true
       cancelAnimationFrame(frame)
       observer?.disconnect()
       window.removeEventListener("resize", resize)
-      media?.removeEventListener?.("change", updateMotion)
+      window.removeEventListener("scroll", clearPointer)
+      window.removeEventListener("pointermove", pointer)
+      window.removeEventListener("blur", clearPointer)
+      document.removeEventListener("pointerleave", clearPointer)
+      reduceMotion?.removeEventListener?.("change", syncMotion)
     }
   }, [motionOn])
 
