@@ -1,4 +1,5 @@
 
+import { useUi } from "@/lib/ui-preferences"
 import { Download, FileBarChart2, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -20,6 +21,7 @@ export function ScanReport({
   onRescan,
   onExportJson,
 }: Props) {
+  const { t } = useUi()
   const isLoading = status === "loading"
 
   const handleExport = () => {
@@ -59,7 +61,7 @@ export function ScanReport({
                 className="size-5 shrink-0"
                 aria-hidden="true"
               />
-              Tarama Raporu
+              {t("Tarama Raporu")}
             </h2>
 
             {result && (
@@ -72,7 +74,7 @@ export function ScanReport({
                   className="min-h-10"
                 >
                   <Download aria-hidden="true" />
-                  JSON İndir
+                  {t("JSON İndir")}
                 </Button>
 
                 <Button
@@ -86,7 +88,7 @@ export function ScanReport({
                     className={isLoading ? "animate-spin" : undefined}
                     aria-hidden="true"
                   />
-                  {isLoading ? "Tarama sürüyor" : "Tekrar Tara"}
+                  {t(isLoading ? "Tarama sürüyor" : "Tekrar Tara")}
                 </Button>
               </div>
             )}
@@ -97,8 +99,8 @@ export function ScanReport({
           {!result ? (
             <p className="text-muted-foreground">
               {isLoading
-                ? "İlk tarama sürüyor. Tamamlandığında rapor burada gösterilecek."
-                : "Henüz rapor yok. Bir web sayfasını başarıyla taradıktan sonra rapor burada gösterilecek."}
+                ? t("İlk tarama sürüyor. Tamamlandığında rapor burada gösterilecek.")
+                : t("Henüz rapor yok. Bir web sayfasını başarıyla taradıktan sonra rapor burada gösterilecek.")}
             </p>
           ) : (
             <>
@@ -132,13 +134,13 @@ export function ScanReport({
               </div>
 
               <dl
-                aria-label="Rapor özeti"
+                aria-label={t("Rapor özeti")}
                 className="grid grid-cols-2 gap-3 lg:grid-cols-4"
               >
                 {metrics.map(([label, value]) => (
                   <div key={label} className="rounded-lg border p-3">
                     <dt className="text-sm text-muted-foreground">
-                      {label}
+                      {t(label)}
                     </dt>
                     <dd className="mt-2 text-2xl font-bold">
                       {value}
@@ -155,7 +157,7 @@ export function ScanReport({
                   id="report-impact-title"
                   className="font-semibold"
                 >
-                  Önem derecesine göre bulgu türleri
+                  {t("Önem derecesine göre bulgu türleri")}
                 </h3>
 
                 <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -170,7 +172,7 @@ export function ScanReport({
                       className="rounded-lg bg-muted p-3"
                     >
                       <dt className="text-sm text-muted-foreground">
-                        {label}
+                        {t(label)}
                       </dt>
                       <dd className="mt-1 text-xl font-semibold">
                         {
@@ -193,7 +195,7 @@ export function ScanReport({
                   id="report-findings-title"
                   className="font-semibold"
                 >
-                  Rapor bulguları
+                  {t("Rapor bulguları")}
                 </h3>
 
                 <p className="text-sm text-muted-foreground">
@@ -215,8 +217,8 @@ export function ScanReport({
                   >
                     <summary className="cursor-pointer break-words rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                       {violation.ruleId} —{" "}
-                      {impactLabels[violation.impact]} —{" "}
-                      {violation.nodeCount} etkilenen öğe
+                      {t(impactLabels[violation.impact])} —{" "}
+                      {violation.nodeCount} {t("etkilenen öğe")}
                     </summary>
 
                     <div className="mt-4 space-y-3">
@@ -227,7 +229,7 @@ export function ScanReport({
                       </p>
 
                       <p className="break-words text-sm">
-                        WCAG etiketleri:{" "}
+                        {t("WCAG etiketleri:")}{" "}
                         {violation.wcagTags.join(", ") ||
                           "Belirtilmemiş"}
                       </p>
@@ -238,9 +240,9 @@ export function ScanReport({
                           className="min-w-0 space-y-2 rounded-lg bg-muted p-3"
                         >
                           <p className="break-all text-xs">
-                            Öğe {index + 1}:{" "}
+                            {t("Öğe")} {index + 1}:{" "}
                             {node.target.join(" → ") ||
-                              "Seçici belirtilmemiş"}
+                              t("Seçici belirtilmemiş")}
                           </p>
 
                           <pre className="overflow-x-auto text-xs">
@@ -265,7 +267,7 @@ export function ScanReport({
                   id="report-manual-title"
                   className="font-semibold"
                 >
-                  Manuel kontrol listesi
+                  {t("Manuel kontrol listesi")}
                 </h3>
 
                 {result.manualChecksRequired.length > 0 ? (
