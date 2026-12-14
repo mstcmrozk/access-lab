@@ -55,7 +55,8 @@ function App({ scanExecutor, explanationAdapter }: AppProps) {
     setView(shouldShowReport ? "report" : "home")
     const targetId = destination === "home" ? "overview" : destination === "scan" ? "new-scan" : destination === "about" ? "about" : destination
     window.setTimeout(() => {
-      document.getElementById(shouldShowReport ? targetId : destination === "findings" || destination === "reports" ? "overview" : targetId)?.scrollIntoView({ block: "start" })
+      const targetElement = document.getElementById(shouldShowReport ? targetId : destination === "findings" || destination === "reports" ? "overview" : targetId)
+      targetElement?.scrollIntoView?.({ block: "start" })
     }, 0)
   }
 
