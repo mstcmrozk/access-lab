@@ -115,8 +115,8 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
                   </div>
                 </div>
                 <p className="max-w-xl text-xs leading-relaxed text-slate-400">
-                  Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.
-                  Bu panel yalnızca bilinen işlem durumunu gösterir.
+                  {t("Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.")}{" "}
+                  {t("Bu panel yalnızca bilinen işlem durumunu gösterir.")}
                 </p>
               </div>
             </div>
@@ -193,7 +193,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
                 />
               ))}
               <text x="90" y="88" fill="currentColor" textAnchor="middle" fontSize="33" fontWeight="700">{total}</text>
-              <text x="90" y="109" fill="currentColor" opacity=".7" textAnchor="middle" fontSize="11">bulgu türü</text>
+              <text x="90" y="109" fill="currentColor" opacity=".7" textAnchor="middle" fontSize="11">{t("bulgu türü")}</text>
             </svg>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
@@ -232,7 +232,7 @@ function SeverityDistribution({ result }: { result: ScanResult }) {
               )
             })}
           </ul>
-          <p className="mt-6 text-xs text-muted-foreground">Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.</p>
+          <p className="mt-6 text-xs text-muted-foreground">{t("Bu grafik bir WCAG uyumluluk puanı değildir. Manuel doğrulama gerekir.")}</p>
         </CardContent>
       </Card>
     </section>
@@ -256,18 +256,18 @@ function PriorityFindings({ result }: { result: ScanResult }) {
       {top.length === 0 ? (
         <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
           <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.</p>
+          <p className="text-sm text-muted-foreground">{t("Otomatik ihlal bulunmadı. Manuel erişilebilirlik kontrolleri yine de gerekli.")}</p>
         </div>
       ) : (
         <ol className="grid gap-3 md:grid-cols-3">
           {top.map((violation, index) => (
             <li key={violation.ruleId} className="accesslab-priority-card">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">ÖNCELİK {index + 1}</span>
+                <span className="text-xs font-medium text-muted-foreground">{t("ÖNCELİK")} {index + 1}</span>
                 <span className="rounded-full border px-2 py-1 text-xs font-medium" style={{ borderColor: severityColors[violation.impact], color: severityColors[violation.impact] }}>{t(impactLabels[violation.impact])}</span>
               </div>
               <h4 className="line-clamp-2 font-semibold leading-snug">{violation.description}</h4>
-              <p className="mt-2 text-xs text-muted-foreground">{violation.nodeCount} etkilenen öğe · {violation.ruleId}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{violation.nodeCount} {t("etkilenen öğe")} · {violation.ruleId}</p>
             </li>
           ))}
         </ol>
@@ -390,9 +390,9 @@ export function ScanResults({
       <section id="findings" aria-live="polite" className="accesslab-idle-hint">
         <ScanSearch className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">
-          Başlamak için yukarıdan bir demo sayfası seçip{" "}
-          <strong className="font-medium text-foreground">Analiz Et</strong>{" "}
-          düğmesine tıklayın.
+          {t("Başlamak için yukarıdan bir demo sayfası seçip")}{" "}
+          <strong className="font-medium text-foreground">{t("Analiz Et")}</strong>{" "}
+          {t("düğmesine tıklayın.")}
         </p>
       </section>
     )
@@ -415,7 +415,7 @@ export function ScanResults({
           <CardContent className="space-y-4">
             <p className="text-sm text-foreground">{state.message}</p>
             <p className="text-xs text-muted-foreground">
-              Hedef: <code>{state.targetUrl || "(boş)"}</code>
+              {t("Hedef:")} <code>{state.targetUrl || "(boş)"}</code>
             </p>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               <RefreshCw className="mr-2 size-4" aria-hidden="true" />
