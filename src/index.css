@@ -1046,8 +1046,11 @@
    Unlike the previous brightness pulse, neither the point nor the route pauses. */
 .accesslab-grid-wave {
   animation: none;
-  opacity: .31;
+  opacity: 1;
   will-change: auto;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--primary) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--primary) 14%, transparent) 1px, transparent 1px);
 }
 .accesslab-grid-wave.is-one,
 .accesslab-grid-wave.is-two,
@@ -1057,8 +1060,8 @@
 .accesslab-grid-tracer {
   position: absolute;
   z-index: 2;
-  left: 12%;
-  top: 19%;
+  left: 22%;
+  top: 25%;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1079,11 +1082,11 @@
   animation-delay: -12s;
 }
 @keyframes accesslab-trace-path {
-  0%   { left: 12%; top: 19%; }
-  28%  { left: 86%; top: 19%; }
-  50%  { left: 86%; top: 79%; }
-  78%  { left: 12%; top: 79%; }
-  100% { left: 12%; top: 19%; }
+  0%   { left: 22%; top: 25%; }
+  28%  { left: 78%; top: 25%; }
+  50%  { left: 78%; top: 75%; }
+  78%  { left: 22%; top: 75%; }
+  100% { left: 22%; top: 25%; }
 }
 
 /* Atmospheric sections share one continuous page surface.
@@ -1165,7 +1168,7 @@
   border: 0;
   box-shadow: none;
 }
-:root.light .accesslab-grid-wave { opacity: .38; }
+:root.light .accesslab-grid-wave { opacity: 1; }
 :root.light .accesslab-grid-tracer {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 17%, transparent),
     0 0 15px 7px color-mix(in srgb, var(--primary) 37%, transparent);
