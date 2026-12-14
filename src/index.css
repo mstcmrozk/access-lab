@@ -1073,6 +1073,28 @@
   animation: accesslab-trace-path 17s linear infinite;
   will-change: transform;
 }
+/* A sharp moving node in the center of the illuminated cells follows the same path. */
+.accesslab-grid-wave::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: clamp(155px, 18vw, 260px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%,
+    var(--primary) 0 3px,
+    color-mix(in srgb, var(--primary) 66%, transparent) 4px 8px,
+    color-mix(in srgb, var(--primary) 20%, transparent) 14px,
+    transparent 34px);
+  opacity: .78;
+  animation: accesslab-trace-path 17s linear infinite;
+  will-change: transform;
+}
+.accesslab-grid-wave.is-one::before { animation-duration: 17s; animation-delay: -2s; }
+.accesslab-grid-wave.is-two::before { animation-duration: 19s; animation-delay: -11s; }
+.accesslab-grid-wave.is-three::before { animation-duration: 23s; animation-delay: -7s; }
 .accesslab-grid-wave.is-one::after { animation-duration: 17s; animation-delay: -2s; }
 .accesslab-grid-wave.is-two::after { animation-duration: 19s; animation-delay: -11s; }
 .accesslab-grid-wave.is-three::after { animation-duration: 23s; animation-delay: -7s; }
@@ -1089,6 +1111,7 @@
 }
 :root.light .accesslab-grid-wave { opacity: .16; }
 :root.light .accesslab-grid-wave::after { opacity: .8; }
+:root.light .accesslab-grid-wave::before { opacity: .85; }
 
 /* Unified, edgeless section treatment: background colors originate inside
    each section, then fade outward before reaching the container boundaries.
@@ -1154,11 +1177,12 @@
 }
 
 /* Explicit motion opt-out remains authoritative even over animated pseudo-elements. */
-:root[data-ambient-motion="off"] .accesslab-grid-wave::after { animation: none !important; opacity: .22; transform: translate3d(60%,45%,0); }
+:root[data-ambient-motion="off"] .accesslab-grid-wave::after,
+:root[data-ambient-motion="off"] .accesslab-grid-wave::before { animation: none !important; opacity: .22; transform: translate3d(60%,45%,0); }
 @media (prefers-reduced-motion: reduce) {
-  .accesslab-grid-wave::after { animation: none !important; opacity: .24; transform: translate3d(60%,45%,0); }
+  .accesslab-grid-wave::after, .accesslab-grid-wave::before { animation: none !important; opacity: .24; transform: translate3d(60%,45%,0); }
 }
 @media (max-width: 700px) {
-  .accesslab-grid-wave::after { width: 150px; }
+  .accesslab-grid-wave::after, .accesslab-grid-wave::before { width: 150px; }
   .accesslab-home-page .accesslab-about::after { inset: -8% -5%; }
 }
