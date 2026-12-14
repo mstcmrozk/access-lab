@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import {
   AlertCircle,
   ClipboardCheck,
@@ -11,7 +12,6 @@ import {
   Terminal,
   Activity,
   Check,
-  Clock3,
   ScanSearch,
 } from "lucide-react"
 
@@ -22,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { FindingsPanel } from "@/components/findings/findings-panel"
 import { formatScanTime, impactLabels } from "@/lib/scan-display"
 import {
@@ -37,81 +36,107 @@ import type { ScanState } from "@/types/scan-state"
 
 function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
   const [seconds, setSeconds] = useState(0)
+  const workspaceRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000)
-    return () => window.clearInterval(timer)
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const appRoot = document.getElementById("root")
+    // Render the workspace outside #root so the underlying app can be made inert.
+    appRoot?.setAttribute("inert", "")
+    workspaceRef.current?.focus()
+    return () => {
+      window.clearInterval(timer)
+      appRoot?.removeAttribute("inert")
+      previousFocus?.focus()
+    }
   }, [])
 
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0")
+  const remainingSeconds = String(seconds % 60).padStart(2, "0")
+
   return (
-    <section id="findings" aria-label="Analiz özeti yükleniyor" className="scroll-mt-20 space-y-4">
-      <div className="accesslab-scan-console" role="group" aria-label="Tarama durum ekranı">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-teal-400/10 text-teal-200">
-              <Terminal className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-mono text-sm font-semibold tracking-wide text-white">ACCESSLAB / SCANNER</h2>
-              <p className="text-xs text-slate-400">İşlem durumu · canlı yanıt bekleniyor</p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 px-3 py-1 font-mono text-xs text-teal-200">
-            <span className="accesslab-live-dot size-2 rounded-full bg-teal-300" aria-hidden="true" />
-            ÇALIŞIYOR
-          </span>
-        </div>
-        <div className="grid gap-5 px-5 py-6 md:grid-cols-[1fr_180px]">
-          <div className="min-w-0 space-y-5">
-            <p className="break-all font-mono text-xs text-slate-400">
-              <span className="text-teal-300">$</span> scan --target "{targetUrl}"
-            </p>
-            <ol className="space-y-4 font-mono text-sm">
-              <li className="flex items-start gap-3 text-teal-200">
-                <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>Tarama isteği başlatıldı.</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-teal-200" aria-hidden="true" />
-                <span>Hedef işleniyor; tarama sonucunu bekliyoruz<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
-              </li>
-              <li className="flex items-start gap-3 text-slate-500">
-                <span className="mt-0.5 block size-4 shrink-0 rounded-full border border-slate-600" aria-hidden="true" />
-                <span>Sonuçlar alındığında bulgular gösterilecek.</span>
-              </li>
-            </ol>
-            <p className="text-xs leading-relaxed text-slate-400">
-              Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.
-              Bu panel yalnızca bilinen işlem durumunu gösterir.
-            </p>
-          </div>
-          <div className="accesslab-scan-visual flex flex-col items-center justify-center gap-4 rounded-xl border border-white/10 p-4">
-            <div className="accesslab-scan-radar" aria-hidden="true">
-              <div className="accesslab-scan-radar-line" />
-              <ScanSearch className="size-9 text-teal-200" strokeWidth={1.5} />
-            </div>
-            <div className="text-center">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xl font-semibold tabular-nums text-white">
-                <Clock3 className="size-4 text-teal-200" aria-hidden="true" />
-                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
+    <section id="findings" aria-label="Analiz özeti yükleniyor">
+      {createPortal(
+        <div
+          ref={workspaceRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="scan-workspace-title"
+          aria-describedby="scan-workspace-description"
+          className="accesslab-scan-workspace"
+        >
+          <div className="accesslab-scan-workspace-grid" aria-hidden="true" />
+          <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5 sm:px-10 lg:px-16">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full border border-lime-300/35 bg-lime-300/10">
+                <Terminal className="size-5 text-lime-200" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-mono text-xs tracking-[0.17em] text-slate-400">ACCESSLAB / LIVE ANALYSIS</p>
+                <h2 id="scan-workspace-title" className="text-sm font-semibold text-white">Tarama çalışma alanı</h2>
               </div>
-              <p className="mt-1 text-xs text-slate-400">Geçen süre</p>
+            </div>
+            <span className="flex items-center gap-2 font-mono text-xs text-lime-200">
+              <span className="accesslab-live-dot size-2 rounded-full bg-lime-300" aria-hidden="true" />
+              İŞLENİYOR
+            </span>
+          </header>
+
+          <div className="accesslab-scan-workspace-body relative z-10 mx-auto grid w-full max-w-[1600px] flex-1 items-center gap-8 px-5 py-9 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.7fr)] lg:gap-16 lg:px-20">
+            <div className="min-w-0 space-y-8">
+              <div className="space-y-4">
+                <p className="font-mono text-xs font-semibold tracking-[0.2em] text-lime-200">SCAN SESSION / RUNNING</p>
+                <h3 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
+                  Erişilebilirlik<br/><span className="text-lime-200">analizi sürüyor.</span>
+                </h3>
+                <p id="scan-workspace-description" className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                  Sonuçlar hazırlanırken tarama devam ediyor. İşlem tamamlandığında rapor otomatik açılacak.
+                </p>
+              </div>
+
+              <div className="max-w-2xl space-y-5 border-l border-white/20 pl-5 font-mono sm:pl-7">
+                <p className="break-all text-xs text-slate-400"><span className="text-lime-200">$</span> scan --target "{targetUrl}"</p>
+                <div role="group" aria-label="Tarama durum ekranı" className="space-y-5">
+                  <div className="flex items-start gap-3 text-sm text-lime-200">
+                    <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>Tarama isteği başlatıldı.</span>
+                  </div>
+                  <div className="flex items-start gap-3 text-sm text-white">
+                    <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-lime-200" aria-hidden="true" />
+                    <span>Hedef işleniyor; tarama sonucunu bekliyoruz<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
+                  </div>
+                  <div className="flex items-start gap-3 text-sm text-slate-500">
+                    <span className="mt-0.5 size-4 shrink-0 rounded-full border border-slate-600" aria-hidden="true" />
+                    <span>Sonuçlar alındığında bulgular gösterilecek.</span>
+                  </div>
+                </div>
+                <p className="max-w-xl text-xs leading-relaxed text-slate-400">
+                  Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.
+                  Bu panel yalnızca bilinen işlem durumunu gösterir.
+                </p>
+              </div>
+            </div>
+
+            <div className="accesslab-scan-workspace-visual flex flex-col items-center justify-center gap-6" aria-hidden="true">
+              <div className="accesslab-scan-radar accesslab-scan-radar-large">
+                <div className="accesslab-scan-radar-line" />
+                <ScanSearch className="size-14 text-lime-200" strokeWidth={1.2} />
+              </div>
+              <div className="text-center">
+                <p className="font-mono text-5xl font-semibold tabular-nums tracking-tight text-white sm:text-6xl">{minutes}:{remainingSeconds}</p>
+                <p className="mt-2 font-mono text-xs tracking-[0.2em] text-slate-400">GEÇEN SÜRE</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="h-1 overflow-hidden bg-white/5" aria-hidden="true">
-          <div className="accesslab-scan-indeterminate h-full w-1/3 bg-teal-300" />
-        </div>
-      </div>
-      <p className="sr-only" role="status">Tarama devam ediyor. Bulgular yükleniyor.</p>
-      <div className="grid gap-3 md:grid-cols-4" aria-hidden="true">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="rounded-xl border border-border bg-card p-4">
-            <Skeleton className="mb-4 h-3 w-24" />
-            <Skeleton className="h-9 w-16" />
+          <div className="relative z-10 h-1 w-full bg-white/5" aria-hidden="true">
+            <div className="accesslab-scan-indeterminate h-full w-1/3 bg-lime-300" />
           </div>
-        ))}
-      </div>
+          <p role="status" className="sr-only">Tarama devam ediyor. Bulgular yükleniyor.</p>
+        </div>,
+        document.body,
+      )}
     </section>
   )
 }
