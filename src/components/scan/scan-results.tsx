@@ -70,18 +70,18 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
           className="accesslab-scan-workspace"
         >
           <div className="accesslab-scan-workspace-grid" aria-hidden="true" />
-          <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5 sm:px-10 lg:px-16">
+          <header className="accesslab-scan-workspace-header relative z-10 flex items-center justify-between gap-3 border-b px-5 py-5 sm:px-10 lg:px-16">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full border border-lime-300/35 bg-lime-300/10">
-                <Terminal className="size-5 text-lime-200" aria-hidden="true" />
+              <span className="accesslab-scan-workspace-label flex size-10 items-center justify-center rounded-full border">
+                <Terminal className="size-5 text-primary" aria-hidden="true" />
               </span>
               <div>
-                <p className="font-mono text-xs tracking-[0.17em] text-slate-400">ACCESSLAB / LIVE ANALYSIS</p>
-                <h2 id="scan-workspace-title" className="text-sm font-semibold text-white">{t("Tarama çalışma alanı")}</h2>
+                <p className="font-mono text-xs tracking-[0.17em] text-muted-foreground">ACCESSLAB / LIVE ANALYSIS</p>
+                <h2 id="scan-workspace-title" className="text-sm font-semibold text-foreground">{t("Tarama çalışma alanı")}</h2>
               </div>
             </div>
-            <span className="flex items-center gap-2 font-mono text-xs text-lime-200">
-              <span className="accesslab-live-dot size-2 rounded-full bg-lime-300" aria-hidden="true" />
+            <span className="flex items-center gap-2 font-mono text-xs text-primary">
+              <span className="accesslab-live-dot size-2 rounded-full bg-primary" aria-hidden="true" />
               {t("İŞLENİYOR")}
             </span>
           </header>
@@ -89,32 +89,32 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
           <div className="accesslab-scan-workspace-body relative z-10 mx-auto grid w-full max-w-[1600px] flex-1 items-center gap-8 px-5 py-9 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.7fr)] lg:gap-16 lg:px-20">
             <div className="min-w-0 space-y-8">
               <div className="space-y-4">
-                <p className="font-mono text-xs font-semibold tracking-[0.2em] text-lime-200">SCAN SESSION / RUNNING</p>
-                <h3 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
-                  {t("Erişilebilirlik")}<br/><span className="text-lime-200">{t("analizi sürüyor.")}</span>
+                <p className="font-mono text-xs font-semibold tracking-[0.2em] text-primary">SCAN SESSION / RUNNING</p>
+                <h3 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-6xl">
+                  {t("Erişilebilirlik")}<br/><span className="text-primary">{t("analizi sürüyor.")}</span>
                 </h3>
-                <p id="scan-workspace-description" className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p id="scan-workspace-description" className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {t("Sonuçlar hazırlanırken tarama devam ediyor. İşlem tamamlandığında rapor otomatik açılacak.")}
                 </p>
               </div>
 
-              <div className="max-w-2xl space-y-5 border-l border-white/20 pl-5 font-mono sm:pl-7">
-                <p className="break-all text-xs text-slate-400"><span className="text-lime-200">$</span> scan --target "{targetUrl}"</p>
+              <div className="max-w-2xl space-y-5 border-l border-border pl-5 font-mono sm:pl-7">
+                <p className="break-all text-xs text-muted-foreground"><span className="text-primary">$</span> scan --target "{targetUrl}"</p>
                 <div role="group" aria-label={t("Tarama durum ekranı")} className="space-y-5">
-                  <div className="flex items-start gap-3 text-sm text-lime-200">
+                  <div className="flex items-start gap-3 text-sm text-primary">
                     <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>{t("Tarama isteği başlatıldı.")}</span>
                   </div>
-                  <div className="flex items-start gap-3 text-sm text-white">
-                    <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-lime-200" aria-hidden="true" />
+                  <div className="flex items-start gap-3 text-sm text-foreground">
+                    <Activity className="mt-0.5 size-4 shrink-0 animate-pulse motion-reduce:animate-none text-primary" aria-hidden="true" />
                     <span>{t("Hedef işleniyor; tarama sonucunu bekliyoruz")}<span className="accesslab-console-cursor" aria-hidden="true">_</span></span>
                   </div>
-                  <div className="flex items-start gap-3 text-sm text-slate-500">
-                    <span className="mt-0.5 size-4 shrink-0 rounded-full border border-slate-600" aria-hidden="true" />
+                  <div className="flex items-start gap-3 text-sm text-muted-foreground/70">
+                    <span className="mt-0.5 size-4 shrink-0 rounded-full border border-border" aria-hidden="true" />
                     <span>{t("Sonuçlar alındığında bulgular gösterilecek.")}</span>
                   </div>
                 </div>
-                <p className="max-w-xl text-xs leading-relaxed text-slate-400">
+                <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
                   {t("Sunucu henüz doğrulama, sayfa yükleme ve axe analizi aşamalarını ayrı ayrı bildirmiyor.")}{" "}
                   {t("Bu panel yalnızca bilinen işlem durumunu gösterir.")}
                 </p>
@@ -124,16 +124,16 @@ function LoadingSkeleton({ targetUrl }: { targetUrl: string }) {
             <div className="accesslab-scan-workspace-visual flex flex-col items-center justify-center gap-6" aria-hidden="true">
               <div className="accesslab-scan-radar accesslab-scan-radar-large">
                 <div className="accesslab-scan-radar-line" />
-                <ScanSearch className="size-14 text-lime-200" strokeWidth={1.2} />
+                <ScanSearch className="size-14 text-primary" strokeWidth={1.2} />
               </div>
               <div className="text-center">
-                <p className="font-mono text-5xl font-semibold tabular-nums tracking-tight text-white sm:text-6xl">{minutes}:{remainingSeconds}</p>
-                <p className="mt-2 font-mono text-xs tracking-[0.2em] text-slate-400">{t("GEÇEN SÜRE")}</p>
+                <p className="font-mono text-5xl font-semibold tabular-nums tracking-tight text-foreground sm:text-6xl">{minutes}:{remainingSeconds}</p>
+                <p className="mt-2 font-mono text-xs tracking-[0.2em] text-muted-foreground">{t("GEÇEN SÜRE")}</p>
               </div>
             </div>
           </div>
-          <div className="relative z-10 h-1 w-full bg-white/5" aria-hidden="true">
-            <div className="accesslab-scan-indeterminate h-full w-1/3 bg-lime-300" />
+          <div className="relative z-10 h-1 w-full bg-muted" aria-hidden="true">
+            <div className="accesslab-scan-indeterminate h-full w-1/3 bg-primary" />
           </div>
           <p role="status" className="sr-only">{t("Tarama devam ediyor. Bulgular yükleniyor.")}</p>
         </div>,
