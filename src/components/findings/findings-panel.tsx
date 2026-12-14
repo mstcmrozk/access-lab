@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { useUi } from "@/lib/ui-preferences"
 import { ArrowLeft, ArrowUpRight, Code2, ExternalLink, ListFilter, ShieldAlert } from "lucide-react"
 import { impactLabels } from "@/lib/scan-display"
@@ -80,9 +80,24 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
   const { t, locale } = useUi()
   const [impact, setImpact] = useState<ImpactLevel | "all">("all")
   const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null)
+  const detailHeadingRef = useRef<HTMLHeadingElement>(null)
+  const triggers = useRef(new Map<string, HTMLButtonElement>())
+  const pendingFocus = useRef<"detail" | { ruleId: string } | null>(null)
   const visibleFindings = scan.violations.filter((v) => impact === "all" || v.impact === impact)
   const selected = visibleFindings.find((v) => v.ruleId === selectedRuleId) ?? null
   const selectedDetailId = selected ? `finding-detail-${selected.ruleId.replace(/[^a-z0-9_-]/gi, "-")}` : undefined
+
+  useLayoutEffect(() => {
+    const destination = pendingFocus.current
+    pendingFocus.current = null
+    if (destination === "detail") detailHeadingRef.current?.focus()
+    else if (destination) triggers.current.get(destination.ruleId)?.focus()
+  }, [selectedRuleId])
+
+  const closeDetails = () => {
+    if (selectedRuleId) pendingFocus.current = { ruleId: selectedRuleId }
+    setSelectedRuleId(null)
+  }
 
   const handleImpactChange = (next: ImpactLevel | "all") => {
     setImpact(next)
@@ -123,12 +138,22 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
               return (
                 <li key={violation.ruleId}>
                   <button
+                    ref={(element) => {
+                      if (element) triggers.current.set(violation.ruleId, element)
+                      else triggers.current.delete(violation.ruleId)
+                    }}
                     type="button"
                     className={`accesslab-inspector-item group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active ? "is-selected" : ""}`}
                     aria-label={locale === "en" ? `${violation.ruleId}: ${active ? "close" : "open"} details` : `${violation.ruleId} bulgusunun detaylarını ${active ? "kapat" : "aç"}`}
                     aria-expanded={active}
                     aria-controls={active ? selectedDetailId : undefined}
-                    onClick={() => setSelectedRuleId(active ? null : violation.ruleId)}
+                    onClick={() => {
+                      if (active) closeDetails()
+                      else {
+                        pendingFocus.current = "detail"
+                        setSelectedRuleId(violation.ruleId)
+                      }
+                    }}
                   >
                     <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">
@@ -155,14 +180,14 @@ export function FindingsPanel({ scan, explanations = {} }: Props) {
         <div className={`accesslab-inspector-detail min-w-0 lg:sticky lg:top-24 lg:self-start ${selected ? "" : "max-lg:hidden"}`}>
           {selected ? (
             <section aria-label={locale === "en" ? `${selected.ruleId} issue inspection` : `${selected.ruleId} bulgu incelemesi`} id={selectedDetailId}>
-              <button type="button" onClick={() => setSelectedRuleId(null)} className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm text-primary lg:hidden">
+              <button type="button" onClick={closeDetails} className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm text-primary lg:hidden">
                 <ArrowLeft className="size-4" aria-hidden="true" /> {t("Bulgulara dön")}
               </button>
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{t("SEÇİLİ BULGU")}</span>
                 <span className="text-xs text-muted-foreground">{selected.ruleId}</span>
               </div>
-              <h4 className="mb-2 text-2xl font-semibold leading-snug">{selected.description}</h4>
+              <h4 ref={detailHeadingRef} tabIndex={-1} className="mb-2 rounded-sm text-2xl font-semibold leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">{selected.description}</h4>
               <p className="mb-6 text-sm text-muted-foreground">{selected.help}</p>
               <FindingDetails violation={selected} explanation={explanations[selected.ruleId]} id={`${selectedDetailId}-body`} />
             </section>

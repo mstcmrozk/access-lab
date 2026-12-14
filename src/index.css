@@ -1151,11 +1151,42 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -30% -8%;
+  inset: -12% -3%;
   background: radial-gradient(ellipse 80% 66% at 22% 52%,
     color-mix(in srgb, var(--card) 80%, var(--primary)) 0%,
     color-mix(in srgb, var(--card) 54%, transparent) 50%,
     transparent 93%);
+}
+
+/* The scan form is an anchored part of the landing flow. */
+.accesslab-home-page #new-scan.accesslab-scan-composer {
+  display: grid;
+  grid-template-columns: minmax(180px, .65fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(.75rem, 1.8vw, 1.25rem);
+  margin: 0;
+}
+.accesslab-scan-intro { display: grid; gap: .6rem; }
+.accesslab-scan-mark { color: var(--primary); margin-bottom: .25rem; }
+.accesslab-scan-mark svg { width: 1.65rem; height: 1.65rem; }
+.accesslab-scan-intro h2 { font-size: clamp(1.4rem, 2vw, 1.85rem); font-weight: 600; letter-spacing: -.035em; }
+.accesslab-scan-intro p { max-width: 15rem; color: var(--muted-foreground); font-size: .85rem; line-height: 1.6; }
+.accesslab-scan-controls { min-width: 0; }
+.accesslab-scan-controls > p { font-size: .75rem; line-height: 1.6; overflow-wrap: anywhere; }
+.accesslab-home-page #new-scan .accesslab-input { border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent); }
+.accesslab-scan-controls .accesslab-idle-hint { margin: 0; padding: .25rem 0 0; align-items: start; }
+.accesslab-scan-controls .accesslab-idle-hint p { font-size: .75rem; line-height: 1.6; }
+.accesslab-scan-controls .accesslab-idle-hint svg { margin-top: .1rem; }
+@media (max-width: 767px) {
+  .accesslab-home-page { gap: 2rem; }
+  .accesslab-home-page .accesslab-hero { padding-block: 1.25rem; gap: 1.5rem; }
+  .accesslab-home-page #new-scan.accesslab-scan-composer { grid-template-columns: 1fr; gap: 1.25rem; padding: 1.5rem .25rem; }
+  .accesslab-scan-intro { grid-template-columns: auto 1fr; gap: .25rem .75rem; align-items: center; }
+  .accesslab-scan-mark { grid-row: span 2; margin: 0; }
+  .accesslab-scan-intro p { max-width: none; }
+  .accesslab-scan-controls [role="group"] { gap: .5rem; }
+  .accesslab-scan-controls [role="group"] button { white-space: normal; height: auto; min-height: 2.5rem; flex: 1 1 8rem; padding-block: .5rem; }
 }
 .accesslab-home-page .accesslab-workflow {
   isolation: isolate;

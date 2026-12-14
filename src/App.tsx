@@ -7,12 +7,6 @@ import { ScanReport } from "@/components/reports/scan-report"
 import { ScanResults } from "@/components/scan/scan-results"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   SidebarInset,
@@ -113,7 +107,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
 
           <div
             id="overview"
-            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 space-y-9 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page" : "accesslab-home-page"}`}
+            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page space-y-9" : "accesslab-home-page"}`}
           >
             {!showingResults && <section className="accesslab-hero">
               <div className="relative z-10 max-w-2xl space-y-4">
@@ -167,13 +161,13 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
 
             {!showingResults && (
               <>
-            <section id="new-scan" className="scroll-mt-20">
-              <Card className="accesslab-panel">
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold">{t("Yeni Analiz")}</CardTitle>
-                </CardHeader>
-
-                <CardContent className="space-y-4">
+            <section id="new-scan" aria-labelledby="new-scan-title" className="accesslab-scan-composer scroll-mt-20">
+              <div className="accesslab-scan-intro">
+                <span className="accesslab-scan-mark" aria-hidden="true"><ScanSearch /></span>
+                <h2 id="new-scan-title">{t("Yeni Analiz")}</h2>
+                <p>{t("Canlı adres veya demo sayfası")}</p>
+              </div>
+              <div className="accesslab-scan-controls space-y-4">
                   <div
                     className="flex flex-wrap gap-2"
                     role="group"
@@ -241,14 +235,14 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                       </>
                     )}
                   </p>
-                </CardContent>
-              </Card>
+                {state.status === "idle" && <ScanResults state={state} onRetry={handleRetry} />}
+              </div>
             </section>
 
               </>
             )}
 
-            {(showingResults || state.status !== "success") && (
+            {state.status !== "idle" && (showingResults || state.status !== "success") && (
               <div className={showingResults ? "accesslab-report-story" : undefined}>
                 <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
               </div>

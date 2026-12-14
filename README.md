@@ -111,7 +111,7 @@ Demo sayfaları her ortamda doğrudan çalışır. Dış web sitelerini analiz e
 - [K2 teknik analiz ve test sonuçları rapor katkısı (Hafta 6)](docs/k2-week6-technical-report.md)
 - [10 dakikalık resmi sunum rehberi (8 zorunlu başlık)](docs/presentation-guide-10min.md)
 
-**Ödev koşulu notu:** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. AI **kullanılmadan** yazılması gereken en az bir test, onu yazan ekip üyesi tarafından bağımsız olarak hazırlanmalı ve kanıtıyla belgelenmelidir. AI tarafından yazılan test bu koşula dahil edilmemelidir.
+**Güncel yönerge notu (14 Aralık 2026):** Mevcut otomatik testlerin önemli bölümü AI yardımıyla hazırlanmıştır. Eski plandaki bağımsız T02 testi yapılmamıştır; K1'in paylaştığı son resmi yönergede AI'sız test zorunluluğu bulunmadığı için teslim engeli sayılmaz. [Güncel gereksinimler](docs/current-requirements.md) ve [kanıtlı proje denetimi](docs/project-audit-2026-12-14.md) eski haftalık belgelerden sonraki durumu açıklar.
 
 ## Branch ve PR kuralları
 

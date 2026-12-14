@@ -1,5 +1,7 @@
 # AccessLab — Yayın ve Teslim Kontrol Listesi
 
+> **14 Aralık güncellemesi:** Bu tarihsel kontrol listesi güncel teslim şartlarının tamamı değildir. Canlı backend ve AI artık doğrulandı; T02 son resmi yönergede zorunlu değil. [Güncel gereksinimler](current-requirements.md) ve [denetim](project-audit-2026-12-14.md) yeni öncelikleri belirler. Gerçek ekran okuyucu/klavye/kontrast ve ağ izolasyonu açık kalır; aşağıdaki eski LLM yokluğu ifadesi güncel değildir.
+
 **Hazırlanma:** 7 Aralık 2026  
 **Sorumlular:** K4 (yayın/CI), K1 (arayüz), K2 (tarama), K3 (açıklamalar)  
 **Durum:** Bu belge bir doğrulama planıdır. Aşağıdaki maddeler yapılmadan tamamlandı işaretlenmez.

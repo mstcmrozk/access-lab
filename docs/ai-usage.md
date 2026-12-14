@@ -2,6 +2,10 @@
 
 Bu dosya AI destekli geliştirmede kullanılan araçları kaydeder.
 
+## 14 Aralık 2026 — K1 analiz alanı ve mobil matris
+
+ChatGPT/Codex yardımıyla ana sayfadaki üst üste uygulanan boşluklar kaldırıldı. Yeni Analiz başlığı ve form masaüstünde iki sütun, mobilde tek sütun olarak düzenlendi; başlangıç yönlendirmesi formun içine alındı. Matris masaüstünde fareyle, dar/dokunmatik ekranlarda görünmez dolaşan ağırlıklarla aynı esneme geometrisini kullanır. Mobil çizim 30fps ile sınırlandı; durdurma, reduced-motion ve görünmez sekmede animasyonu durdurma korundu. Davranış testleri AI desteklidir ve bağımsız T02 olarak sunulmaz. Masaüstü ve 390px yerleşim gerçek tarayıcıda incelendi; fiziksel mobil cihaz testi yapılmadı.
+
 ## Format
 | Tarih | Araç | Görev | Çıktı | Doğrulama |
 |-------|------|-------|-------|-----------|
