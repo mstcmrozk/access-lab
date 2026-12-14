@@ -1,6 +1,5 @@
 
 import {
-  LayoutDashboard,
   House,
   ScanSearch,
   ListChecks,
@@ -26,11 +25,6 @@ const menuItems = [
   {
     title: "Ana Sayfa",
     icon: House,
-    href: "#overview",
-  },
-  {
-    title: "Genel Bakış",
-    icon: LayoutDashboard,
     href: "#overview",
   },
   {
@@ -81,7 +75,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    render={<a href={item.href} onClick={() => handleNavigate(item.title === "Ana Sayfa" || item.title === "Genel Bakış" ? "home" : item.title === "Yeni Analiz" ? "scan" : item.title === "Bulgular" ? "findings" : "about")} />}
+                    render={<a href={item.href} onClick={(event) => { if (onNavigate) event.preventDefault(); handleNavigate(item.title === "Ana Sayfa" ? "home" : item.title === "Yeni Analiz" ? "scan" : item.title === "Bulgular" ? "findings" : "about") }} />}
                     tooltip={item.title}
                   >
                     <item.icon aria-hidden="true" />
@@ -101,7 +95,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<a href="#reports" onClick={() => handleNavigate("reports")} />} tooltip="Raporlar">
+                <SidebarMenuButton render={<a href="#reports" onClick={(event) => { if (onNavigate) event.preventDefault(); handleNavigate("reports") }} />} tooltip="Raporlar">
                   <FileBarChart2 aria-hidden="true" />
                   <span>Raporlar</span>
                 </SidebarMenuButton>
