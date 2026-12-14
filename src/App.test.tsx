@@ -115,6 +115,15 @@ describe("App tarama entegrasyonu", () => {
     })
 
     expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toHaveAttribute("href", "#overview")
+    fireEvent.click(screen.getByRole("link", { name: "Ana Sayfa" }))
+    expect(screen.getByRole("heading", { name: /Erişilebilirliği ölç/ })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Yeni Analiz" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Tarama tamamlandı." })).toBeNull()
+    expect(screen.getByRole("main").querySelector(".accesslab-home-page")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("link", { name: "Raporlar" }))
+    expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
+
     expect(screen.queryByRole("heading", { name: "Yeni Analiz" })).toBeNull()
     expect(screen.getByRole("heading", { name: "Bulguların önem dağılımı" })).toBeInTheDocument()
     expect(screen.getByRole("img", { name: "Halka grafik: toplam 1 ihlal kuralı" })).toBeInTheDocument()
