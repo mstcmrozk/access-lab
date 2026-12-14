@@ -268,11 +268,12 @@ describe("T07 — Uçtan uca kullanıcı akışı: tarama, filtre, detay, JSON e
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-url")
 
     // 5. Düzeltilmiş demo sayfasına geç ve yeniden tara
+    await user.click(screen.getByRole("button", { name: "Yeni analiz" }))
     await user.click(screen.getByRole("button", { name: "Düzeltilmiş Demo Sayfası" }))
     await screen.findByText(/Bu sonuçta otomatik bulgu bulunmuyor/i)
     expect(screen.getByRole("combobox")).toHaveValue("all")
 
-    await user.click(within(report).getByRole("button", { name: "Tekrar Tara" }))
+    await user.click(within(screen.getByRole("region", { name: "Tarama Raporu" })).getByRole("button", { name: "Tekrar Tara" }))
     await waitFor(() => {
       expect(executor).toHaveBeenCalledTimes(3)
     })

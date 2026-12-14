@@ -285,6 +285,96 @@
   }
 }
 
+/* Report is a continuous visual story, without widget borders or separators. */
+.accesslab-report-page {
+  max-width: 1560px;
+}
+.accesslab-report-page .accesslab-results-navigation {
+  padding: 1.5rem 0 1rem;
+}
+.accesslab-report-story > .accesslab-results-layout > section {
+  animation: accesslab-story-enter .65s cubic-bezier(.2,.7,.2,1) both;
+}
+.accesslab-report-story > .accesslab-results-layout > section:nth-child(1) { animation-delay: .05s; }
+.accesslab-report-story > .accesslab-results-layout > section:nth-child(2) { animation-delay: .24s; }
+.accesslab-report-story > .accesslab-results-layout > section:nth-child(3) { animation-delay: .43s; }
+.accesslab-report-story > .accesslab-results-layout > section:nth-child(4) { animation-delay: .62s; }
+.accesslab-report-story > .accesslab-results-layout > section:nth-child(5) { animation-delay: .81s; }
+.accesslab-story-section { animation: accesslab-story-enter .65s .9s both; }
+@keyframes accesslab-story-enter {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.accesslab-report-story [data-slot="card"],
+.accesslab-report-page #reports [data-slot="card"],
+.accesslab-report-story .accesslab-priority-card,
+.accesslab-report-story .accesslab-inspector-item,
+.accesslab-report-story .accesslab-inspector-detail {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.accesslab-report-story [data-slot="card"],
+.accesslab-report-page #reports [data-slot="card"] {
+  background: transparent !important;
+}
+.accesslab-report-story .accesslab-metric {
+  border: 0 !important;
+  border-radius: 0;
+}
+.accesslab-report-story .accesslab-priority-card {
+  padding: 1rem 0.5rem;
+  border: 0 !important;
+}
+.accesslab-report-story .accesslab-priority-card:hover { background: rgb(190 232 119 / .045); }
+.accesslab-report-story .accesslab-inspector-item {
+  background: transparent;
+  transition: background .15s ease;
+}
+.accesslab-report-story .accesslab-inspector-item:hover,
+.accesslab-report-story .accesslab-inspector-item.is-selected {
+  background: oklch(0.3 0.04 116 / 42%);
+}
+.accesslab-report-story .accesslab-inspector-detail {
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  border-radius: 1.4rem;
+  background: oklch(0.245 0.013 87);
+}
+.accesslab-report-story .accesslab-inspector-grid {
+  align-items: start;
+}
+.accesslab-report-story [aria-labelledby="severity-chart-title"] > [data-slot="card"] + [data-slot="card"] {
+  border: 0 !important;
+  padding-left: clamp(0rem, 2vw, 2rem);
+}
+.accesslab-report-page #reports {
+  padding-top: 1.5rem;
+}
+.accesslab-hero { display: grid; align-items: center; gap: 3rem; grid-template-columns: minmax(0,1fr) minmax(180px,.65fr); }
+.accesslab-hero::after { display: none; }
+.accesslab-hero-preview { width: 100%; max-width: 390px; justify-self: center; transform: rotate(3deg); }
+.accesslab-preview-browser {
+  position: relative; overflow: hidden; border-radius: 1.25rem;
+  background: oklch(0.185 0.013 74);
+  box-shadow: 0 18px 70px rgb(0 0 0 / .35), 0 0 0 1px rgb(198 231 124 / .2);
+  min-height: 250px; padding: 1rem;
+}
+.accesslab-preview-dots { display: flex; gap: .35rem; }
+.accesslab-preview-dots i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--muted-foreground); opacity: .45; }
+.accesslab-preview-url { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--primary); font: 600 .7rem/1.5 monospace; letter-spacing: .05em; }
+.accesslab-preview-content { position: relative; display: grid; gap: 1rem; padding: 1.5rem .6rem; }
+.accesslab-preview-line { background: oklch(0.5 0.02 78); height: .65rem; border-radius: 2rem; opacity: .5; }
+.accesslab-preview-line.is-wide { width: 88%; }
+.accesslab-preview-line.is-medium { width: 65%; }
+.accesslab-preview-line.is-short { width: 38%; }
+.accesslab-preview-check { display: grid; place-items: center; position: absolute; top: 38%; right: 3%; width: 4.2rem; aspect-ratio: 1; border-radius: 50%; color: var(--primary); background: oklch(0.31 0.063 124); box-shadow: 0 0 0 8px oklch(.3 .04 120 / .3); }
+.accesslab-preview-sweep { position: absolute; inset: 0 auto 0 -12%; width: 2px; background: var(--primary); box-shadow: 0 0 22px 5px oklch(0.84 .15 121 / .22); animation: accesslab-preview-scan 5s ease-in-out infinite alternate; }
+@keyframes accesslab-preview-scan { to { transform: translateX(470px); } }
+@media (max-width: 800px) { .accesslab-hero { grid-template-columns: 1fr; } .accesslab-hero-preview { max-width: 290px; } }
+@media (prefers-reduced-motion: reduce) {
+  .accesslab-report-story > .accesslab-results-layout > section, .accesslab-story-section { animation: none; }
+  .accesslab-preview-sweep { animation: none; display: none; }
+}
+
 /* Full-viewport scanning workspace: not another nested dashboard card. */
 .accesslab-scan-workspace {
   position: fixed;

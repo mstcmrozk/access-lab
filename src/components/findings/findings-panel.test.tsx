@@ -43,13 +43,14 @@ describe("Bulgu ekranı", () => {
     expect(screen.queryByRole("button", { name: /bulgusunun detaylarını aç/ })).toBeNull()
   })
 
-  it("seçilen bulgunun detayını satır altında açar, kapanınca odağı butonda tutar", async () => {
+  it("bulgu seçimini yan yana inceleme alanında gösterir ve kapatır", async () => {
     const user = userEvent.setup()
     render(<FindingsPanel scan={demoScan} explanations={staticExplanations} />)
     const trigger = screen.getByRole("button", { name: "label bulgusunun detaylarını aç" })
     await user.click(trigger)
     const close = screen.getByRole("button", { name: "label bulgusunun detaylarını kapat" })
     expect(close).toHaveAttribute("aria-expanded", "true")
+    expect(screen.getByRole("region", { name: "label bulgu incelemesi" })).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(screen.getByText("Statik açıklama")).toBeTruthy()
     expect(screen.getByText('input[name="email"]', { exact: false })).toBeTruthy()
