@@ -118,7 +118,7 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByRole("link", { name: "Ana Sayfa" })).toHaveAttribute("href", "#overview")
     fireEvent.click(screen.getByRole("link", { name: "Ana Sayfa" }))
     expect(screen.getByRole("heading", { name: /Erişilebilirliği ölç/ })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Yeni Analiz" })).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Tarama tamamlandı." })).toBeNull()
     expect(screen.getByRole("main").querySelector(".accesslab-home-page")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("link", { name: "Raporlar" }))
