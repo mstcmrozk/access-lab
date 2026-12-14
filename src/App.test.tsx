@@ -85,6 +85,16 @@ describe("App tarama entegrasyonu", () => {
 
     render(<App scanExecutor={executor} />)
 
+    expect(screen.getByRole("heading", { name: /Karmaşık kontroller/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Önceliklendir/ })).toHaveAttribute("aria-pressed", "false")
+    fireEvent.click(screen.getByRole("button", { name: /Önceliklendir/ }))
+    expect(screen.getByRole("button", { name: /Önceliklendir/ })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByText("Önemli sorunları önce gör.")).toBeInTheDocument()
+    expect(screen.getByText("Azra Meryem Akgün")).toBeInTheDocument()
+    expect(screen.getByText("Atakan Albayrak")).toBeInTheDocument()
+    expect(screen.getByText("İsra Nur Dörma")).toBeInTheDocument()
+    expect(screen.getByText("Mustafa Cumhur Özkaya")).toBeInTheDocument()
+    expect(screen.getByText("Proje ekibi")).toBeInTheDocument()
     expect(screen.getAllByRole("main")).toHaveLength(1)
     expect(screen.queryByRole("link", { name: "Ana içeriğe geç" })).not.toBeInTheDocument()
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content")
