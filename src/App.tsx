@@ -92,7 +92,11 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
         <AppSidebar onNavigate={handleNavigation} />
 
         <SidebarInset id="main-content" tabIndex={-1} className="accesslab-shell">
-          <div className="accesslab-ambient" aria-hidden="true"><span className="accesslab-grid-wave is-one" /><span className="accesslab-grid-wave is-two" /><span className="accesslab-grid-wave is-three" /></div>
+          <div className="accesslab-ambient" aria-hidden="true">
+            <span className="accesslab-grid-wave is-one"><span className="accesslab-grid-tracer" /></span>
+            <span className="accesslab-grid-wave is-two"><span className="accesslab-grid-tracer" /></span>
+            <span className="accesslab-grid-wave is-three"><span className="accesslab-grid-tracer" /></span>
+          </div>
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
             <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
