@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, Moon, Pause, Play, ScanSearch, ShieldCheck, Sparkles, Sun } from "lucide-react"
+import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, Moon, Pause, Play, Presentation, ScanSearch, ShieldCheck, Sparkles, Sun } from "lucide-react"
 
 import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
 import { ElasticGrid } from "@/components/layout/elastic-grid"
@@ -328,6 +328,16 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                     <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
                     {t("Otomatik analiz, manuel erişilebilirlik değerlendirmesinin yerini tutmaz.")}
                   </p>
+                  <div className="mt-6">
+                    <a
+                      href={`${import.meta.env.BASE_URL}sunum/accesslab-sunum.pptx`}
+                      download="AccessLab-Sunum.pptx"
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/70 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Presentation className="size-4 text-primary" aria-hidden="true" />
+                      <span>{t("Proje Sunumu (.pptx)")}</span>
+                    </a>
+                  </div>
                 </div>
                 <details className="accesslab-about-team" open>
                   <summary className="accesslab-about-toggle">
