@@ -330,7 +330,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                   </p>
                   <div className="mt-6">
                     <a
-                      href={`${import.meta.env.BASE_URL}sunum/`}
+                      href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fmstcmrozk.github.io%2Faccess-lab%2Fsunum%2Faccesslab-sunum.pptx"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/70 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
