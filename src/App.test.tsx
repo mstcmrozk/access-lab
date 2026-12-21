@@ -130,7 +130,7 @@ describe("App tarama entegrasyonu", () => {
     const presentationLink = screen.getByRole("link", { name: "Proje Sunumu" })
     expect(presentationLink).toHaveAttribute(
       "href",
-      "https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fmstcmrozk.github.io%2Faccess-lab%2Fsunum%2Faccesslab-sunum.pptx"
+      "https://docs.google.com/gview?url=https%3A%2F%2Fmstcmrozk.github.io%2Faccess-lab%2Fsunum%2Faccesslab-sunum.pptx"
     )
     expect(presentationLink).toHaveAttribute("target", "_blank")
     expect(presentationLink).toHaveAttribute("rel", "noopener noreferrer")
