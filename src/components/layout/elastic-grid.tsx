@@ -33,6 +33,7 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     let width = 0
     let height = 0
     let frame = 0
+    let resizeTimer = 0
     let disposed = false
     let pointerPresent = false
     let targetX = 0
@@ -41,6 +42,18 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     let currentY = 0
     let strength = 0
     let targetStrength = 0
+    let strokeColor = "#b5de86"
+    let strokeWidth = 0.9
+    let strokeAlpha = 0.29
+
+    const syncThemeStyles = () => {
+      const root = document.documentElement
+      const isLight = root.classList.contains("light")
+      const style = getComputedStyle(root)
+      strokeColor = style.getPropertyValue("--primary").trim() || "#b5de86"
+      strokeWidth = isLight ? 1.05 : 0.9
+      strokeAlpha = isLight ? 0.32 : 0.29
+    }
 
     const zones = () => {
       // These positions match the CSS radial alpha masks and preserve the
@@ -53,16 +66,31 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
       ]
     }
 
-    const resize = () => {
+    const applyResize = () => {
+      if (disposed) return
       const rect = canvas.getBoundingClientRect()
-      width = Math.max(rect.width, 1)
-      height = Math.max(rect.height, 1)
+      const nextWidth = Math.max(rect.width, 1)
+      const nextHeight = Math.max(rect.height, 1)
+      if (nextWidth === width && nextHeight === height) return
+      width = nextWidth
+      height = nextHeight
       // Bound resolution on long pages and high-density devices.
       const scale = Math.min(window.devicePixelRatio || 1, 1.25)
       canvas.width = Math.round(width * scale)
       canvas.height = Math.round(height * scale)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
       draw()
+    }
+
+    // Coalesce rapid layout width changes (e.g. sidebar open/close transitions)
+    // so the large background canvas backing buffer is not reallocated mid-slide.
+    const scheduleResize = () => {
+      if (width === 0 || height === 0) {
+        applyResize()
+        return
+      }
+      window.clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(applyResize, 220)
     }
 
     const warp = (x: number, y: number) => {
@@ -83,11 +111,10 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     function draw() {
       if (!width || !height || disposed) return
       ctx.clearRect(0, 0, width, height)
-      const style = getComputedStyle(document.documentElement)
-      ctx.strokeStyle = style.getPropertyValue("--primary").trim() || "#b5de86"
-      ctx.lineWidth = document.documentElement.classList.contains("light") ? 1.05 : 0.9
+      ctx.strokeStyle = strokeColor
+      ctx.lineWidth = strokeWidth
       ctx.lineJoin = "round"
-      ctx.globalAlpha = document.documentElement.classList.contains("light") ? 0.32 : 0.29
+      ctx.globalAlpha = strokeAlpha
 
       const step = width < 650 ? 34 : 43
       const sample = 11
@@ -194,9 +221,16 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
       draw()
       if (autonomous) schedule()
     }
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null
+    const themeObserver = typeof MutationObserver !== "undefined"
+      ? new MutationObserver(() => {
+          syncThemeStyles()
+          draw()
+        })
+      : null
+    themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleResize) : null
     observer?.observe(canvas)
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", scheduleResize)
     window.addEventListener("scroll", clearPointer, { passive: true })
     window.addEventListener("pointermove", pointer, { passive: true })
     window.addEventListener("blur", clearPointer)
@@ -204,14 +238,17 @@ export function ElasticGrid({ motionOn }: { motionOn: boolean }) {
     reduceMotion?.addEventListener?.("change", syncMotion)
     mobileMotion?.addEventListener?.("change", syncMotion)
     document.addEventListener("visibilitychange", syncMotion)
-    resize()
+    syncThemeStyles()
+    applyResize()
     if (autonomous) schedule()
 
     return () => {
       disposed = true
       cancelAnimationFrame(frame)
+      window.clearTimeout(resizeTimer)
+      themeObserver?.disconnect()
       observer?.disconnect()
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", scheduleResize)
       window.removeEventListener("scroll", clearPointer)
       window.removeEventListener("pointermove", pointer)
       window.removeEventListener("blur", clearPointer)
