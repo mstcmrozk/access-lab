@@ -111,7 +111,7 @@ const translations: Record<string, string> = {
   "Açık tema": "Light theme", "Koyu tema": "Dark theme", "Arka plan hareketini durdur": "Pause background motion",
   "Arka plan hareketini başlat": "Resume background motion", "Dil: Türkçe": "Language: Turkish",
   "Dil: İngilizce": "Language: English",
-  "Proje Sunumu (.pptx)": "Project Presentation (.pptx)",
+  "Proje Sunumu": "Project Presentation",
 }
 
 const UiContext = createContext<Preferences | null>(null)
