@@ -330,12 +330,14 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                   </p>
                   <div className="mt-6">
                     <a
-                      href={`${import.meta.env.BASE_URL}sunum/accesslab-sunum.pptx`}
-                      download="AccessLab-Sunum.pptx"
+                      href={`${import.meta.env.BASE_URL}sunum/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/70 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Presentation className="size-4 text-primary" aria-hidden="true" />
-                      <span>{t("Proje Sunumu (.pptx)")}</span>
+                      <span>{t("Proje Sunumu")}</span>
+                      <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
