@@ -128,7 +128,10 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByText("Mustafa Cumhur Özkaya")).toBeInTheDocument()
     expect(screen.getByText("Proje ekibi")).toBeInTheDocument()
     const presentationLink = screen.getByRole("link", { name: "Proje Sunumu" })
-    expect(presentationLink).toHaveAttribute("href", expect.stringMatching(/sunum\/$/))
+    expect(presentationLink).toHaveAttribute(
+      "href",
+      "https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fmstcmrozk.github.io%2Faccess-lab%2Fsunum%2Faccesslab-sunum.pptx"
+    )
     expect(presentationLink).toHaveAttribute("target", "_blank")
     expect(presentationLink).toHaveAttribute("rel", "noopener noreferrer")
     expect(presentationLink).not.toHaveAttribute("download")
