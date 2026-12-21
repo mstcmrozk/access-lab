@@ -138,9 +138,8 @@
   }
 
   .accesslab-topbar {
-    background: oklch(0.17 0.008 72 / 94%);
+    background: oklch(0.17 0.008 72 / 98%);
     border-color: var(--border);
-    backdrop-filter: blur(12px);
   }
 
   .accesslab-hero {
