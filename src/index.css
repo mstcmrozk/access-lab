@@ -135,6 +135,7 @@
 @layer components {
   .accesslab-shell {
     background: var(--background);
+    overflow-x: clip;
   }
 
   .accesslab-topbar {
@@ -1138,6 +1139,7 @@
       color-mix(in srgb, var(--primary) 6%, transparent),
       transparent 85%);
   mask-image: radial-gradient(ellipse 88% 78% at center, black 53%, transparent 100%);
+  transform: translateZ(0);
 }
 .accesslab-home-page #new-scan {
   isolation: isolate;
@@ -1223,6 +1225,7 @@
    separate lit-up matrices or pulsing opacity patches. */
 .accesslab-ambient {
   overflow: hidden;
+  contain: paint;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 78% 13%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 47%),

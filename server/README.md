@@ -51,7 +51,7 @@ Bu sunucu, **internetten gelen ve güvenilmeyen URL'leri ziyaret ettiği için y
 - Kullanıcı çerezleri ve kimlik bilgileri aktarılmaz. Genel internete açık kaynaklar taranır; oturum gerektiren içerik taranmaz.
 - Uygulama basit IP başına oran limiti ve tek eşzamanlı tarama uygular. Herkese açık kullanımda ayrıca proxy/WAF, toplam CPU/bellek limitleri, istek kotası, tarayıcı işlem zaman aşımı ve saldırı izleme gerekir.
 - Resmî kurumsal sitelerdeki tarama trafiğinin kullanım koşullarına uygunluğu kontrol edilmelidir. Bazı siteler otomasyonu engeller.
-- Bu sunucu içinde API token veya kullanıcıya ait özel bilgiler saklanmaz.
+- Bu sunucu içinde API token veya üçüncü parti gizli anahtarlar istemciye aktarılmaz. Hesap sistemi (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`) ve geçmiş rapor uçları (`GET/POST /api/reports`, `GET/DELETE /api/reports/:id`) `scrypt` parola özetleme, HMAC-SHA256 imzalı oturum anahtarları ve `user_id` sahiplik kontrolü kullanır. Üretimde kalıcı depolama için `DATABASE_URL` (PostgreSQL) ve güçlü bir `AUTH_SECRET` ayarlanmalıdır; `DATABASE_URL` tanımlı değilse yerel JSON dosya deposu (`DATA_FILE`) kullanılır.
 
 ## GitHub Pages bağlantısı (backend yayınlandıktan sonra)
 

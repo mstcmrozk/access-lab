@@ -162,7 +162,19 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, open, setOpen, openMobile, setOpenMobile } = useSidebar()
+  const isOffcanvas = collapsible === "offcanvas"
+
+  React.useEffect(() => {
+    if (isMobile || !isOffcanvas || !open) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isMobile, isOffcanvas, open, setOpen])
 
   if (collapsible === "none") {
     return (
@@ -214,23 +226,41 @@ function Sidebar({
       data-side={side}
       data-slot="sidebar"
     >
-      {/* This is what handles the sidebar gap on desktop */}
+      {/* Keep offcanvas as a true GPU overlay so opening never reflows page width or bottom-of-page scroll */}
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          "group-data-[collapsible=offcanvas]:w-0",
-          "group-data-[side=right]:rotate-180",
-          variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+          isOffcanvas
+            ? "relative w-0 shrink-0 bg-transparent"
+            : "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          !isOffcanvas && "group-data-[side=right]:rotate-180",
+          !isOffcanvas &&
+            (variant === "floating" || variant === "inset"
+              ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)")
         )}
       />
+      {isOffcanvas && (
+        <div
+          aria-hidden="true"
+          data-slot="sidebar-backdrop"
+          onClick={() => setOpen(false)}
+          className={cn(
+            "fixed inset-0 z-40 hidden bg-black/45 transition-opacity duration-200 ease-out md:block",
+            open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          )}
+        />
+      )}
       <div
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) will-change-transform transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[side=left]:left-0 data-[side=left]:translate-x-0 data-[side=left]:group-data-[collapsible=offcanvas]:-translate-x-full data-[side=right]:right-0 data-[side=right]:translate-x-0 data-[side=right]:group-data-[collapsible=offcanvas]:translate-x-full md:flex",
+          "fixed inset-y-0 hidden h-svh w-(--sidebar-width) will-change-transform md:flex",
+          isOffcanvas
+            ? "z-50 [contain:layout_style_paint] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "z-10 transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "data-[side=left]:left-0 data-[side=left]:translate-x-0 data-[side=left]:group-data-[collapsible=offcanvas]:-translate-x-full data-[side=right]:right-0 data-[side=right]:translate-x-0 data-[side=right]:group-data-[collapsible=offcanvas]:translate-x-full",
+          isOffcanvas && open && "shadow-2xl",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
