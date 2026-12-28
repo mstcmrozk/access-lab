@@ -53,6 +53,12 @@ export function useScan(executor: ScanExecutor = scanTarget) {
     [executor]
   )
 
+  const loadSavedResult = useCallback((result: ScanResult) => {
+    requestIdRef.current += 1
+    setLastSuccessfulResult(result)
+    setState({ status: "success", result })
+  }, [])
+
   const reset = useCallback(() => {
     requestIdRef.current += 1
     setState({ status: "idle" })
@@ -64,6 +70,7 @@ export function useScan(executor: ScanExecutor = scanTarget) {
     lastSuccessfulResult,
     isLoading: state.status === "loading",
     runScan,
+    loadSavedResult,
     reset,
   }
 }

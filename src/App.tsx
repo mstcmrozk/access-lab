@@ -1,8 +1,28 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { ArrowUpRight, ChevronDown, ClipboardCheck, Code2, Loader2, Moon, Pause, Play, Presentation, ScanSearch, ShieldCheck, Sparkles, Sun } from "lucide-react"
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardCheck,
+  Code2,
+  History,
+  Loader2,
+  LogIn,
+  Moon,
+  Pause,
+  Play,
+  Presentation,
+  ScanSearch,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  User,
+} from "lucide-react"
 
+import { AuthPanel } from "@/components/auth/auth-panel"
 import { AppSidebar, type SidebarDestination } from "@/components/layout/app-sidebar"
 import { ElasticGrid } from "@/components/layout/elastic-grid"
+import { ReportHistory } from "@/components/reports/report-history"
 import { ScanReport } from "@/components/reports/scan-report"
 import { ScanResults } from "@/components/scan/scan-results"
 import { Badge } from "@/components/ui/badge"
@@ -15,28 +35,40 @@ import {
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useScan, type ScanExecutor } from "@/hooks/use-scan"
+import { AuthProvider, useAuth } from "@/lib/auth-context"
+import { UiProvider, useUi } from "@/lib/ui-preferences"
 import type { ExplanationAdapter } from "@/services/ai-adapter"
+import type { AuthApiClient } from "@/services/auth-api"
 import {
   DEFAULT_DEMO_URL,
   DEMO_TARGETS,
 } from "@/services/demo-targets"
 import { hasRemoteScanApi } from "@/services/scan-target"
-import { UiProvider, useUi } from "@/lib/ui-preferences"
+import type { ScanResult } from "@/types/scan"
 
 export interface AppProps {
   scanExecutor?: ScanExecutor
   explanationAdapter?: ExplanationAdapter
+  authClient?: AuthApiClient
 }
 
-function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
+type AppView = "home" | "report" | "history" | "account"
+
+function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authClient">) {
   const { locale, setLocale, theme, setTheme, motionOn, setMotionOn, t } = useUi()
+  const { user, saveReport } = useAuth()
   const [targetUrl, setTargetUrl] = useState<string>(DEFAULT_DEMO_URL)
   const [activeFeature, setActiveFeature] = useState(0)
-  const { state, lastSuccessfulResult, isLoading, runScan } = useScan(scanExecutor)
+  const { state, lastSuccessfulResult, isLoading, runScan, loadSavedResult } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
-  const [view, setView] = useState<"home" | "report">("home")
+  const [view, setView] = useState<AppView>("home")
+  const [saveNotice, setSaveNotice] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const showingResults = view === "report" && lastSuccessfulResult !== null
   const reportHeadingRef = useRef<HTMLHeadingElement>(null)
+  const historyHeadingRef = useRef<HTMLHeadingElement>(null)
+  const accountHeadingRef = useRef<HTMLHeadingElement>(null)
+  const openedFromHistoryRef = useRef(false)
+  const lastSavedKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (showingResults && state.status === "success") {
@@ -45,10 +77,46 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
   }, [showingResults, state.status])
 
   useEffect(() => {
-    if (state.status === "success") setView("report")
+    if (view === "history") historyHeadingRef.current?.focus()
+    if (view === "account") accountHeadingRef.current?.focus()
+  }, [view])
+
+  useEffect(() => {
+    if (state.status === "success") {
+      setView("report")
+    }
   }, [state])
 
+  useEffect(() => {
+    if (state.status !== "success" || !user || openedFromHistoryRef.current) return
+    const saveKey = `${state.result.targetUrl}|${state.result.scannedAt}`
+    if (lastSavedKeyRef.current === saveKey) return
+    lastSavedKeyRef.current = saveKey
+    let cancelled = false
+    setSaveNotice("saving")
+    void saveReport(state.result)
+      .then((saved) => {
+        if (!cancelled) setSaveNotice(saved ? "saved" : "idle")
+      })
+      .catch(() => {
+        if (!cancelled) setSaveNotice("error")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [saveReport, state, user])
+
   const handleNavigation = (destination: SidebarDestination) => {
+    if (destination === "history") {
+      setView("history")
+      window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
+      return
+    }
+    if (destination === "account") {
+      setView("account")
+      window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
+      return
+    }
     const shouldShowReport = (destination === "findings" || destination === "reports") && lastSuccessfulResult !== null
     setView(shouldShowReport ? "report" : "home")
     const targetId = destination === "home" ? "overview" : destination === "scan" ? "new-scan" : destination === "about" ? "about" : destination
@@ -58,27 +126,43 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
     }, 0)
   }
 
+  const startFreshScan = (url: string) => {
+    openedFromHistoryRef.current = false
+    setSaveNotice("idle")
+    void runScan(url)
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void runScan(targetUrl)
+    startFreshScan(targetUrl)
   }
 
   const handleSelectDemo = (url: string) => {
     setTargetUrl(url)
-    void runScan(url)
+    startFreshScan(url)
   }
 
   const handleRescan = () => {
     if (!lastSuccessfulResult || isLoading) return
     setTargetUrl(lastSuccessfulResult.targetUrl)
-    void runScan(lastSuccessfulResult.targetUrl)
+    startFreshScan(lastSuccessfulResult.targetUrl)
   }
 
   const handleRetry = () => {
     if (isLoading) return
     const retryTarget = state.status === "error" ? state.targetUrl : targetUrl
     setTargetUrl(retryTarget)
-    void runScan(retryTarget)
+    startFreshScan(retryTarget)
+  }
+
+  const handleOpenSavedReport = (result: ScanResult) => {
+    openedFromHistoryRef.current = true
+    lastSavedKeyRef.current = `${result.targetUrl}|${result.scannedAt}`
+    setSaveNotice("saved")
+    setTargetUrl(result.targetUrl)
+    loadSavedResult(result)
+    setView("report")
+    window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
   }
 
   return (
@@ -99,52 +183,161 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                 {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
               </button>
               <button type="button" className="accesslab-pref-button accesslab-lang-button" onClick={() => setLocale(locale === "tr" ? "en" : "tr")} aria-label={t(locale === "tr" ? "Dil: Türkçe" : "Dil: İngilizce")} title={t(locale === "tr" ? "Dil: Türkçe" : "Dil: İngilizce")}>{locale.toUpperCase()}</button>
-            <Badge variant="secondary" className="hidden sm:inline-flex">
-              {t(remoteScanEnabled ? "Canlı tarama" : "Demo sürüm")}
-            </Badge>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleNavigation("account")}
+                className="max-w-[10rem]"
+              >
+                {user ? <User className="size-3.5 shrink-0" aria-hidden="true" /> : <LogIn className="size-3.5 shrink-0" aria-hidden="true" />}
+                <span className="truncate">{user ? (user.name || user.email) : t("Giriş Yap")}</span>
+              </Button>
+              <Badge variant="secondary" className="hidden sm:inline-flex">
+                {t(remoteScanEnabled ? "Canlı tarama" : "Demo sürüm")}
+              </Badge>
             </div>
           </header>
 
           <div
             id="overview"
-            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page space-y-9" : "accesslab-home-page"}`}
+            className={`accesslab-page-layout mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 ${showingResults ? "accesslab-report-page space-y-9" : view === "home" ? "accesslab-home-page" : "space-y-8"}`}
           >
-            {!showingResults && <section className="accesslab-hero">
-              <div className="relative z-10 max-w-2xl space-y-4">
-                <span className="accesslab-kicker">
-                  <Sparkles className="size-3.5" aria-hidden="true" />
-                  WEB ACCESSIBILITY / ANALYSIS
-                </span>
-                <div className="space-y-3">
-                  <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
-                    {t("Erişilebilirliği ölç,")}
-                    <span className="block text-primary">{t("sorunları görünür kıl.")}</span>
-                  </h1>
-                  <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {remoteScanEnabled
-                      ? t("Herkese açık bir web sitesini tarayın; sorunları, önem derecelerini ve çözüm önerilerini tek ekranda görün.")
-                      : t("Demo sayfalarını tarayın; erişilebilirlik sorunlarını ve nasıl düzeltileceğini görün.")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
-                  <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {t("WCAG odaklı inceleme")}</span>
-                  <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> {t("Açıklanabilir bulgular")}</span>
-                </div>
-              </div>
-              <div className="accesslab-hero-preview" aria-hidden="true">
-                <div className="accesslab-preview-browser">
-                  <div className="accesslab-preview-dots"><i/><i/><i/></div>
-                  <div className="accesslab-preview-url"><ScanSearch className="size-4" /> accesslab / inspect</div>
-                  <div className="accesslab-preview-content">
-                    <div className="accesslab-preview-line is-wide" />
-                    <div className="accesslab-preview-line is-medium" />
-                    <div className="accesslab-preview-line is-short" />
-                    <div className="accesslab-preview-check"><ShieldCheck className="size-6" /></div>
+            {view === "history" && (
+              <ReportHistory
+                headingRef={historyHeadingRef}
+                onOpenReport={handleOpenSavedReport}
+                onOpenAccount={() => handleNavigation("account")}
+                onNewScan={() => handleNavigation("scan")}
+              />
+            )}
+
+            {view === "account" && (
+              <AuthPanel
+                headingRef={accountHeadingRef}
+                onOpenHistory={() => handleNavigation("history")}
+                onNewScan={() => handleNavigation("scan")}
+              />
+            )}
+
+            {view === "home" && !showingResults && (
+              <>
+                <section className="accesslab-hero">
+                  <div className="relative z-10 max-w-2xl space-y-4">
+                    <span className="accesslab-kicker">
+                      <Sparkles className="size-3.5" aria-hidden="true" />
+                      WEB ACCESSIBILITY / ANALYSIS
+                    </span>
+                    <div className="space-y-3">
+                      <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
+                        {t("Erişilebilirliği ölç,")}
+                        <span className="block text-primary">{t("sorunları görünür kıl.")}</span>
+                      </h1>
+                      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        {remoteScanEnabled
+                          ? t("Herkese açık bir web sitesini tarayın; sorunları, önem derecelerini ve çözüm önerilerini tek ekranda görün.")
+                          : t("Demo sayfalarını tarayın; erişilebilirlik sorunlarını ve nasıl düzeltileceğini görün.")}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-foreground/80 sm:text-sm">
+                      <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {t("WCAG odaklı inceleme")}</span>
+                      <span className="inline-flex items-center gap-2"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" /> {t("Açıklanabilir bulgular")}</span>
+                    </div>
                   </div>
-                  <div className="accesslab-preview-sweep" />
-                </div>
-              </div>
-            </section>}
+                  <div className="accesslab-hero-preview" aria-hidden="true">
+                    <div className="accesslab-preview-browser">
+                      <div className="accesslab-preview-dots"><i/><i/><i/></div>
+                      <div className="accesslab-preview-url"><ScanSearch className="size-4" /> accesslab / inspect</div>
+                      <div className="accesslab-preview-content">
+                        <div className="accesslab-preview-line is-wide" />
+                        <div className="accesslab-preview-line is-medium" />
+                        <div className="accesslab-preview-line is-short" />
+                        <div className="accesslab-preview-check"><ShieldCheck className="size-6" /></div>
+                      </div>
+                      <div className="accesslab-preview-sweep" />
+                    </div>
+                  </div>
+                </section>
+
+                <section id="new-scan" aria-labelledby="new-scan-title" className="accesslab-scan-composer scroll-mt-20">
+                  <div className="accesslab-scan-intro">
+                    <span className="accesslab-scan-mark" aria-hidden="true"><ScanSearch /></span>
+                    <h2 id="new-scan-title">{t("Yeni Analiz")}</h2>
+                    <p>{t("Adresini gir, sorunları keşfet, neyi düzelteceğini öğren.")}</p>
+                  </div>
+                  <div className="accesslab-scan-controls space-y-4">
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-label={t("Hızlı demo sayfası seçimi")}
+                    >
+                      {DEMO_TARGETS.map((demo) => {
+                        const isSelected = targetUrl === demo.url
+                        return (
+                          <Button
+                            key={demo.id}
+                            type="button"
+                            variant={isSelected ? "default" : "outline"}
+                            size="sm"
+                            disabled={isLoading}
+                            onClick={() => handleSelectDemo(demo.url)}
+                          >
+                            {t(demo.label)}
+                          </Button>
+                        )
+                      })}
+                    </div>
+
+                    <form
+                      onSubmit={handleSubmit}
+                      className="flex flex-col gap-3 sm:flex-row"
+                    >
+                      <Input
+                        aria-label={t("Analiz edilecek web sitesi adresi")}
+                        className="accesslab-input"
+                        placeholder="https://www.anadolu.edu.tr"
+                        value={targetUrl}
+                        onChange={(event) => setTargetUrl(event.target.value)}
+                        disabled={isLoading}
+                      />
+
+                      <Button type="submit" disabled={isLoading}>
+                        {isLoading ? (
+                          <>
+                            <Loader2
+                              className="mr-2 size-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                            {t("Taranıyor...")}
+                          </>
+                        ) : (
+                          <>
+                            <ScanSearch
+                              className="mr-2 size-4"
+                              aria-hidden="true"
+                            />
+                            {t("Analiz Et")}
+                          </>
+                        )}
+                      </Button>
+                    </form>
+
+                    <p className="text-sm text-muted-foreground">
+                      {remoteScanEnabled ? (
+                        <>
+                          {t("Canlı HTTPS taraması aktif. Örnek:")} <code>https://www.anadolu.edu.tr</code>.
+                        </>
+                      ) : (
+                        <>
+                          {t("Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.")}
+                        </>
+                      )}
+                    </p>
+                    {state.status === "idle" && <ScanResults state={state} onRetry={handleRetry} />}
+                  </div>
+                </section>
+              </>
+            )}
 
             {showingResults && (
               <div className="accesslab-results-navigation flex flex-wrap items-center justify-between gap-5">
@@ -152,108 +345,51 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
                   <p className="text-xs font-semibold tracking-[0.2em] text-primary">ACCESSLAB / REPORT</p>
                   <h1 ref={reportHeadingRef} tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-6xl">{t("Tarama tamamlandı.")}</h1>
                   <p className="mt-3 text-sm text-muted-foreground">{t("Analiz özeti, grafikler ve bulgular aşağıda.")}</p>
+                  {user && saveNotice !== "idle" && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" role="status">
+                      {saveNotice === "saving" && (
+                        <Badge variant="secondary">
+                          <Loader2 className="mr-1 size-3 animate-spin" aria-hidden="true" />
+                          {t("Geçmişe kaydediliyor...")}
+                        </Badge>
+                      )}
+                      {saveNotice === "saved" && (
+                        <>
+                          <Badge variant="secondary">
+                            <CheckCircle2 className="mr-1 size-3 text-primary" aria-hidden="true" />
+                            {t("Geçmişe kaydedildi")}
+                          </Badge>
+                          <Button type="button" variant="link" size="xs" onClick={() => handleNavigation("history")}>
+                            <History className="mr-1 size-3" aria-hidden="true" />
+                            {t("Geçmiş Raporları Gör")}
+                          </Button>
+                        </>
+                      )}
+                      {saveNotice === "error" && (
+                        <Badge variant="destructive">{t("Geçmişe kaydedilemedi")}</Badge>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <Button variant="outline" type="button" onClick={() => handleNavigation("home") }>
+                <Button variant="outline" type="button" onClick={() => handleNavigation("home")}>
                   <ScanSearch className="mr-2 size-4" aria-hidden="true" /> {t("Yeni analiz")}
                 </Button>
               </div>
             )}
 
-            {!showingResults && (
-              <>
-            <section id="new-scan" aria-labelledby="new-scan-title" className="accesslab-scan-composer scroll-mt-20">
-              <div className="accesslab-scan-intro">
-                <span className="accesslab-scan-mark" aria-hidden="true"><ScanSearch /></span>
-                <h2 id="new-scan-title">{t("Yeni Analiz")}</h2>
-                <p>{t("Canlı adres veya demo sayfası")}</p>
-              </div>
-              <div className="accesslab-scan-controls space-y-4">
-                  <div
-                    className="flex flex-wrap gap-2"
-                    role="group"
-                    aria-label={t("Hızlı demo sayfası seçimi")}
-                  >
-                    {DEMO_TARGETS.map((demo) => {
-                      const isSelected = targetUrl === demo.url
-                      return (
-                        <Button
-                          key={demo.id}
-                          type="button"
-                          variant={isSelected ? "default" : "outline"}
-                          size="sm"
-                          disabled={isLoading}
-                          onClick={() => handleSelectDemo(demo.url)}
-                        >
-                          {t(demo.label)}
-                        </Button>
-                      )
-                    })}
-                  </div>
-
-                  <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-col gap-3 sm:flex-row"
-                  >
-                    <Input
-                      aria-label={t("Analiz edilecek web sitesi adresi")}
-                      className="accesslab-input"
-                      placeholder="https://www.anadolu.edu.tr"
-                      value={targetUrl}
-                      onChange={(event) => setTargetUrl(event.target.value)}
-                      disabled={isLoading}
-                    />
-
-                    <Button type="submit" disabled={isLoading}>
-                      {isLoading ? (
-                        <>
-                          <Loader2
-                            className="mr-2 size-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                          {t("Taranıyor...")}
-                        </>
-                      ) : (
-                        <>
-                          <ScanSearch
-                            className="mr-2 size-4"
-                            aria-hidden="true"
-                          />
-                          {t("Analiz Et")}
-                        </>
-                      )}
-                    </Button>
-                  </form>
-
-                  <p className="text-sm text-muted-foreground">
-                    {remoteScanEnabled ? (
-                      <>
-                        {t("Canlı HTTPS taraması aktif. Örnek:")} <code>https://www.anadolu.edu.tr</code>.
-                      </>
-                    ) : (
-                      <>
-                        {t("Demo taraması hazır. Harici URL taraması için sunucu bağlantısı gerekir.")}
-                      </>
-                    )}
-                  </p>
-                {state.status === "idle" && <ScanResults state={state} onRetry={handleRetry} />}
-              </div>
-            </section>
-
-              </>
-            )}
-
-            {state.status !== "idle" && (showingResults || state.status !== "success") && (
+            {(view === "home" || view === "report") && state.status !== "idle" && (showingResults || state.status !== "success") && (
               <div className={showingResults ? "accesslab-report-story" : undefined}>
                 <ScanResults state={state} onRetry={handleRetry} explanationAdapter={explanationAdapter} />
               </div>
             )}
+
             {showingResults && (
               <div className="accesslab-story-section accesslab-story-delay-4">
                 <ScanReport result={lastSuccessfulResult} status={state.status} onRescan={handleRescan} />
               </div>
             )}
 
-            {!showingResults && (
+            {view === "home" && !showingResults && (
               <section aria-labelledby="workflow-title" className="accesslab-workflow scroll-mt-20">
                 <div className="accesslab-workflow-heading">
                   <div>
@@ -316,7 +452,7 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
               </section>
             )}
 
-            {!showingResults && (
+            {view === "home" && !showingResults && (
               <section id="about" aria-labelledby="about-title" className="accesslab-about scroll-mt-20">
                 <div className="accesslab-about-intro">
                   <p className="accesslab-eyebrow">02 / {locale === "en" ? "ABOUT" : "HAKKIMIZDA"}</p>
@@ -376,8 +512,14 @@ function AppContent({ scanExecutor, explanationAdapter }: AppProps) {
   )
 }
 
-function App(props: AppProps) {
-  return <UiProvider><AppContent {...props} /></UiProvider>
+function App({ authClient, ...props }: AppProps) {
+  return (
+    <UiProvider>
+      <AuthProvider client={authClient}>
+        <AppContent {...props} />
+      </AuthProvider>
+    </UiProvider>
+  )
 }
 
 export default App
