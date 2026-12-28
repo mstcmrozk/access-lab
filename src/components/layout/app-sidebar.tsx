@@ -109,10 +109,40 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
       </SidebarHeader>
 
       <SidebarContent>
-        {!user ? (
+        <SidebarGroup>
+          <SidebarGroupLabel>
+            {t("Navigasyon")}
+          </SidebarGroupLabel>
+
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    render={
+                      <a
+                        href={item.href}
+                        onClick={(event) => {
+                          if (onNavigate) event.preventDefault()
+                          handleNavigate(item.destination)
+                        }}
+                      />
+                    }
+                    tooltip={t(item.title)}
+                  >
+                    <item.icon aria-hidden="true" />
+                    <span>{t(item.title)}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {user && (
           <SidebarGroup>
             <SidebarGroupLabel>
-              {t("Hesap")}
+              {t("Raporlama")}
             </SidebarGroupLabel>
 
             <SidebarGroupContent>
@@ -121,128 +151,92 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
                   <SidebarMenuButton
                     render={
                       <a
-                        href="#login"
+                        href="#reports"
                         onClick={(event) => {
                           if (onNavigate) event.preventDefault()
-                          handleNavigate("login")
+                          handleNavigate("reports")
                         }}
                       />
                     }
-                    tooltip={t("Giriş Yap")}
+                    tooltip={t("Raporlar")}
                   >
-                    <LogIn aria-hidden="true" />
-                    <span>{t("Giriş Yap")}</span>
+                    <FileBarChart2 aria-hidden="true" />
+                    <span>{t("Raporlar")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={
                       <a
-                        href="#register"
+                        href="#history"
                         onClick={(event) => {
                           if (onNavigate) event.preventDefault()
-                          handleNavigate("register")
+                          handleNavigate("history")
                         }}
                       />
                     }
-                    tooltip={t("Kayıt Ol")}
+                    tooltip={t("Geçmiş Raporlar")}
                   >
-                    <UserPlus aria-hidden="true" />
-                    <span>{t("Kayıt Ol")}</span>
+                    <History aria-hidden="true" />
+                    <span className="flex-1 truncate">{t("Geçmiş Raporlar")}</span>
+                    {reports.length > 0 && (
+                      <span className="rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-semibold text-sidebar-accent-foreground">
+                        {reports.length}
+                      </span>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        ) : (
-          <>
-            <SidebarGroup>
-              <SidebarGroupLabel>
-                {t("Navigasyon")}
-              </SidebarGroupLabel>
+        )}
 
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {menuItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        render={
-                          <a
-                            href={item.href}
-                            onClick={(event) => {
-                              if (onNavigate) event.preventDefault()
-                              handleNavigate(item.destination)
-                            }}
-                          />
-                        }
-                        tooltip={t(item.title)}
-                      >
-                        <item.icon aria-hidden="true" />
-                        <span>{t(item.title)}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>
+            {t("Hesap")}
+          </SidebarGroupLabel>
 
-            <SidebarGroup>
-              <SidebarGroupLabel>
-                {t("Raporlama")}
-              </SidebarGroupLabel>
-
-              <SidebarGroupContent>
-                <SidebarMenu>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {!user ? (
+                <>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       render={
                         <a
-                          href="#reports"
+                          href="#login"
                           onClick={(event) => {
                             if (onNavigate) event.preventDefault()
-                            handleNavigate("reports")
+                            handleNavigate("login")
                           }}
                         />
                       }
-                      tooltip={t("Raporlar")}
+                      tooltip={t("Giriş Yap")}
                     >
-                      <FileBarChart2 aria-hidden="true" />
-                      <span>{t("Raporlar")}</span>
+                      <LogIn aria-hidden="true" />
+                      <span>{t("Giriş Yap")}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       render={
                         <a
-                          href="#history"
+                          href="#register"
                           onClick={(event) => {
                             if (onNavigate) event.preventDefault()
-                            handleNavigate("history")
+                            handleNavigate("register")
                           }}
                         />
                       }
-                      tooltip={t("Geçmiş Raporlar")}
+                      tooltip={t("Kayıt Ol")}
                     >
-                      <History aria-hidden="true" />
-                      <span className="flex-1 truncate">{t("Geçmiş Raporlar")}</span>
-                      {reports.length > 0 && (
-                        <span className="rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-semibold text-sidebar-accent-foreground">
-                          {reports.length}
-                        </span>
-                      )}
+                      <UserPlus aria-hidden="true" />
+                      <span>{t("Kayıt Ol")}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel>
-                {t("Hesap")}
-              </SidebarGroupLabel>
-
-              <SidebarGroupContent>
-                <SidebarMenu>
+                </>
+              ) : (
+                <>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       render={
@@ -269,11 +263,11 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
                       <span>{t("Çıkış Yap")}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+                </>
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
     </Sidebar>
   )

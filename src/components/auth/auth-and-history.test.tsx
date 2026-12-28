@@ -117,7 +117,7 @@ afterEach(() => {
 })
 
 describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
-  it("giriş yapılmadığında sidebar sadece Giriş Yap ve Kayıt Ol gösterir, overlay olarak açılıp kapanır", () => {
+  it("giriş yapılmadığında sidebar sadece Raporlama bölümünü gizler, overlay olarak açılıp kapanır", () => {
     const authClient = createMockAuthClient()
     render(<App scanExecutor={vi.fn()} authClient={authClient} />)
 
@@ -127,10 +127,14 @@ describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
     fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
     expect(sidebarRoot).toHaveAttribute("data-state", "expanded")
     const sidebarLinks = within(sidebarRoot).getAllByRole("link")
-    expect(sidebarLinks).toHaveLength(2)
+    expect(sidebarLinks).toHaveLength(6)
+    for (const visibleLabel of ["Ana Sayfa", "Yeni Analiz", "Bulgular", "Proje Hakkında", "Giriş Yap", "Kayıt Ol"]) {
+      expect(within(sidebarRoot).getByRole("link", { name: visibleLabel })).toBeInTheDocument()
+    }
     expect(within(sidebarRoot).getByRole("link", { name: "Giriş Yap" })).toHaveAttribute("href", "#login")
     expect(within(sidebarRoot).getByRole("link", { name: "Kayıt Ol" })).toHaveAttribute("href", "#register")
-    for (const hiddenLabel of ["Ana Sayfa", "Yeni Analiz", "Bulgular", "Proje Hakkında", "Raporlar", "Geçmiş Raporlar"]) {
+    expect(within(sidebarRoot).queryByText("Raporlama")).toBeNull()
+    for (const hiddenLabel of ["Raporlar", "Geçmiş Raporlar"]) {
       expect(within(sidebarRoot).queryByRole("link", { name: hiddenLabel })).toBeNull()
     }
 

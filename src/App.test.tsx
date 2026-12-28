@@ -97,6 +97,7 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dil: Türkçe" }))
     expect(document.documentElement.lang).toBe("en")
     expect(window.localStorage.getItem("accesslab:locale")).toBe("en")
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Sign In" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Register" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Run scan" })).toBeInTheDocument()
@@ -104,6 +105,7 @@ describe("App tarama entegrasyonu", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Language: English" }))
     expect(document.documentElement.lang).toBe("tr")
+    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Giriş Yap" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Kayıt Ol" })).toBeInTheDocument()
   })
@@ -167,8 +169,9 @@ describe("App tarama entegrasyonu", () => {
     })
 
     expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "Ana Sayfa" })).toBeNull()
+    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toHaveAttribute("href", "#overview")
     expect(screen.queryByRole("link", { name: "Raporlar" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Geçmiş Raporlar" })).toBeNull()
     const saveBanner = screen.getByRole("region", { name: "Rapor kaydetme bilgisi" })
     expect(within(saveBanner).getByText("Bu raporu geçmişinize kaydetmek için giriş yapın.")).toBeInTheDocument()
     expect(within(saveBanner).getByRole("button", { name: "JSON İndir" })).toBeEnabled()
