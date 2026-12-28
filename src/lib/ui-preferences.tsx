@@ -155,6 +155,11 @@ const translations: Record<string, string> = {
   "Geçmişe kaydediliyor...": "Saving to history...",
   "Geçmişe kaydedildi": "Saved to history",
   "Geçmişe kaydedilemedi": "Could not save to history",
+  "Bu raporu geçmişinize kaydetmek için giriş yapın.": "Sign in to save this report to your history.",
+  "Giriş yapmadan da raporu JSON olarak indirebilirsiniz.": "You can still download the report as JSON without signing in.",
+  "Rapor kaydetme bilgisi": "Report saving notice",
+  "Ana Sayfaya Dön": "Back to Home",
+  "Rapora Dön": "Back to Report",
 }
 
 const UiContext = createContext<Preferences | null>(null)

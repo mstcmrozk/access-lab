@@ -97,13 +97,15 @@ describe("App tarama entegrasyonu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dil: Türkçe" }))
     expect(document.documentElement.lang).toBe("en")
     expect(window.localStorage.getItem("accesslab:locale")).toBe("en")
-    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Sign In" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Register" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Run scan" })).toBeInTheDocument()
     expect(screen.getByText("Complex checks,")).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Language: English" }))
     expect(document.documentElement.lang).toBe("tr")
-    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Giriş Yap" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Kayıt Ol" })).toBeInTheDocument()
   })
 
   it("baslangicta idle durumunu gosterir ve yukleniyor -> tamamlandi gecisini yapar", async () => {
@@ -165,14 +167,11 @@ describe("App tarama entegrasyonu", () => {
     })
 
     expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Ana Sayfa" })).toHaveAttribute("href", "#overview")
-    fireEvent.click(screen.getByRole("link", { name: "Ana Sayfa" }))
-    expect(screen.getByRole("heading", { name: /Erişilebilirliği ölç/ })).toBeInTheDocument()
-    expect(screen.getByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })).toBeInTheDocument()
-    expect(screen.queryByRole("heading", { name: "Tarama tamamlandı." })).toBeNull()
-    expect(screen.getByRole("main").querySelector(".accesslab-home-page")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("link", { name: "Raporlar" }))
-    expect(screen.getByRole("heading", { name: "Tarama tamamlandı." })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Ana Sayfa" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Raporlar" })).toBeNull()
+    const saveBanner = screen.getByRole("region", { name: "Rapor kaydetme bilgisi" })
+    expect(within(saveBanner).getByText("Bu raporu geçmişinize kaydetmek için giriş yapın.")).toBeInTheDocument()
+    expect(within(saveBanner).getByRole("button", { name: "JSON İndir" })).toBeEnabled()
 
     expect(screen.queryByRole("heading", { name: "Yeni Analiz" })).toBeNull()
     expect(screen.getByRole("heading", { name: "Bulguların önem dağılımı" })).toBeInTheDocument()
@@ -194,6 +193,12 @@ describe("App tarama entegrasyonu", () => {
     expect(screen.getByText("Statik açıklama")).toBeInTheDocument()
     expect(screen.getAllByText('<img src="x" onerror="window.__xss=true">').some((node) => node.tagName === "CODE")).toBe(true)
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
+
+    // Yeni analiz dugmesi ana sayfaya doner
+    fireEvent.click(screen.getByRole("button", { name: "Yeni analiz" }))
+    expect(screen.getByRole("heading", { name: /Erişilebilirliği ölç/ })).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Analiz edilecek web sitesi adresi" })).toBeInTheDocument()
+    expect(screen.getByRole("main").querySelector(".accesslab-home-page")).toBeInTheDocument()
   })
 
   it("hata durumunda uyari karti gosterir ve tekrar denemeye izin verir", async () => {
@@ -256,7 +261,7 @@ describe("App tarama entegrasyonu", () => {
       .mockRejectedValueOnce(new Error("Demo sayfası yüklenemedi."))
 
     render(<App scanExecutor={executor} />)
-    expect(screen.getByRole("link", { name: "Raporlar" })).toHaveAttribute("href", "#reports")
+    expect(screen.queryByRole("link", { name: "Raporlar" })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
     await screen.findByRole("button", { name: "Tekrar Tara" })
     const report = screen.getByRole("region", { name: "Tarama Raporu" })

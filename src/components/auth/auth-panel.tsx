@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import {
   AlertCircle,
   Eye,
@@ -27,21 +27,34 @@ export function AuthPanel({
   onOpenHistory,
   onNewScan,
   headingRef,
+  initialMode = "login",
+  onBackHome,
+  hasGuestReport = false,
+  onBackToReport,
 }: {
   onOpenHistory: () => void
   onNewScan: () => void
   headingRef?: React.RefObject<HTMLHeadingElement | null>
+  initialMode?: "login" | "register"
+  onBackHome?: () => void
+  hasGuestReport?: boolean
+  onBackToReport?: () => void
 }) {
   const { apiAvailable, user, reports, isHydrating, login, register, logout } = useAuth()
   const { t } = useUi()
 
-  const [mode, setMode] = useState<"login" | "register">("login")
+  const [mode, setMode] = useState<"login" | "register">(initialMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setMode(initialMode)
+    setError(null)
+  }, [initialMode])
 
   const switchMode = (next: "login" | "register") => {
     setMode(next)
@@ -284,6 +297,21 @@ export function AuthPanel({
               )}
             </Button>
           </form>
+
+          {(onBackHome || (hasGuestReport && onBackToReport)) && (
+            <div className="flex flex-wrap items-center justify-center gap-2 border-t border-border pt-4">
+              {hasGuestReport && onBackToReport && (
+                <Button type="button" variant="outline" size="sm" onClick={onBackToReport}>
+                  {t("Rapora Dön")}
+                </Button>
+              )}
+              {onBackHome && (
+                <Button type="button" variant="ghost" size="sm" onClick={onBackHome}>
+                  {t("Ana Sayfaya Dön")}
+                </Button>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
     </section>

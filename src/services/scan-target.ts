@@ -82,7 +82,7 @@ export async function scanTarget(
   rawTarget: string,
   fetchImpl: typeof fetch = fetch,
   configuredEndpoint: string = import.meta.env.VITE_SCAN_API_URL ?? "",
-  timeoutMs = 55_000
+  timeoutMs = 65_000
 ): Promise<ScanResult> {
   if (isDemoTarget(rawTarget)) {
     return scanDemoPage(rawTarget)
@@ -136,6 +136,11 @@ export async function scanTarget(
     if (response.status === 504) {
       throw new Error(
         "Hedef site çok büyük veya yavaş yanıt verdiği için tarama zaman aşımına uğradı. Daha hafif bir sayfa veya alt URL deneyin."
+      )
+    }
+    if (response.status === 502 || response.status === 503) {
+      throw new Error(
+        `Tarama sunucusu geçici olarak yanıt veremedi (HTTP ${response.status}). Sunucu uyanıyor veya hedef site çok ağır olabilir; birkaç saniye sonra tekrar deneyin.`
       )
     }
     throw new Error(`Tarama sunucusu hata verdi (HTTP ${response.status}).`)

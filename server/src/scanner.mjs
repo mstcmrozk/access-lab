@@ -61,6 +61,8 @@ const BLOCKED_RESOURCE_TYPES = new Set([
   "font",
   "websocket",
   "eventsource",
+  "texttrack",
+  "manifest",
 ])
 
 export async function scanPublicPage(rawUrl) {
@@ -74,6 +76,8 @@ export async function scanPublicPage(rawUrl) {
       "--no-sandbox",
       "--disable-dev-shm-usage",
       "--disable-gpu",
+      "--disable-software-rasterizer",
+      "--disable-features=Translate,BackForwardCache,AcceptCHFrame,MediaRouter,OptimizationHints",
       "--disable-extensions",
       "--disable-background-networking",
       "--mute-audio",
@@ -142,7 +146,7 @@ export async function scanPublicPage(rawUrl) {
 
           await page.waitForLoadState("domcontentloaded", { timeout: 8_000 }).catch(() => {})
           // Give dynamic content a short, bounded opportunity to render.
-          await page.waitForTimeout(1_200)
+          await page.waitForTimeout(800)
           const result = await new AxeBuilder({ page }).analyze()
           return mapToScanResult(page.url(), await page.title(), result)
         } finally {
@@ -154,7 +158,7 @@ export async function scanPublicPage(rawUrl) {
           // Browser shutdown interrupts stuck navigation/axe execution.
           void browser.close().catch(() => {})
           reject(new Error("Tarama zaman aşımına uğradı."))
-        }, 42_000)
+        }, 45_000)
       }),
     ])
   } finally {

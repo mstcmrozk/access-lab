@@ -12,6 +12,7 @@ import {
   ScanSearch,
   ShieldCheck,
   User,
+  UserPlus,
   X,
 } from "lucide-react"
 
@@ -63,6 +64,8 @@ export type SidebarDestination =
   | "reports"
   | "history"
   | "account"
+  | "login"
+  | "register"
 
 export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarDestination) => void }) {
   const { isMobile, setOpen, setOpenMobile } = useSidebar()
@@ -106,113 +109,140 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>
-            {t("Navigasyon")}
-          </SidebarGroupLabel>
+        {!user ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              {t("Hesap")}
+            </SidebarGroupLabel>
 
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    render={
-                      <a
-                        href={item.href}
-                        onClick={(event) => {
-                          if (onNavigate) event.preventDefault()
-                          handleNavigate(item.destination)
-                        }}
-                      />
-                    }
-                    tooltip={t(item.title)}
-                  >
-                    <item.icon aria-hidden="true" />
-                    <span>{t(item.title)}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>
-            {t("Raporlama")}
-          </SidebarGroupLabel>
-
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  render={
-                    <a
-                      href="#reports"
-                      onClick={(event) => {
-                        if (onNavigate) event.preventDefault()
-                        handleNavigate("reports")
-                      }}
-                    />
-                  }
-                  tooltip={t("Raporlar")}
-                >
-                  <FileBarChart2 aria-hidden="true" />
-                  <span>{t("Raporlar")}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  render={
-                    <a
-                      href="#history"
-                      onClick={(event) => {
-                        if (onNavigate) event.preventDefault()
-                        handleNavigate("history")
-                      }}
-                    />
-                  }
-                  tooltip={t("Geçmiş Raporlar")}
-                >
-                  <History aria-hidden="true" />
-                  <span className="flex-1 truncate">{t("Geçmiş Raporlar")}</span>
-                  {user && reports.length > 0 && (
-                    <span className="rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-semibold text-sidebar-accent-foreground">
-                      {reports.length}
-                    </span>
-                  )}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>
-            {t("Hesap")}
-          </SidebarGroupLabel>
-
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {!user ? (
+            <SidebarGroupContent>
+              <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={
                       <a
-                        href="#account"
+                        href="#login"
                         onClick={(event) => {
                           if (onNavigate) event.preventDefault()
-                          handleNavigate("account")
+                          handleNavigate("login")
                         }}
                       />
                     }
-                    tooltip={t("Giriş Yap / Kayıt Ol")}
+                    tooltip={t("Giriş Yap")}
                   >
                     <LogIn aria-hidden="true" />
-                    <span>{t("Giriş Yap / Kayıt Ol")}</span>
+                    <span>{t("Giriş Yap")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ) : (
-                <>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    render={
+                      <a
+                        href="#register"
+                        onClick={(event) => {
+                          if (onNavigate) event.preventDefault()
+                          handleNavigate("register")
+                        }}
+                      />
+                    }
+                    tooltip={t("Kayıt Ol")}
+                  >
+                    <UserPlus aria-hidden="true" />
+                    <span>{t("Kayıt Ol")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : (
+          <>
+            <SidebarGroup>
+              <SidebarGroupLabel>
+                {t("Navigasyon")}
+              </SidebarGroupLabel>
+
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {menuItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        render={
+                          <a
+                            href={item.href}
+                            onClick={(event) => {
+                              if (onNavigate) event.preventDefault()
+                              handleNavigate(item.destination)
+                            }}
+                          />
+                        }
+                        tooltip={t(item.title)}
+                      >
+                        <item.icon aria-hidden="true" />
+                        <span>{t(item.title)}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>
+                {t("Raporlama")}
+              </SidebarGroupLabel>
+
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      render={
+                        <a
+                          href="#reports"
+                          onClick={(event) => {
+                            if (onNavigate) event.preventDefault()
+                            handleNavigate("reports")
+                          }}
+                        />
+                      }
+                      tooltip={t("Raporlar")}
+                    >
+                      <FileBarChart2 aria-hidden="true" />
+                      <span>{t("Raporlar")}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      render={
+                        <a
+                          href="#history"
+                          onClick={(event) => {
+                            if (onNavigate) event.preventDefault()
+                            handleNavigate("history")
+                          }}
+                        />
+                      }
+                      tooltip={t("Geçmiş Raporlar")}
+                    >
+                      <History aria-hidden="true" />
+                      <span className="flex-1 truncate">{t("Geçmiş Raporlar")}</span>
+                      {reports.length > 0 && (
+                        <span className="rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-semibold text-sidebar-accent-foreground">
+                          {reports.length}
+                        </span>
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>
+                {t("Hesap")}
+              </SidebarGroupLabel>
+
+              <SidebarGroupContent>
+                <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       render={
@@ -239,11 +269,11 @@ export function AppSidebar({ onNavigate }: { onNavigate?: (destination: SidebarD
                       <span>{t("Çıkış Yap")}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                </>
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
       </SidebarContent>
     </Sidebar>
   )

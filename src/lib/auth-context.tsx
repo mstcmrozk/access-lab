@@ -157,10 +157,12 @@ export function AuthProvider({
       const response = await client.login({ email, password })
       writeStoredToken(response.token)
       tokenRef.current = response.token
-      setToken(response.token)
-      setUser(response.user)
       setReportsError(null)
       await fetchReportsForToken(response.token)
+      if (tokenRef.current === response.token) {
+        setToken(response.token)
+        setUser(response.user)
+      }
       return response.user
     },
     [client, fetchReportsForToken]
