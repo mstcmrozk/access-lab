@@ -117,17 +117,22 @@ afterEach(() => {
 })
 
 describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
-  it("sidebar overlay açılır, Escape ve backdrop tıklamasıyla kapanır", () => {
+  it("giriş yapılmadığında sidebar sadece Giriş Yap ve Kayıt Ol gösterir, overlay olarak açılıp kapanır", () => {
     const authClient = createMockAuthClient()
     render(<App scanExecutor={vi.fn()} authClient={authClient} />)
 
-    const sidebarRoot = document.querySelector('[data-slot="sidebar"]')
+    const sidebarRoot = document.querySelector('[data-slot="sidebar"]') as HTMLElement
     expect(sidebarRoot).toHaveAttribute("data-state", "collapsed")
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
     expect(sidebarRoot).toHaveAttribute("data-state", "expanded")
-    expect(screen.getByRole("link", { name: "Geçmiş Raporlar" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Giriş Yap / Kayıt Ol" })).toBeInTheDocument()
+    const sidebarLinks = within(sidebarRoot).getAllByRole("link")
+    expect(sidebarLinks).toHaveLength(2)
+    expect(within(sidebarRoot).getByRole("link", { name: "Giriş Yap" })).toHaveAttribute("href", "#login")
+    expect(within(sidebarRoot).getByRole("link", { name: "Kayıt Ol" })).toHaveAttribute("href", "#register")
+    for (const hiddenLabel of ["Ana Sayfa", "Yeni Analiz", "Bulgular", "Proje Hakkında", "Raporlar", "Geçmiş Raporlar"]) {
+      expect(within(sidebarRoot).queryByRole("link", { name: hiddenLabel })).toBeNull()
+    }
 
     // Backdrop click closes sidebar on desktop overlay mode
     const backdrop = document.querySelector('[data-slot="sidebar-backdrop"]')
@@ -140,16 +145,25 @@ describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
     expect(sidebarRoot).toHaveAttribute("data-state", "expanded")
     fireEvent.keyDown(window, { key: "Escape" })
     expect(sidebarRoot).toHaveAttribute("data-state", "collapsed")
+
+    // Clicking Kayıt Ol opens AuthPanel directly on the register tab
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
+    fireEvent.click(within(sidebarRoot).getByRole("link", { name: "Kayıt Ol" }))
+    const accountSection = document.getElementById("account")!
+    expect(within(accountSection).getByRole("tab", { name: "Kayıt Ol" })).toHaveAttribute("aria-selected", "true")
+    expect(within(accountSection).getByRole("button", { name: "Hesap Oluştur" })).toBeInTheDocument()
   })
 
-  it("giriş yapıp taramayı otomatik kaydeder, geçmişten raporu açar, siler ve çıkış yapar", async () => {
+  it("giriş yapıp tam sidebar menüsünü gösterir, taramayı otomatik kaydeder, geçmişten raporu açar, siler ve çıkış yapar", async () => {
     const authClient = createMockAuthClient()
     const executor = vi.fn().mockResolvedValue(MOCK_RESULT)
     render(<App scanExecutor={executor} authClient={authClient} />)
 
+    const sidebarRoot = document.querySelector('[data-slot="sidebar"]') as HTMLElement
+
     // Navigate to login via sidebar
     fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
-    fireEvent.click(screen.getByRole("link", { name: "Giriş Yap / Kayıt Ol" }))
+    fireEvent.click(within(sidebarRoot).getByRole("link", { name: "Giriş Yap" }))
 
     const accountSection = document.getElementById("account")!
     fireEvent.change(within(accountSection).getByLabelText(/E-posta/i), { target: { value: "test@accesslab.dev" } })
@@ -162,6 +176,14 @@ describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
       email: "test@accesslab.dev",
       password: "password123",
     })
+
+    // Full sidebar navigation is visible after sign in
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
+    expect(within(sidebarRoot).getByRole("link", { name: "Ana Sayfa" })).toBeInTheDocument()
+    expect(within(sidebarRoot).getByRole("link", { name: "Raporlar" })).toBeInTheDocument()
+    expect(within(sidebarRoot).getByRole("link", { name: "Geçmiş Raporlar" })).toBeInTheDocument()
+    expect(within(sidebarRoot).getByRole("button", { name: "Çıkış Yap" })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: "Escape" })
 
     // Start a scan and assert automatic save
     fireEvent.click(screen.getAllByRole("button", { name: "Yeni analiz" })[0])
@@ -190,5 +212,36 @@ describe("Giriş, geçmiş raporlar ve overlay sidebar akışı", () => {
     fireEvent.click(screen.getByRole("button", { name: "Çıkış Yap" }))
     await screen.findByText("Geçmiş raporlar için giriş yapın")
     expect(window.localStorage.getItem("accesslab:auth-token")).toBeNull()
+  })
+
+  it("misafir taramada kaydetmek için giriş yapın uyarısı ve JSON İndir görünür; giriş yapınca rapor otomatik kaydedilir", async () => {
+    const authClient = createMockAuthClient()
+    const executor = vi.fn().mockResolvedValue(MOCK_RESULT)
+    render(<App scanExecutor={executor} authClient={authClient} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Analiz Et" }))
+    await screen.findByRole("heading", { name: "Tarama tamamlandı." })
+
+    const saveBanner = screen.getByRole("region", { name: "Rapor kaydetme bilgisi" })
+    expect(within(saveBanner).getByText("Bu raporu geçmişinize kaydetmek için giriş yapın.")).toBeInTheDocument()
+    expect(within(saveBanner).getByRole("button", { name: "Giriş Yap" })).toBeInTheDocument()
+    expect(within(saveBanner).getByRole("button", { name: "Kayıt Ol" })).toBeInTheDocument()
+    expect(within(saveBanner).getByRole("button", { name: "JSON İndir" })).toBeEnabled()
+
+    const reportRegion = screen.getByRole("region", { name: "Tarama Raporu" })
+    expect(within(reportRegion).getByRole("button", { name: "JSON İndir" })).toBeEnabled()
+
+    // Sign in from the guest save prompt and verify the guest scan auto-saves cleanly
+    fireEvent.click(within(saveBanner).getByRole("button", { name: "Giriş Yap" }))
+    const accountSection = document.getElementById("account")!
+    fireEvent.change(within(accountSection).getByLabelText(/E-posta/i), { target: { value: "test@accesslab.dev" } })
+    fireEvent.change(within(accountSection).getByLabelText(/^Şifre$/i), { target: { value: "password123" } })
+    fireEvent.click(within(accountSection).getByRole("button", { name: "Giriş Yap" }))
+
+    await waitFor(() => {
+      expect(authClient.saveReport).toHaveBeenCalledTimes(1)
+    })
+    expect(authClient.saveReport).toHaveBeenCalledWith("mock-token-1", MOCK_RESULT)
+    await screen.findByText("AccessLab Demo — Sorunlu Sayfa")
   })
 })

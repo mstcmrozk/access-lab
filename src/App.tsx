@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Code2,
+  Download,
   History,
   Loader2,
   LogIn,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   Sun,
   User,
+  UserPlus,
 } from "lucide-react"
 
 import { AuthPanel } from "@/components/auth/auth-panel"
@@ -36,6 +38,7 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useScan, type ScanExecutor } from "@/hooks/use-scan"
 import { AuthProvider, useAuth } from "@/lib/auth-context"
+import { downloadScanResultJson } from "@/lib/export-json"
 import { UiProvider, useUi } from "@/lib/ui-preferences"
 import type { ExplanationAdapter } from "@/services/ai-adapter"
 import type { AuthApiClient } from "@/services/auth-api"
@@ -62,6 +65,7 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
   const { state, lastSuccessfulResult, isLoading, runScan, loadSavedResult } = useScan(scanExecutor)
   const remoteScanEnabled = hasRemoteScanApi()
   const [view, setView] = useState<AppView>("home")
+  const [authMode, setAuthMode] = useState<"login" | "register">("login")
   const [saveNotice, setSaveNotice] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const showingResults = view === "report" && lastSuccessfulResult !== null
   const reportHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -109,6 +113,18 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
   const handleNavigation = (destination: SidebarDestination) => {
     if (destination === "history") {
       setView("history")
+      window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
+      return
+    }
+    if (destination === "login") {
+      setAuthMode("login")
+      setView("account")
+      window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
+      return
+    }
+    if (destination === "register") {
+      setAuthMode("register")
+      setView("account")
       window.setTimeout(() => window.scrollTo?.({ top: 0 }), 0)
       return
     }
@@ -174,7 +190,13 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
           <div className="accesslab-ambient" aria-hidden="true"><ElasticGrid motionOn={motionOn} /></div>
           <header className="accesslab-topbar sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-8">
             <SidebarTrigger />
-            <span className="font-semibold tracking-tight">Access<span className="text-primary">Lab</span></span>
+            <button
+              type="button"
+              onClick={() => handleNavigation("home")}
+              className="rounded-sm font-semibold tracking-tight hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Access<span className="text-primary">Lab</span>
+            </button>
             <div className="ml-auto flex items-center gap-1.5">
               <button type="button" className="accesslab-pref-button" onClick={() => setMotionOn(!motionOn)} aria-label={t(motionOn ? "Arka plan hareketini durdur" : "Arka plan hareketini başlat")} title={t(motionOn ? "Arka plan hareketini durdur" : "Arka plan hareketini başlat")} aria-pressed={!motionOn}>
                 {motionOn ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
@@ -187,7 +209,7 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => handleNavigation("account")}
+                onClick={() => handleNavigation(user ? "account" : "login")}
                 className="max-w-[10rem]"
               >
                 {user ? <User className="size-3.5 shrink-0" aria-hidden="true" /> : <LogIn className="size-3.5 shrink-0" aria-hidden="true" />}
@@ -215,8 +237,12 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
             {view === "account" && (
               <AuthPanel
                 headingRef={accountHeadingRef}
+                initialMode={authMode}
                 onOpenHistory={() => handleNavigation("history")}
                 onNewScan={() => handleNavigation("scan")}
+                onBackHome={() => handleNavigation("home")}
+                hasGuestReport={lastSuccessfulResult !== null}
+                onBackToReport={() => setView("report")}
               />
             )}
 
@@ -374,6 +400,43 @@ function AppContent({ scanExecutor, explanationAdapter }: Omit<AppProps, "authCl
                 <Button variant="outline" type="button" onClick={() => handleNavigation("home")}>
                   <ScanSearch className="mr-2 size-4" aria-hidden="true" /> {t("Yeni analiz")}
                 </Button>
+              </div>
+            )}
+
+            {showingResults && !user && lastSuccessfulResult && (
+              <div
+                role="region"
+                aria-label={t("Rapor kaydetme bilgisi")}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/30 bg-card/80 px-5 py-4"
+              >
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-foreground">
+                    {t("Bu raporu geçmişinize kaydetmek için giriş yapın.")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("Giriş yapmadan da raporu JSON olarak indirebilirsiniz.")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" size="sm" onClick={() => handleNavigation("login")}>
+                    <LogIn className="mr-1.5 size-4" aria-hidden="true" />
+                    {t("Giriş Yap")}
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => handleNavigation("register")}>
+                    <UserPlus className="mr-1.5 size-4" aria-hidden="true" />
+                    {t("Kayıt Ol")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => downloadScanResultJson(lastSuccessfulResult)}
+                    disabled={isLoading}
+                  >
+                    <Download className="mr-1.5 size-4" aria-hidden="true" />
+                    {t("JSON İndir")}
+                  </Button>
+                </div>
               </div>
             )}
 
